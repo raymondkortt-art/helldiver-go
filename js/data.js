@@ -1,0 +1,403 @@
+// Helldiver Go! v0.9.5 — Capybara Go! × Carbot 2D Data (Stages, Helldiver Skins, Equipment, Stratagems & EXP Skills)
+
+window.HD_DATA = {
+  // 1 Stage = 1 Level Progression
+  STAGES: [
+    {
+      id: 'stage_1',
+      level: 1,
+      name: 'Crimsica Outskirts',
+      faction: 'TERMINIDS',
+      factionColor: '#fb923c',
+      bgKey: 'bg_crimsica',
+      days: 10,
+      combatDays: { 2: 0, 4: 1, 6: 2, 8: 3, 10: 4 },
+      reqReward: 120,
+      sampleReward: 5,
+      unlockReq: null,
+      waves: [
+        { name: 'Scavenger Pack', rewardReq: 18, rewardSmp: 1, units: [
+          { name: 'Scavenger', sprite: 'bug_scavenger', spd: 85, hp: 92, atk: 11, exp: 20 },
+          { name: 'Scavenger', sprite: 'bug_scavenger', spd: 85, hp: 92, atk: 11, exp: 20 }
+        ]},
+        { name: 'Hunter Ambush', rewardReq: 24, rewardSmp: 1, units: [
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 131, atk: 16, exp: 28 },
+          { name: 'Scavenger', sprite: 'bug_scavenger', spd: 85, hp: 99, atk: 12, exp: 20 }
+        ]},
+        { name: 'Brood Swarm', rewardReq: 30, rewardSmp: 1, units: [
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 144, atk: 17, exp: 30 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 144, atk: 17, exp: 30 }
+        ]},
+        { name: 'Heavy Charger Wave', rewardReq: 36, rewardSmp: 2, units: [
+          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 55, hp: 264, atk: 22, exp: 48 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 141, atk: 17, exp: 28 }
+        ]},
+        { name: 'Bile Titan Alpha', rewardReq: 60, rewardSmp: 3, isBoss: true, units: [
+          { name: 'Bile Titan', sprite: 'boss_titan', spd: 40, hp: 496, atk: 31, exp: 90, isBoss: true }
+        ]}
+      ]
+    },
+    {
+      id: 'stage_2',
+      level: 2,
+      name: 'Malevelon Creek',
+      faction: 'AUTOMATONS',
+      factionColor: '#f87171',
+      bgKey: 'bg_malevelon',
+      days: 12,
+      combatDays: { 2: 0, 5: 1, 7: 2, 9: 3, 12: 4 },
+      reqReward: 185,
+      sampleReward: 8,
+      unlockReq: 'stage_1',
+      waves: [
+        { name: 'Raider Patrol', rewardReq: 26, rewardSmp: 1, units: [
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 138, atk: 16, exp: 26 },
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 138, atk: 16, exp: 26 }
+        ]},
+        { name: 'Laser Firing Line', rewardReq: 34, rewardSmp: 2, units: [
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 150, atk: 17, exp: 28 },
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 150, atk: 17, exp: 28 },
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 150, atk: 17, exp: 28 }
+        ]},
+        { name: 'Devastator Recon', rewardReq: 42, rewardSmp: 2, units: [
+          { name: 'Scout Hulk', sprite: 'bot_med', spd: 35, hp: 312, atk: 23, exp: 52 },
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 154, atk: 19, exp: 28 }
+        ]},
+        { name: 'Armored Assault', rewardReq: 52, rewardSmp: 2, units: [
+          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 30, hp: 376, atk: 26, exp: 60 },
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 168, atk: 19, exp: 30 }
+        ]},
+        { name: 'Hulk Scorcher', rewardReq: 85, rewardSmp: 4, isBoss: true, units: [
+          { name: 'Hulk Scorcher', sprite: 'boss_strider', spd: 30, hp: 704, atk: 37, exp: 120, isBoss: true }
+        ]}
+      ]
+    },
+    {
+      id: 'stage_3',
+      level: 3,
+      name: 'Hellmire Caldera',
+      faction: 'TERMINIDS',
+      factionColor: '#fb923c',
+      bgKey: 'bg_hellmire',
+      days: 14,
+      combatDays: { 2: 0, 5: 1, 8: 2, 11: 3, 14: 4 },
+      reqReward: 260,
+      sampleReward: 12,
+      unlockReq: 'stage_2',
+      waves: [
+        { name: 'Ash Stalkers', rewardReq: 36, rewardSmp: 2, units: [
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 208, atk: 22, exp: 36 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 208, atk: 22, exp: 36 }
+        ]},
+        { name: 'Magma Swarm', rewardReq: 46, rewardSmp: 2, units: [
+          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 55, hp: 384, atk: 26, exp: 58 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 216, atk: 23, exp: 38 }
+        ]},
+        { name: 'Volcanic Brood', rewardReq: 56, rewardSmp: 3, units: [
+          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 55, hp: 416, atk: 28, exp: 62 },
+          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 55, hp: 416, atk: 28, exp: 62 }
+        ]},
+        { name: 'Titan Vanguard', rewardReq: 68, rewardSmp: 3, units: [
+          { name: 'Young Titan', sprite: 'boss_titan', spd: 40, hp: 544, atk: 34, exp: 84 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 232, atk: 25, exp: 40 }
+        ]},
+        { name: 'Apex Bile Titan', rewardReq: 115, rewardSmp: 6, isBoss: true, units: [
+          { name: 'Apex Titan', sprite: 'boss_titan', spd: 40, hp: 992, atk: 46, exp: 160, isBoss: true }
+        ]}
+      ]
+    },
+    {
+      id: 'stage_4',
+      level: 4,
+      name: 'Cyberstan Citadel',
+      faction: 'AUTOMATONS',
+      factionColor: '#ef4444',
+      bgKey: 'bg_malevelon',
+      days: 15,
+      combatDays: { 3: 0, 6: 1, 9: 2, 12: 3, 15: 4 },
+      reqReward: 360,
+      sampleReward: 16,
+      unlockReq: 'stage_3',
+      waves: [
+        { name: 'Citadel Guard', rewardReq: 48, rewardSmp: 3, units: [
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 248, atk: 25, exp: 44 },
+          { name: 'Scout Hulk', sprite: 'bot_med', spd: 35, hp: 432, atk: 29, exp: 66 }
+        ]},
+        { name: 'Iron Phalanx', rewardReq: 58, rewardSmp: 3, units: [
+          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 30, hp: 496, atk: 33, exp: 76 },
+          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 30, hp: 496, atk: 33, exp: 76 }
+        ]},
+        { name: 'Orbital Defense', rewardReq: 70, rewardSmp: 4, units: [
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 272, atk: 28, exp: 48 },
+          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 30, hp: 544, atk: 36, exp: 82 }
+        ]},
+        { name: 'Siege Hulks', rewardReq: 85, rewardSmp: 4, units: [
+          { name: 'Siege Hulk', sprite: 'boss_strider', spd: 30, hp: 688, atk: 40, exp: 105 },
+          { name: 'Scout Hulk', sprite: 'bot_med', spd: 35, hp: 464, atk: 31, exp: 70 }
+        ]},
+        { name: 'Hulk Obliterator', rewardReq: 150, rewardSmp: 8, isBoss: true, units: [
+          { name: 'Obliterator', sprite: 'boss_strider', spd: 30, hp: 1312, atk: 56, exp: 220, isBoss: true }
+        ]}
+      ]
+    }
+  ],
+
+  // 4 Playable Helldiver Skins with Unique Sprite, Passive Ability & Ultimate Skill
+  SKINS: [
+    {
+      id: 'b01',
+      name: 'B-01 Tactical',
+      short: 'B-01',
+      spriteKey: 'helldiver',
+      color: '#ffe81f',
+      icon: 'skull',
+      costReq: 0,
+      passiveName: 'Democracy Protects',
+      passiveDesc: '+12% Crit Chance & +15% EXP Gain',
+      skillName: 'LIBERATOR BARRAGE',
+      skillDesc: 'Fires 3 rapid piercing shots (3× 110% ATK)',
+      bonusAtk: 0,
+      bonusHp: 0,
+      bonusCrit: 0.12,
+      expMult: 1.15,
+      regenPerTurn: 0,
+      rageMult: 1.0,
+      burnBonus: 1.0
+    },
+    {
+      id: 'medic',
+      name: 'TR-117 Alpha Medic',
+      short: 'MEDIC',
+      spriteKey: 'skin_medic',
+      color: '#34d399',
+      icon: 'stim',
+      costReq: 140,
+      passiveName: 'Combat Triage',
+      passiveDesc: '+35 Max HP & Heals 7 HP every combat turn',
+      skillName: 'STIM OVERDOSE',
+      skillDesc: 'Restores 28% Max HP & grants +28 Shield',
+      bonusAtk: 0,
+      bonusHp: 35,
+      bonusCrit: 0.05,
+      expMult: 1.0,
+      regenPerTurn: 7,
+      rageMult: 1.05,
+      burnBonus: 1.0
+    },
+    {
+      id: 'pyro',
+      name: 'I-09 Heatseeker',
+      short: 'PYRO',
+      spriteKey: 'skin_pyro',
+      color: '#ff8a1e',
+      icon: 'fire',
+      costReq: 210,
+      passiveName: 'Scorched Earth',
+      passiveDesc: '+8 Base ATK & +50% Burn DoT Damage',
+      skillName: 'NAPALM TORCH',
+      skillDesc: 'Burns ALL enemies for 130% ATK + heavy Burn',
+      bonusAtk: 8,
+      bonusHp: 15,
+      bonusCrit: 0.08,
+      expMult: 1.0,
+      regenPerTurn: 0,
+      rageMult: 1.05,
+      burnBonus: 1.5
+    },
+    {
+      id: 'arc',
+      name: 'EX-03 Prototype Arc',
+      short: 'ARC',
+      spriteKey: 'skin_arc',
+      color: '#22d3ee',
+      icon: 'charge',
+      costReq: 290,
+      passiveName: 'Arc Conduit',
+      passiveDesc: '+30% Rage & Stratagem Charge speed',
+      skillName: 'TESLA OVERLOAD',
+      skillDesc: 'Zaps up to 3 enemies with 145% ATK Lightning',
+      bonusAtk: 5,
+      bonusHp: 10,
+      bonusCrit: 0.14,
+      expMult: 1.05,
+      regenPerTurn: 0,
+      rageMult: 1.30,
+      burnBonus: 1.0
+    }
+  ],
+
+  // Equipment Slot 1: Primary Weapons
+  WEAPONS: [
+    { id: 'liberator', name: 'AR-23 Liberator', short: 'LIBERATOR', icon: 'rifle', color: '#ffe81f', atk: 24, crit: 0.05, costReq: 0,   bonusText: 'Balanced assault rifle' },
+    { id: 'breaker',   name: 'SG-225 Breaker',  short: 'BREAKER',   icon: 'shotgun', color: '#ff8a1e', atk: 32, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range pellets' },
+    { id: 'scorcher',  name: 'PLAS-1 Scorcher', short: 'SCORCHER',  icon: 'plasma', color: '#22d3ee', atk: 39, crit: 0.12, costReq: 220, bonusText: 'Plasma splash +30% Strat charge' },
+    { id: 'railgun',   name: 'RS-422 Railgun',  short: 'RAILGUN',   icon: 'laserGun', color: '#f43f5e', atk: 48, crit: 0.18, costReq: 360, bonusText: 'Armor-piercing high crit' }
+  ],
+
+  // Equipment Slot 2: Tactical Armor
+  ARMORS: [
+    { id: 'arm_b01',   name: 'B-01 Plate',      short: 'B-01',   icon: 'shield', color: '#ffe81f', hp: 110, def: 2, costReq: 0,   bonusText: 'Standard Super Earth plating' },
+    { id: 'arm_hero',  name: 'DP-40 Hero',      short: 'DP-40',  icon: 'shield', color: '#22d3ee', hp: 145, def: 4, costReq: 120, bonusText: '+15 starting Shield per fight' },
+    { id: 'arm_heavy', name: 'FS-23 Fortress',  short: 'FS-23',  icon: 'shield', color: '#34d399', hp: 195, def: 7, costReq: 240, bonusText: 'Heavy blast-resistant armor' },
+    { id: 'arm_exo',   name: 'SA-32 Exo-Suit',  short: 'SA-32',  icon: 'shield', color: '#ff8a1e', hp: 240, def: 9, costReq: 380, bonusText: '+10% ATK & heavy plating' }
+  ],
+
+  // Equipment Slot 3: Capes / Relics
+  CAPES: [
+    { id: 'cape_foe',  name: 'Foesmasher',      short: 'FOESMASH', icon: 'skull',  color: '#ffe81f', crit: 0.04, expMult: 1.05, costReq: 0,   bonusText: '+4% Crit & +5% EXP' },
+    { id: 'cape_creek',name: 'Fallen Hero',     short: 'CREEK',    icon: 'sword',  color: '#f87171', crit: 0.10, expMult: 1.12, costReq: 130, bonusText: '+10% Crit & +12% EXP' },
+    { id: 'cape_bast', name: 'Bastion Cape',    short: 'BASTION',  icon: 'shield', color: '#22d3ee', crit: 0.06, expMult: 1.18, costReq: 230, bonusText: '+20 Shield/fight & +18% EXP' },
+    { id: 'cape_tyr',  name: 'Tyrant Hunter',   short: 'TYRANT',   icon: 'orbital',color: '#ff8a1e', crit: 0.15, expMult: 1.25, costReq: 350, bonusText: '+15% Crit & +25% EXP' }
+  ],
+
+  // 4-Slot Stratagems
+  STRATAGEMS: [
+    { id: 'precision', name: 'Orbital Precision', short: 'ORBITAL',  icon: 'orbital', color: '#ffe81f', maxCharge: 100, power: 68,  type: 'aoe',    vfx: 'orbital', costReq: 0 },
+    { id: 'eagle500',  name: 'Eagle 500kg Bomb',  short: '500KG',    icon: 'bomb',    color: '#ef4444', maxCharge: 135, power: 115, type: 'aoe',    vfx: 'bomb500', costReq: 0 },
+    { id: 'gatling',   name: 'Gatling Sentry',    short: 'SENTRY',   icon: 'sentry',  color: '#ff8a1e', maxCharge: 80,  power: 60,  type: 'sentry', vfx: 'gatling', costReq: 0 },
+    { id: 'shield',    name: 'Shield Generator',  short: 'SHIELD',   icon: 'shield',  color: '#22d3ee', maxCharge: 90,  power: 45,  type: 'shield', vfx: 'shield',  costReq: 0 },
+    { id: 'laser',     name: 'Orbital Laser',     short: 'LASER',    icon: 'laser',   color: '#ff8a1e', maxCharge: 120, power: 92,  type: 'aoe',    vfx: 'laser',   costReq: 160 },
+    { id: 'rail',      name: 'Orbital Railcannon',short: 'RAILCAN',  icon: 'rail',    color: '#22d3ee', maxCharge: 115, power: 140, type: 'single', vfx: 'rail',    costReq: 200 },
+    { id: 'stim',      name: 'Resupply Stims',    short: 'STIMS',    icon: 'stim',    color: '#34d399', maxCharge: 95,  power: 55,  type: 'heal',   vfx: 'heal',    costReq: 140 }
+  ],
+
+  // EXP Level-Up Roguelite Skills (Drafted whenever EXP Bar fills!)
+  LEVEL_UP_SKILLS: [
+    { id: 'sk_ac',       name: 'Autocannon Pod',    rarity: 'SKILL', icon: 'rifle',   color: '#ff8a1e', desc: 'Fires an extra heavy shell every turn (+55% ATK)' },
+    { id: 'sk_cluster',  name: 'Cluster Bomblets',  rarity: 'SKILL', icon: 'cluster', color: '#ef4444', desc: 'Attacks trigger splash explosives to ALL enemies' },
+    { id: 'sk_napalm',   name: 'Napalm Rounds',     rarity: 'SKILL', icon: 'fire',    color: '#34d399', desc: 'Ignites enemies for stacking Burn damage each turn' },
+    { id: 'sk_arc',      name: 'Arc Lightning',     rarity: 'SKILL', icon: 'charge',  color: '#22d3ee', desc: 'Zaps up to 3 enemies with Chain Lightning each turn' },
+    { id: 'sk_speed',    name: 'Combat Stim Speed', rarity: 'RARE',  icon: 'charge',  color: '#22d3ee', desc: '+50 Speed this stage (every +50 SPD grants +1 extra move at ×0.5!)' },
+    { id: 'sk_double',   name: 'Double Tap',        rarity: 'RARE',  icon: 'sword',   color: '#ffe81f', desc: '+30% chance to fire your Primary Weapon twice' },
+    { id: 'sk_vamp',     name: 'Vampiric Stims',    rarity: 'RARE',  icon: 'stim',    color: '#34d399', desc: 'Heal +8 HP every time you attack in combat' },
+    { id: 'sk_rage',     name: 'Democracy Rage',    rarity: 'RARE',  icon: 'skull',   color: '#ff8a1e', desc: '+35% Rage gain for faster Skin Ultimate Skills' },
+    { id: 'sk_atk',      name: 'High-Velocity Ammo',rarity: 'COMMON',icon: 'rifle',   color: '#ffe81f', desc: '+22% Weapon ATK for this stage' },
+    { id: 'sk_strat',    name: 'Orbital Uplink',    rarity: 'COMMON',icon: 'orbital', color: '#22d3ee', desc: '+30% Stratagem Power & +20% Charge speed' },
+    { id: 'sk_hp',       name: 'Reinforced Stims',  rarity: 'COMMON',icon: 'shield',  color: '#34d399', desc: '+35 Max HP & immediately heal 45 HP' }
+  ],
+
+  // Capybara Go!-style Helldivers Field Events (All grant EXP!)
+  ADVENTURE_EVENTS: [
+    {
+      id: 'hellbomb',
+      title: 'UNEXPLODED HELLBOMB',
+      text: 'A half-buried 500kg Hellbomb is humming gently in the mud.',
+      choices: [
+        { label: 'SALVAGE CORE', desc: '+30 EXP, +35 REQ & +2 SMP', effect: 'loot_big' },
+        { label: 'SHOOT IT!', desc: '+45 EXP & +18% ATK, -12 HP', effect: 'dmg_risk' }
+      ]
+    },
+    {
+      id: 'seaf_medic',
+      title: 'STRANDED SEAF MEDIC',
+      text: 'A bruised SEAF trooper waves a box of Super-Stims from a trench.',
+      choices: [
+        { label: 'TAKE STIM PACK', desc: '+25 EXP, Heal +35 HP & +20 Shield', effect: 'heal_shield' },
+        { label: 'COMBAT DRILL', desc: '+45 EXP & +14% ATK', effect: 'exp_atk' }
+      ]
+    },
+    {
+      id: 'radar_tower',
+      title: 'SEAF RADAR STATION',
+      text: 'You align the dish until it pings. Orbital targeting locks in!',
+      choices: [
+        { label: 'OVERCLOCK ORBITALS', desc: '+30 EXP, +25% Strat Power & +50% Charge', effect: 'strat_boost' },
+        { label: 'DATA DOWNLOAD', desc: '+55 EXP & +3 Samples', effect: 'exp_big' }
+      ]
+    },
+    {
+      id: 'supply_pod',
+      title: 'SUPER EARTH RESUPPLY',
+      text: 'A fresh Resupply Pod crashes down inches from your cape.',
+      choices: [
+        { label: 'SHIELD BATTERY', desc: '+25 EXP & +40 Shield', effect: 'shield_big' },
+        { label: 'AP MAGAZINE', desc: '+30 EXP & +20% ATK', effect: 'dmg_safe' }
+      ]
+    },
+    {
+      id: 'super_sample',
+      title: 'SHINY ROCK FORMATION',
+      text: 'You spot glowing Super Samples pulsing beneath a weird rock.',
+      choices: [
+        { label: 'STUDY SAMPLES', desc: '+50 EXP & +4 Samples', effect: 'sample_exp' },
+        { label: 'CHARGE STRATAGEM', desc: '+25 EXP & Full Charge Slot 1', effect: 'charge_req' }
+      ]
+    },
+    {
+      id: 'democracy_shrine',
+      title: 'FLAG OF SUPER EARTH',
+      text: 'A tattered Super Earth banner still stands tall. You salute instinctively.',
+      choices: [
+        { label: 'SALUTE FOR LIBERTY', desc: '+40 EXP, +12% ATK & +25 HP', effect: 'all_boost' },
+        { label: 'RAID BUNKER', desc: '+25 EXP, +45 REQ & +20 Shield', effect: 'bunker_loot' }
+      ]
+    }
+  ],
+
+  // Permanent Super Destroyer Ship Modules
+  // True RPG Branching Talent Tree (16 Nodes, 3 Exclusive 2-Pick-1 Switchable Forks + 3 Keystones)
+  SKILL_TREE: [
+    // TIER 0: ROOT CORE
+    { id: 'core_se',     branch: 'core',       kind: 'core',     tier: 0, x: 50, y: 10, parents: [],
+      name: 'Super Earth Core', icon: 'skull',   color: '#ffe81f', maxRank: 3, costReq: 40, costStep: 35,
+      desc: '+8% Weapon ATK & +15 Max HP per rank. Unlocks all 3 RPG Branches.' },
+
+    // TIER 1: 3 BRANCH ROOTS
+    { id: 'b_dmg',       branch: 'ballistics', kind: 'normal',   tier: 1, x: 18, y: 29, parents: ['core_se'],
+      name: 'AP Munitions',     icon: 'rifle',   color: '#ff8a1e', maxRank: 4, costReq: 55, costStep: 40,
+      desc: '+12% permanent Weapon ATK per rank.' },
+    { id: 'o_charge',    branch: 'orbital',    kind: 'normal',   tier: 1, x: 50, y: 29, parents: ['core_se'],
+      name: 'Quick Call-In',    icon: 'charge',  color: '#22d3ee', maxRank: 4, costReq: 55, costStep: 40,
+      desc: '+12% Stratagem Charge speed per rank.' },
+    { id: 'l_hp',        branch: 'logistics',  kind: 'normal',   tier: 1, x: 82, y: 29, parents: ['core_se'],
+      name: 'Servo Armor',      icon: 'shield',  color: '#34d399', maxRank: 4, costReq: 55, costStep: 40,
+      desc: '+25 permanent Max HP per rank.' },
+
+    // TIER 2: EXCLUSIVE 2-PICK-1 FORKS (Once unlocked, switch freely anytime!)
+    // Assault Fork (2選1)
+    { id: 'b_crit',      branch: 'ballistics', kind: 'normal',   tier: 2, x: 9,  y: 51, parents: ['b_dmg'], choiceGroup: 'fork_assault',
+      name: 'Weakpoint Optics', icon: 'crit',    color: '#ef4444', maxRank: 3, costReq: 80, costStep: 55,
+      desc: '[2選1] +7% Crit Chance & +15 Speed per rank. Switchable anytime once unlocked.' },
+    { id: 'b_cdmg',      branch: 'ballistics', kind: 'normal',   tier: 2, x: 26, y: 51, parents: ['b_dmg'], choiceGroup: 'fork_assault',
+      name: 'Heavy Caliber',    icon: 'sword',   color: '#ff8a1e', maxRank: 3, costReq: 80, costStep: 55,
+      desc: '[2選1] +25% Crit Damage & +8% ATK per rank. Switchable anytime once unlocked.' },
+
+    // Orbital Fork (2選1)
+    { id: 'o_power',     branch: 'orbital',    kind: 'normal',   tier: 2, x: 42, y: 51, parents: ['o_charge'], choiceGroup: 'fork_orbital',
+      name: 'Expanded Salvo',   icon: 'orbital', color: '#ffe81f', maxRank: 3, costReq: 85, costStep: 60,
+      desc: '[2選1] +20% Orbital/Eagle Stratagem Power per rank. Switchable anytime.' },
+    { id: 'o_sentry',    branch: 'orbital',    kind: 'normal',   tier: 2, x: 58, y: 51, parents: ['o_charge'], choiceGroup: 'fork_orbital',
+      name: 'Turret Mastery',   icon: 'sentry',  color: '#22d3ee', maxRank: 3, costReq: 85, costStep: 60,
+      desc: '[2選1] Deployed Sentry gets +40% HP, +30% ATK & +25 SPD per rank. Switchable anytime.' },
+
+    // Vanguard Fork (2選1)
+    { id: 'l_def',       branch: 'logistics',  kind: 'normal',   tier: 2, x: 74, y: 51, parents: ['l_hp'], choiceGroup: 'fork_vanguard',
+      name: 'Titanium Plating', icon: 'shield',  color: '#34d399', maxRank: 3, costReq: 80, costStep: 55,
+      desc: '[2選1] +3 DEF & +16 Starting Shield per rank. Switchable anytime.' },
+    { id: 'l_exp',       branch: 'logistics',  kind: 'normal',   tier: 2, x: 91, y: 51, parents: ['l_hp'], choiceGroup: 'fork_vanguard',
+      name: 'Recon Thrusters',  icon: 'tree',    color: '#22d3ee', maxRank: 3, costReq: 80, costStep: 55,
+      desc: '[2選1] +25 Speed & +15% Stage EXP Gain per rank (hits 150+ SPD extra moves!).' },
+
+    // TIER 3: CONVERGENCE SPECIALIZATIONS
+    { id: 'b_rage',      branch: 'ballistics', kind: 'normal',   tier: 3, x: 18, y: 72, parents: ['b_crit', 'b_cdmg'],
+      name: 'Liberty Fury',     icon: 'fire',    color: '#ffe81f', maxRank: 3, costReq: 120, costStep: 75,
+      desc: '+15% Rage gain & Skin Ultimate power per rank.' },
+    { id: 'o_start',     branch: 'orbital',    kind: 'normal',   tier: 3, x: 50, y: 72, parents: ['o_power', 'o_sentry'],
+      name: 'Pre-Armed Bay',    icon: 'bomb',    color: '#ff8a1e', maxRank: 2, costReq: 125, costStep: 80,
+      desc: 'Start every stage with +25% Stratagem Charge per rank.' },
+    { id: 'l_loot',      branch: 'logistics',  kind: 'normal',   tier: 3, x: 82, y: 72, parents: ['l_def', 'l_exp'],
+      name: 'Super Extraction', icon: 'sample',  color: '#ffe81f', maxRank: 3, costReq: 115, costStep: 70,
+      desc: '+25% Requisition & Sample rewards per rank.' },
+
+    // TIER 4: RPG KEYSTONE CAPSTONES
+    { id: 'k_overdrive', branch: 'ballistics', kind: 'keystone', tier: 4, x: 18, y: 90, parents: ['b_rage'],
+      name: 'SUPER OVERDRIVE',  icon: 'rifle',   color: '#ef4444', maxRank: 1, costReq: 220, costStep: 0,
+      desc: 'KEYSTONE: Every 3rd Helldiver action fires a free guaranteed-CRIT Heavy Salvo (140% ATK).' },
+    { id: 'k_orbital',   branch: 'orbital',    kind: 'keystone', tier: 4, x: 50, y: 90, parents: ['o_start'],
+      name: 'ORBITAL PROTOCOL', icon: 'laser',   color: '#22d3ee', maxRank: 1, costReq: 220, costStep: 0,
+      desc: 'KEYSTONE: Stratagems deal +25% bonus power & immediately grant +25 Rage.' },
+    { id: 'k_undying',   branch: 'logistics',  kind: 'keystone', tier: 4, x: 82, y: 90, parents: ['l_loot'],
+      name: 'DEMOCRACY LIVES',  icon: 'stim',    color: '#34d399', maxRank: 1, costReq: 220, costStep: 0,
+      desc: 'KEYSTONE: Once per stage, survive fatal damage with 40% Max HP & +40 Shield!' }
+  ]
+};

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HELLDIVER GO! — For Super Earth!</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Helldiver Go!">
+  <meta name="theme-color" content="#0b111b">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+<body>
+  <div id="app-shell">
+    <div class="hazard-bar"></div>
+
+    <!-- Top Tactical Command Bar -->
+    <header id="top-bar">
+      <div class="brand-wrap">
+        <span id="hdr-skull" class="brand-crest"></span>
+        <div class="brand-text">
+          <div class="brand-title">HELLDIVER GO!</div>
+          <span class="brand-sub">SUPER DESTROYER</span>
+        </div>
+      </div>
+      <div class="currency-bar">
+        <div class="curr-well curr-req" title="Requisition Slips"><span id="ico-req"></span><span id="hdr-req">0</span></div>
+        <div class="curr-well curr-smp" title="Samples"><span id="ico-smp"></span><span id="hdr-smp">0</span></div>
+        <button id="btn-mute" class="hw-icon-btn" title="Toggle Audio"></button>
+        <button id="btn-abort" class="hw-icon-btn danger" title="Return to Super Destroyer" style="display:none;"></button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: GALACTIC WAR HUB (1 STAGE = 1 LEVEL) -->
+    <main id="screen-hub" class="screen active">
+      <div id="hub-bg" class="hub-bg"></div>
+      <div class="hub-vignette"></div>
+
+      <div class="hub-inner">
+        <div class="hub-logo-wrap">
+          <img id="hub-logo-img" class="pixel-sprite hub-logo" alt="Helldiver Go!" />
+        </div>
+
+        <!-- Stage Level Selector (1 Stage = 1 Level) -->
+        <div class="planet-selector">
+          <button id="btn-planet-prev" class="arrow-btn" title="Previous Stage">◀</button>
+          <div id="chapter-card" class="mission-plate">
+            <div class="mission-plate-top">
+              <span id="chapter-faction" class="mission-faction">STAGE 1</span>
+              <span id="chapter-stars" class="mission-stars">LV.1</span>
+            </div>
+            <div id="chapter-name" class="mission-name">CRIMSICA OUTSKIRTS</div>
+            <div id="chapter-lib" class="lib-text">10 DAYS • BOSS: BILE TITAN</div>
+            <div id="chapter-reward" class="mission-rewards"></div>
+          </div>
+          <button id="btn-planet-next" class="arrow-btn" title="Next Stage">▶</button>
+        </div>
+
+        <!-- Equipped Helldiver Skin Stage -->
+        <div class="hub-stage">
+          <div class="hero-pedestal-glow"></div>
+          <img id="hub-hero-img" class="pixel-sprite hub-hero-sprite" alt="Helldiver" />
+          <div class="hero-ground-shadow"></div>
+          <div id="hub-skin-badge" class="skin-ability-pill">B-01 TACTICAL • LIBERATOR BARRAGE</div>
+          <div id="hub-loadout-chips" class="hub-loadout-dock"></div>
+        </div>
+
+        <div class="hub-footer">
+          <div id="hub-ship-stats" class="ship-stat-strip"></div>
+          <button id="btn-deploy" class="arcade-cta deploy-cta">DROP IN</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: SUPER DESTROYER ARMORY (SKINS & EQUIPMENT) -->
+    <main id="screen-armory" class="screen">
+      <div id="armory-stage" class="armory-hangar">
+        <div class="armory-hangar-scrim"></div>
+        <div class="gear-col left">
+          <div class="gear-slot-label">GEAR</div>
+          <div id="gear-slot-equip" class="gear-equip-stack"></div>
+        </div>
+        <div class="gear-hero-center">
+          <img id="armory-hero-img" class="pixel-sprite gear-hero-sprite" alt="Helldiver" />
+          <div id="armory-skin-tag" class="armory-skin-tag">B-01 TACTICAL</div>
+        </div>
+        <div class="gear-col right">
+          <div class="gear-slot-label">STRATAGEMS</div>
+          <div id="gear-slot-strats" class="gear-strat-grid"></div>
+        </div>
+      </div>
+
+      <!-- 5 Armory Tabs: Skins, Weapons, Armor, Capes, Stratagems -->
+      <div class="sub-tabs armory-tabs five-tabs">
+        <button class="sub-tab active" data-armory="skins" id="tab-skins">SKINS</button>
+        <button class="sub-tab" data-armory="weapons" id="tab-weapons">WEAPON</button>
+        <button class="sub-tab" data-armory="armors" id="tab-armors">ARMOR</button>
+        <button class="sub-tab" data-armory="capes" id="tab-capes">CAPE</button>
+        <button class="sub-tab" data-armory="stratagems" id="tab-strats">STRATS</button>
+      </div>
+
+      <div id="armory-grid" class="inv-grid"></div>
+      <div id="armory-inspector" class="inspector-console"></div>
+    </main>
+
+    <!-- SCREEN 3: SUPER DESTROYER SKILL TREE -->
+    <main id="screen-skills" class="screen">
+      <div class="skills-header-bar">
+        <div class="skills-title-group">
+          <span class="skills-heading">TALENT TREE</span>
+          <span id="skills-points-tag" class="skills-tag">0 / 36</span>
+        </div>
+        <button id="btn-skill-respec" class="respec-btn" title="Refund 100% REQ">RESPEC</button>
+      </div>
+      <div id="tree-summary" class="tree-summary"></div>
+      <div id="rpg-tree-viewport" class="rpg-tree-viewport">
+        <div class="rpg-tree-canvas">
+          <div class="rpg-branch-labels">
+            <span class="b-lbl b-assault">ASSAULT</span>
+            <span class="b-lbl b-orbital">ORBITAL</span>
+            <span class="b-lbl b-vanguard">VANGUARD</span>
+          </div>
+          <svg id="rpg-tree-svg" class="rpg-tree-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+          <div id="skill-branches" class="rpg-tree-nodes"></div>
+        </div>
+      </div>
+      <div id="skill-inspector" class="inspector-console"></div>
+    </main>
+
+    <!-- SCREEN 4: CAPYBARA GO! EXPEDITION & AUTO-BATTLE -->
+    <main id="screen-battle" class="screen">
+      <!-- UPPER: Always-Visible Speed Cycle & Turn Order Bar -->
+      <div id="turn-order-bar" class="turn-order-bar"></div>
+
+      <!-- TOP: Clean Smooth HD Carbot 2D Stage -->
+      <div class="capy-stage-wrap">
+        <canvas id="battle-canvas"></canvas>
+
+        <div class="battle-top-hud">
+          <div class="battle-top-left">
+            <div id="wave-badge" class="wave-plaque">STAGE 1  DAY 0/10</div>
+            <div id="squad-plate" class="squad-plate" style="display:none;">
+              <span id="lbl-enemy-name" class="squad-name">HOSTILE SQUAD</span>
+              <div class="hp-track mini"><div id="bar-enemy-hp" class="hp-fill enemy" style="width:100%"></div></div>
+              <span id="lbl-enemy-hp" class="squad-num">96/96</span>
+            </div>
+          </div>
+          <div class="battle-top-right">
+            <div class="battle-top-controls">
+              <button id="btn-speed" class="speed-btn" title="Toggle Auto-Battle Speed">1×</button>
+              <div class="mode-toggle" title="Switch Stratagem firing mode">
+                <button id="mode-auto" class="mode-opt active">AUTO</button>
+                <button id="mode-tap" class="mode-opt">1-TAP</button>
+              </div>
+            </div>
+            <div id="enemy-intent-badge" class="intent-plaque" style="display:none;">ATK 14</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IN-RUN EXP LEVEL BAR & SKIN RAGE BAR -->
+      <div class="exp-strip">
+        <div class="exp-lv-badge" id="run-lv-badge">LV.1</div>
+        <div class="exp-bar-wrap">
+          <div class="exp-bar-labels">
+            <span id="run-exp-label">EXP 0 / 45</span>
+            <span id="run-skin-rage">RAGE 0%</span>
+          </div>
+          <div class="exp-track"><div id="run-exp-fill" class="exp-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM: Capybara Go! Expedition Feed + Auto-Battle Stratagems -->
+      <div class="capy-deck-wrap">
+        <!-- Active In-Run Skill Chips -->
+        <div id="run-skills-row" class="run-skills-row"></div>
+
+        <!-- Scrolling Capybara Go! Expedition Feed -->
+        <div id="adv-feed" class="adv-feed"></div>
+
+        <!-- Interactive 2-Choice Field Event -->
+        <div id="adv-choices" class="adv-choices" style="display:none;"></div>
+
+        <!-- 4 Helldivers Stratagem Plates (Always visible in Combat!) -->
+        <div id="combat-strat-wrap" class="combat-strat-wrap" style="display:none;">
+          <div class="rage-row">
+            <span id="combat-skill-name" class="rage-label">SKIN SKILL: LIBERATOR BARRAGE</span>
+            <div class="rage-track"><div id="combat-rage-fill" class="rage-fill" style="width:0%"></div></div>
+          </div>
+          <div id="strat-grid" class="strat-grid"></div>
+        </div>
+
+        <!-- Iconic Capybara Go! Bottom Action Button -->
+        <button id="btn-next-day" class="arcade-cta next-day-cta">NEXT DAY ▶</button>
+      </div>
+    </main>
+
+    <!-- Bottom Hardware Navigation Deck -->
+    <nav id="bottom-nav">
+      <button class="nav-tab active" data-nav="hub" id="nav-hub">WAR MAP</button>
+      <button class="nav-tab" data-nav="armory" id="nav-armory">ARMORY</button>
+      <button class="nav-tab" data-nav="skills" id="nav-skills">MODULES</button>
+    </nav>
+
+    <!-- MODAL: EXP LEVEL UP! 1-OF-3 SKILL DRAFT -->
+    <div id="modal-draft" class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div id="draft-title" class="modal-title">LEVEL UP!</div>
+          <div id="draft-sub" class="modal-sub">EXP full! Choose 1 combat skill for this stage:</div>
+          <div id="draft-list" class="draft-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: STAGE RESULT SUMMARY -->
+    <div id="modal-result" class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div id="result-title" class="modal-title">STAGE CLEARED</div>
+          <div id="result-sub" class="modal-sub">Democracy has been delivered!</div>
+          <div id="result-stats" class="result-stats"></div>
+          <div class="modal-actions">
+            <button id="btn-result-hub" class="hw-btn secondary">DESTROYER</button>
+            <button id="btn-result-again" class="hw-btn">NEXT / REPLAY</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hazard-bar"></div>
+  </div>
+
+  <script src="js/assets.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
