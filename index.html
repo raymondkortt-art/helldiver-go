@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HELLDIVER GO! — For Super Earth!</title>
   <link rel="stylesheet" href="css/style.css" />
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Helldiver Go!">
-  <meta name="theme-color" content="#3e3127">
+  <meta name="theme-color" content="#0b111b">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
 </head>
@@ -22,25 +22,29 @@
         <span id="hdr-skull" class="brand-crest"></span>
         <div class="brand-text">
           <div class="brand-title">HELLDIVER GO!</div>
-          <span class="brand-sub">SUPER DESTROYER</span>
+          <span id="hdr-slot-pill" class="brand-sub">SLOT 1</span>
         </div>
       </div>
       <div class="currency-bar">
         <div class="curr-well curr-req" title="Requisition Slips"><span id="ico-req"></span><span id="hdr-req">0</span></div>
         <div class="curr-well curr-smp" title="Samples"><span id="ico-smp"></span><span id="hdr-smp">0</span></div>
+        <button id="btn-saves" class="hw-icon-btn" title="Save Slots & Backup"></button>
         <button id="btn-mute" class="hw-icon-btn" title="Toggle Audio"></button>
         <button id="btn-abort" class="hw-icon-btn danger" title="Return to Super Destroyer" style="display:none;"></button>
       </div>
     </header>
 
-    <!-- SCREEN 1: GALACTIC WAR HUB (1 STAGE = 1 LEVEL) -->
+    <!-- SCREEN 1: GALACTIC WAR HUB (CAPYBARA GO! CAMPAIGN LAYOUT) -->
     <main id="screen-hub" class="screen active">
       <div id="hub-bg" class="hub-bg"></div>
       <div class="hub-vignette"></div>
 
       <div class="hub-inner">
-        <div class="hub-logo-wrap">
-          <img id="hub-logo-img" class="pixel-sprite hub-logo" alt="Helldiver Go!" />
+        <div class="hub-top-cluster">
+          <div class="hub-logo-wrap">
+            <img id="hub-logo-img" class="pixel-sprite hub-logo" alt="Helldiver Go!" />
+          </div>
+          <div id="hub-cp-pill" class="cp-badge">CP <strong>0</strong></div>
         </div>
 
         <!-- Stage Level Selector (1 Stage = 1 Level) -->
@@ -58,7 +62,7 @@
           <button id="btn-planet-next" class="arrow-btn" title="Next Stage">▶</button>
         </div>
 
-        <!-- Equipped Helldiver Skin Stage -->
+        <!-- Equipped Helldiver Skin Diorama -->
         <div class="hub-stage">
           <div class="hero-pedestal-glow"></div>
           <img id="hub-hero-img" class="pixel-sprite hub-hero-sprite" alt="Helldiver" />
@@ -74,7 +78,7 @@
       </div>
     </main>
 
-    <!-- SCREEN 2: SUPER DESTROYER ARMORY (SKINS & EQUIPMENT) -->
+    <!-- SCREEN 2: SUPER DESTROYER ARMORY (PAPER-DOLL EQUIPMENT LAYOUT) -->
     <main id="screen-armory" class="screen">
       <div id="armory-stage" class="armory-hangar">
         <div class="armory-hangar-scrim"></div>
@@ -83,6 +87,7 @@
           <div id="gear-slot-equip" class="gear-equip-stack"></div>
         </div>
         <div class="gear-hero-center">
+          <div id="armory-cp-pill" class="cp-badge mini">CP <strong>0</strong></div>
           <img id="armory-hero-img" class="pixel-sprite gear-hero-sprite" alt="Helldiver" />
           <div id="armory-skin-tag" class="armory-skin-tag">B-01 TACTICAL</div>
         </div>
@@ -131,16 +136,29 @@
 
     <!-- SCREEN 4: CAPYBARA GO! EXPEDITION & AUTO-BATTLE -->
     <main id="screen-battle" class="screen">
+      <!-- TOP: Capybara Go! Stage Day Progress Track + Milestone Pins -->
+      <div id="day-progress-bar" class="day-progress-bar">
+        <div class="day-prog-meta">
+          <span id="wave-badge" class="wave-plaque">STAGE 1 · DAY 0/10</span>
+          <span id="day-next-hint" class="day-next-hint">NEXT AMBUSH: DAY 2</span>
+        </div>
+        <div class="day-track-shell">
+          <div class="day-track-bg">
+            <div id="day-track-fill" class="day-track-fill" style="width:0%"></div>
+          </div>
+          <div id="day-milestones" class="day-milestones"></div>
+        </div>
+      </div>
+
       <!-- UPPER: Always-Visible Speed Cycle & Turn Order Bar -->
       <div id="turn-order-bar" class="turn-order-bar"></div>
 
-      <!-- TOP: Clean Smooth HD Carbot 2D Stage -->
+      <!-- STAGE: Uncluttered Panoramic Smooth HD Carbot 2D Battlefield -->
       <div class="capy-stage-wrap">
         <canvas id="battle-canvas"></canvas>
 
         <div class="battle-top-hud">
           <div class="battle-top-left">
-            <div id="wave-badge" class="wave-plaque">STAGE 1  DAY 0/10</div>
             <div id="squad-plate" class="squad-plate" style="display:none;">
               <span id="lbl-enemy-name" class="squad-name">HOSTILE SQUAD</span>
               <div class="hp-track mini"><div id="bar-enemy-hp" class="hp-fill enemy" style="width:100%"></div></div>
@@ -160,24 +178,27 @@
         </div>
       </div>
 
-      <!-- IN-RUN EXP LEVEL BAR & SKIN RAGE BAR -->
-      <div class="exp-strip">
-        <div class="exp-lv-badge" id="run-lv-badge">LV.1</div>
-        <div class="exp-bar-wrap">
-          <div class="exp-bar-labels">
-            <span id="run-exp-label">EXP 0 / 45</span>
-            <span id="run-skin-rage">RAGE 0%</span>
+      <!-- UNIFIED HERO TELEMETRY: Live 4-Stat Ribbon + Dual EXP/Rage Bar -->
+      <div class="hero-telemetry-card">
+        <div id="battle-stat-ribbon" class="battle-stat-ribbon"></div>
+        <div class="exp-strip">
+          <div class="exp-lv-badge" id="run-lv-badge">LV.1</div>
+          <div class="exp-bar-wrap">
+            <div class="exp-bar-labels">
+              <span id="run-exp-label">EXP 0 / 45</span>
+              <span id="run-skin-rage">RAGE 0%</span>
+            </div>
+            <div class="exp-track"><div id="run-exp-fill" class="exp-fill" style="width:0%"></div></div>
           </div>
-          <div class="exp-track"><div id="run-exp-fill" class="exp-fill" style="width:0%"></div></div>
         </div>
       </div>
 
-      <!-- BOTTOM: Capybara Go! Expedition Feed + Auto-Battle Stratagems -->
+      <!-- BOTTOM: Capybara Go! Square Skill Tray + Field Journal + Thumb-Zone Controls -->
       <div class="capy-deck-wrap">
-        <!-- Active In-Run Skill Chips -->
+        <!-- Square Icon In-Run Skill Tray -->
         <div id="run-skills-row" class="run-skills-row"></div>
 
-        <!-- Scrolling Capybara Go! Expedition Feed -->
+        <!-- Scrolling Capybara Go! Field Journal -->
         <div id="adv-feed" class="adv-feed"></div>
 
         <!-- Interactive 2-Choice Field Event -->
@@ -197,20 +218,20 @@
       </div>
     </main>
 
-    <!-- Bottom Hardware Navigation Deck -->
+    <!-- Bottom Hardware Navigation Deck (Capybara Go! Icon-over-Label) -->
     <nav id="bottom-nav">
       <button class="nav-tab active" data-nav="hub" id="nav-hub">WAR MAP</button>
       <button class="nav-tab" data-nav="armory" id="nav-armory">ARMORY</button>
-      <button class="nav-tab" data-nav="skills" id="nav-skills">MODULES</button>
+      <button class="nav-tab" data-nav="skills" id="nav-skills">TALENTS</button>
     </nav>
 
-    <!-- MODAL: EXP LEVEL UP! 1-OF-3 SKILL DRAFT -->
+    <!-- MODAL: EXP LEVEL UP! 3-COLUMN CAPYBARA GO! SKILL DRAFT -->
     <div id="modal-draft" class="modal-backdrop">
-      <div class="modal-box">
+      <div class="modal-box draft-modal-box">
         <div class="modal-hazard"></div>
         <div class="modal-body">
           <div id="draft-title" class="modal-title">LEVEL UP!</div>
-          <div id="draft-sub" class="modal-sub">EXP full! Choose 1 combat skill for this stage:</div>
+          <div id="draft-sub" class="modal-sub">Choose 1 combat skill for this expedition:</div>
           <div id="draft-list" class="draft-list"></div>
         </div>
       </div>
@@ -227,6 +248,30 @@
           <div class="modal-actions">
             <button id="btn-result-hub" class="hw-btn secondary">DESTROYER</button>
             <button id="btn-result-again" class="hw-btn">NEXT / REPLAY</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: 3-SLOT SAVE MANAGER & BACKUP CODE -->
+    <div id="modal-saves" class="modal-backdrop">
+      <div class="modal-box saves-modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div class="saves-modal-head">
+            <div class="modal-title">SAVE SLOTS</div>
+            <button id="btn-saves-close" class="hw-icon-btn" title="Close">✕</button>
+          </div>
+          <div class="modal-sub">Switch between 3 local slots or copy/import your backup code.</div>
+          <div id="save-slots-list" class="save-slots-list"></div>
+          <div class="save-transfer-box">
+            <div class="save-transfer-label">BACKUP / TRANSFER CODE</div>
+            <textarea id="save-code-input" class="save-code-input" rows="2" placeholder="Paste backup JSON code here to import into active slot..."></textarea>
+            <div class="save-transfer-actions">
+              <button id="btn-save-copy" class="hw-btn sm secondary">COPY CODE</button>
+              <button id="btn-save-import" class="hw-btn sm">IMPORT CODE</button>
+            </div>
+            <div id="save-status-msg" class="save-status-msg"></div>
           </div>
         </div>
       </div>

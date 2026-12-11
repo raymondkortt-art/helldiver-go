@@ -11,17 +11,20 @@ window.HD_UI = (() => {
   function $(id) { return document.getElementById(id); }
   function ico(name, color, size) { return window.HD_ICONS.get(name, color, size); }
 
+  const SAVE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>';
+
   function mountStaticIcons() {
-    $('hdr-skull').innerHTML = ico('skull', '#ffe81f', 18);
+    $('hdr-skull').innerHTML = ico('skull', '#ffe81f', 17);
     $('ico-req').innerHTML = ico('req', '#ffe81f', 13);
     $('ico-smp').innerHTML = ico('sample', '#34d399', 13);
+    if ($('btn-saves')) $('btn-saves').innerHTML = SAVE_SVG;
     $('btn-abort').innerHTML = ico('home', '#ffffff', 14);
-    $('btn-deploy').innerHTML = ico('orbital', '#0a0c10', 20) + ' DROP IN';
+    $('btn-deploy').innerHTML = ico('orbital', '#0a0c10', 19) + ' <span>DROP IN</span>';
 
-    $('nav-hub').innerHTML = ico('planet', 'currentColor', 14) + ' WAR MAP';
-    $('nav-armory').innerHTML = ico('rifle', 'currentColor', 14) + ' ARMORY';
-    $('nav-skills').innerHTML = ico('tree', 'currentColor', 14) + ' MODULES';
-    $('draft-title').innerHTML = ico('orbital', '#ffe81f', 18) + ' LEVEL UP! PICK A SKILL';
+    $('nav-hub').innerHTML = `<span class="nav-ico">${ico('planet', 'currentColor', 18)}</span><span class="nav-lbl">WAR MAP</span>`;
+    $('nav-armory').innerHTML = `<span class="nav-ico">${ico('rifle', 'currentColor', 18)}</span><span class="nav-lbl">ARMORY</span>`;
+    $('nav-skills').innerHTML = `<span class="nav-ico">${ico('tree', 'currentColor', 18)}</span><span class="nav-lbl">TALENTS</span>`;
+    $('draft-title').innerHTML = ico('orbital', '#ffe81f', 18) + ' LEVEL UP!';
   }
 
   function init() {
@@ -46,6 +49,53 @@ window.HD_UI = (() => {
         renderArmory();
       });
     });
+
+    if ($('btn-saves')) {
+      $('btn-saves').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        openSavesModal();
+      });
+    }
+    if ($('btn-saves-close')) {
+      $('btn-saves-close').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-saves').classList.remove('open');
+      });
+    }
+    if ($('btn-save-copy')) {
+      $('btn-save-copy').addEventListener('click', () => {
+        const code = window.HD_ENGINE.exportSaveCode();
+        const inp = $('save-code-input');
+        inp.value = code;
+        inp.select();
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code);
+            copied = true;
+          }
+        } catch (e) {}
+        $('save-status-msg').textContent = copied ? 'Backup code copied! Keep it safe.' : 'Backup code ready in box above — copy it!';
+        $('save-status-msg').className = 'save-status-msg ok';
+        window.HD_AUDIO.playReady();
+      });
+    }
+    if ($('btn-save-import')) {
+      $('btn-save-import').addEventListener('click', () => {
+        const ok = window.HD_ENGINE.importSaveCode($('save-code-input').value);
+        if (ok) {
+          window.HD_AUDIO.playReady();
+          $('save-status-msg').textContent = 'Save restored into Slot ' + window.HD_ENGINE.getActiveSlot() + '!';
+          $('save-status-msg').className = 'save-status-msg ok';
+          renderSavesModal();
+          switchScreen('hub');
+        } else {
+          window.HD_AUDIO.playDefeat();
+          $('save-status-msg').textContent = 'Invalid backup JSON code.';
+          $('save-status-msg').className = 'save-status-msg err';
+        }
+      });
+    }
 
     $('btn-mute').addEventListener('click', () => {
       const s = window.HD_ENGINE.getSave();
@@ -140,6 +190,8 @@ window.HD_UI = (() => {
     const s = window.HD_ENGINE.getSave();
     $('hdr-req').textContent = s.req;
     $('hdr-smp').textContent = s.samples;
+    if ($('hdr-slot-pill')) $('hdr-slot-pill').textContent = `SLOT ${window.HD_ENGINE.getActiveSlot()}`;
+    if ($('btn-saves')) $('btn-saves').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
     $('btn-abort').style.display = currentTab === 'battle' ? 'inline-flex' : 'none';
   }
 
@@ -161,6 +213,61 @@ window.HD_UI = (() => {
   function closeModals() {
     $('modal-draft').classList.remove('open');
     $('modal-result').classList.remove('open');
+    if ($('modal-saves')) $('modal-saves').classList.remove('open');
+  }
+
+  function openSavesModal() {
+    $('save-status-msg').textContent = '';
+    $('save-code-input').value = '';
+    renderSavesModal();
+    $('modal-saves').classList.add('open');
+  }
+
+  function renderSavesModal() {
+    const list = $('save-slots-list');
+    if (!list) return;
+    const slots = window.HD_ENGINE.listSaveSlots();
+    list.innerHTML = '';
+    slots.forEach(sl => {
+      const card = document.createElement('div');
+      card.className = 'save-slot-card' + (sl.active ? ' active' : '');
+      const meta = sl.empty && !sl.active
+        ? 'EMPTY SLOT · NEW CAMPAIGN'
+        : `${sl.skin} · ${sl.cleared}/4 STAGES · ${sl.req} REQ`;
+      card.innerHTML = `
+        <div class="save-slot-info">
+          <div class="save-slot-title">SLOT ${sl.slot} ${sl.active ? '<span class="slot-active-pill">ACTIVE</span>' : ''}</div>
+          <div class="save-slot-meta">${meta}</div>
+        </div>
+        <div class="save-slot-btns">
+          ${sl.active ? '' : `<button class="hw-btn sm secondary btn-slot-load">LOAD</button>`}
+          <button class="hw-btn sm danger-sm btn-slot-reset" title="Reset Slot">RESET</button>
+        </div>
+      `;
+      const loadBtn = card.querySelector('.btn-slot-load');
+      if (loadBtn) {
+        loadBtn.addEventListener('click', () => {
+          window.HD_AUDIO.playReady();
+          window.HD_ENGINE.switchSaveSlot(sl.slot);
+          window.HD_AUDIO.setMuted(window.HD_ENGINE.getSave().muted);
+          updateMuteBtn();
+          renderSavesModal();
+          switchScreen('hub');
+        });
+      }
+      const resetBtn = card.querySelector('.btn-slot-reset');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          window.HD_AUDIO.playClick();
+          window.HD_ENGINE.resetSaveSlot(sl.slot);
+          $('save-status-msg').textContent = `Slot ${sl.slot} reset to fresh campaign.`;
+          $('save-status-msg').className = 'save-status-msg ok';
+          renderSavesModal();
+          switchScreen('hub');
+        });
+      }
+      list.appendChild(card);
+    });
   }
 
   // ==================== HUB (1 STAGE = 1 LEVEL) ====================
@@ -210,11 +317,12 @@ window.HD_UI = (() => {
     }).join('');
     $('hub-loadout-chips').innerHTML = `<span class="dock-slot primary">${ico(loadout.weapon.icon, loadout.weapon.color, 15)} ${loadout.weapon.short}</span>${stratSlots}`;
 
+    if ($('hub-cp-pill')) $('hub-cp-pill').innerHTML = `CP <strong>${window.HD_ENGINE.getCombatPower(loadout)}</strong>`;
     $('hub-ship-stats').innerHTML = `
-      <span>ATK <strong>${loadout.atk}</strong></span>
-      <span>HP <strong>${loadout.maxHp}</strong></span>
-      <span>DEF <strong>${loadout.def}</strong></span>
-      <span>CRIT <strong>${Math.round(loadout.critChance * 100)}%</strong></span>
+      <div class="stat-pill"><span class="sp-k">ATK</span><strong class="sp-v">${loadout.atk}</strong></div>
+      <div class="stat-pill"><span class="sp-k">HP</span><strong class="sp-v">${loadout.maxHp}</strong></div>
+      <div class="stat-pill"><span class="sp-k">DEF</span><strong class="sp-v">${loadout.def}</strong></div>
+      <div class="stat-pill"><span class="sp-k">SPD</span><strong class="sp-v sp-spd">${loadout.spd}</strong></div>
     `;
     $('btn-deploy').disabled = !unlocked;
   }
@@ -228,6 +336,7 @@ window.HD_UI = (() => {
 
     if (assets[loadout.skin.spriteKey]) $('armory-hero-img').src = assets[loadout.skin.spriteKey];
     if (assets.bg_armory) $('armory-stage').style.backgroundImage = `url(${assets.bg_armory})`;
+    if ($('armory-cp-pill')) $('armory-cp-pill').innerHTML = `CP <strong>${window.HD_ENGINE.getCombatPower(loadout)}</strong>`;
     $('armory-skin-tag').textContent = loadout.skin.name.toUpperCase();
     $('armory-skin-tag').style.borderColor = loadout.skin.color;
     $('armory-skin-tag').style.color = loadout.skin.color;
@@ -301,9 +410,23 @@ window.HD_UI = (() => {
       : (eq ? 'EQUIPPED' : (owned ? 'EQUIP' : `BUY ${sel.costReq}`));
     const disabled = (armoryTab !== 'stratagems' && eq) || (!owned && s.req < sel.costReq);
 
+    let deltaHtml = '';
+    if (armoryTab !== 'stratagems' && !eq) {
+      const prev = window.HD_ENGINE.previewLoadoutWith(armoryTab, sel.id);
+      const dCp = window.HD_ENGINE.getCombatPower(prev) - window.HD_ENGINE.getCombatPower(loadout);
+      const dAtk = prev.atk - loadout.atk;
+      const dHp = prev.maxHp - loadout.maxHp;
+      const dDef = prev.def - loadout.def;
+      const dSpd = prev.spd - loadout.spd;
+      const fmtD = (lbl, val) => val === 0 ? '' : `<span class="delta-chip ${val > 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${val} ${lbl}</span>`;
+      const chips = [fmtD('CP', dCp), fmtD('ATK', dAtk), fmtD('HP', dHp), fmtD('DEF', dDef), fmtD('SPD', dSpd)].filter(Boolean).join('');
+      if (chips) deltaHtml = `<div class="insp-deltas">${chips}</div>`;
+    }
+
     $('armory-inspector').innerHTML = `
       <div class="insp-text">
         <div class="insp-name">${ico(sel.icon, sel.color, 15)} ${sel.name}</div>
+        ${deltaHtml}
         <div class="insp-desc">${metaLine}</div>
       </div>
       <button id="btn-armory-act" class="hw-btn sm ${eq ? 'success' : (owned ? 'secondary' : '')}" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
@@ -477,18 +600,17 @@ window.HD_UI = (() => {
     const list = $('draft-list');
     list.innerHTML = '';
     drafts.forEach(d => {
-      const rarCls = d.rarity === 'SKILL' ? 'skill' : (d.rarity === 'RARE' ? 'rare' : '');
+      const rarCls = d.rarity === 'SKILL' ? 'skill' : (d.rarity === 'RARE' ? 'rare' : 'common');
       const curLv = run.runSkills[d.id] || 0;
+      const lvPill = curLv > 0 ? `LV.${curLv} → LV.${curLv + 1}` : 'NEW';
       const btn = document.createElement('button');
-      btn.className = 'draft-card';
+      btn.className = `draft-card rarity-${rarCls}`;
       btn.innerHTML = `
-        <div class="draft-icon-box">${ico(d.icon, d.color, 22)}</div>
-        <div>
-          <div style="font-family:var(--font-display); font-size:11.5px; color:var(--se-gold)">
-            ${d.name} ${curLv > 0 ? `(Lv.${curLv + 1})` : ''}<span class="draft-rarity ${rarCls}">${d.rarity}</span>
-          </div>
-          <div style="font-size:10.5px; color:var(--text-sub); margin-top:3px;">${d.desc}</div>
-        </div>
+        <div class="draft-card-ribbon ${rarCls}">${d.rarity}</div>
+        <div class="draft-icon-box">${ico(d.icon, d.color, 28)}</div>
+        <div class="draft-lv-pill">${lvPill}</div>
+        <div class="draft-card-name">${d.name}</div>
+        <div class="draft-card-desc">${d.desc}</div>
       `;
       btn.addEventListener('click', () => {
         window.HD_AUDIO.playClick();
@@ -639,7 +761,44 @@ window.HD_UI = (() => {
     const totalMaxHp = run.enemies.reduce((sum, e) => sum + e.maxHp, 0);
     const totalAtk = alive.reduce((sum, e) => sum + e.atk, 0);
 
-    $('wave-badge').textContent = `STAGE ${run.stage.level}  DAY ${run.day}/${run.maxDays}`;
+    $('wave-badge').textContent = `STAGE ${run.stage.level} · DAY ${run.day}/${run.maxDays}`;
+    const pctDay = Math.min(100, Math.round((run.day / Math.max(1, run.maxDays)) * 100));
+    if ($('day-track-fill')) $('day-track-fill').style.width = pctDay + '%';
+    const cDays = Object.keys(run.stage.combatDays || {}).map(Number).sort((a, b) => a - b);
+    const nextCombatDay = cDays.find(d => d > run.day);
+    if ($('day-next-hint')) {
+      if (inCombat) {
+        $('day-next-hint').textContent = run.waveDef && run.waveDef.isBoss ? 'BOSS ENGAGEMENT!' : 'COMBAT ACTIVE';
+        $('day-next-hint').className = 'day-next-hint combat';
+      } else if (nextCombatDay === run.maxDays) {
+        $('day-next-hint').textContent = `BOSS ON DAY ${nextCombatDay}`;
+        $('day-next-hint').className = 'day-next-hint boss';
+      } else if (nextCombatDay) {
+        $('day-next-hint').textContent = `AMBUSH: DAY ${nextCombatDay}`;
+        $('day-next-hint').className = 'day-next-hint';
+      } else {
+        $('day-next-hint').textContent = 'EXTRACTION READY';
+        $('day-next-hint').className = 'day-next-hint';
+      }
+    }
+    if ($('day-milestones')) {
+      $('day-milestones').innerHTML = cDays.map(d => {
+        const leftPct = Math.min(100, Math.max(4, Math.round((d / run.maxDays) * 100)));
+        const isBoss = d === run.maxDays;
+        const done = run.day > d || (run.day === d && !inCombat);
+        const cur = run.day === d && inCombat;
+        return `<span class="day-pin ${isBoss ? 'boss' : 'combat'}${done ? ' done' : ''}${cur ? ' current' : ''}" style="left:${leftPct}%" title="Day ${d}${isBoss ? ' Boss' : ' Combat'}"></span>`;
+      }).join('');
+    }
+    if ($('battle-stat-ribbon')) {
+      const shTxt = run.shield > 0 ? `<em class="bs-sh">+${run.shield}</em>` : '';
+      $('battle-stat-ribbon').innerHTML = `
+        <div class="bs-item hp"><span class="bs-k">HP</span><strong class="bs-v">${run.hp}/${run.maxHp}${shTxt}</strong></div>
+        <div class="bs-item atk"><span class="bs-k">ATK</span><strong class="bs-v">${run.atk}</strong></div>
+        <div class="bs-item def"><span class="bs-k">DEF</span><strong class="bs-v">${run.def}</strong></div>
+        <div class="bs-item spd"><span class="bs-k">SPD</span><strong class="bs-v">${run.spd}</strong></div>
+      `;
+    }
     $('squad-plate').style.display = inCombat ? 'flex' : 'none';
     $('enemy-intent-badge').style.display = inCombat ? 'inline-flex' : 'none';
     const toBar = $('turn-order-bar');
@@ -676,16 +835,18 @@ window.HD_UI = (() => {
     $('run-exp-fill').style.width = expPct + '%';
     $('run-skin-rage').textContent = `RAGE ${Math.round((run.rage / run.rageMax) * 100)}%`;
 
-    // Active In-Run Skill Chips
+    // Capybara Go! Square Icon In-Run Skill Dock
     const skRow = $('run-skills-row');
     const skKeys = Object.keys(run.runSkills);
     if (skKeys.length > 0) {
       skRow.innerHTML = skKeys.map(k => {
         const def = window.HD_DATA.LEVEL_UP_SKILLS.find(x => x.id === k);
-        return def ? `<span class="run-skill-chip">${ico(def.icon, def.color, 11)} ${def.name.split(' ')[0]} L${run.runSkills[k]}</span>` : '';
+        if (!def) return '';
+        const rar = def.rarity === 'SKILL' ? 'skill' : (def.rarity === 'RARE' ? 'rare' : 'common');
+        return `<div class="run-skill-tile rar-${rar}" title="${def.name} Lv.${run.runSkills[k]}: ${def.desc}">${ico(def.icon, def.color, 17)}<span class="rst-lv">L${run.runSkills[k]}</span></div>`;
       }).join('');
     } else {
-      skRow.innerHTML = `<span class="run-skill-chip" style="color:var(--text-muted)">Earn EXP to unlock combat skills!</span>`;
+      skRow.innerHTML = `<span class="run-skill-empty">EXP FULL → DRAFT COMBAT SKILLS</span>`;
     }
 
     // Expedition Feed
@@ -752,8 +913,10 @@ window.HD_UI = (() => {
       } else {
         chBox.style.display = 'none';
         nextBtn.style.display = 'inline-flex';
-        nextBtn.textContent = run.day >= run.maxDays - 1
-          ? `DAY ${run.maxDays} STAGE BOSS ▶`
+        const isBossNext = run.day >= run.maxDays - 1;
+        nextBtn.classList.toggle('boss-cta', isBossNext);
+        nextBtn.textContent = isBossNext
+          ? `DAY ${run.maxDays} · STAGE BOSS ▶`
           : `NEXT DAY (${run.day + 1}/${run.maxDays}) ▶`;
       }
     }

@@ -2238,537 +2238,977 @@ html, body {
   height: 42px;
 }
 
-/* ==================== CAPYBARA GO! SIGNATURE UI THEME (v0.9.10) ==================== */
-:root {
-  --ink: #2b221b;
-  --chassis: #f4ecda;
-  --capy-cream: #fbf6ea;
-  --capy-paper: #fffdf7;
-  --capy-sand: #e9ddc5;
-  --capy-wood: #3e3127;
-  --capy-wood-dark: #2a211a;
-  --capy-gold: #ffd43b;
-  --capy-gold-deep: #d99b00;
-  --capy-green: #4ade80;
-  --capy-green-deep: #16a34a;
-  --capy-blue: #38bdf8;
-  --capy-orange: #fb923c;
-  --capy-red: #f87171;
-  --text-dark: #2b221b;
-  --text-dark-sub: #5c4d3f;
-  --font-ui: "Nunito", "Rounded Mplus 1c", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-}
+/* ==========================================================================
+   HELLDIVER GO! v0.9.11 — HKD 88/MO CAPYBARA GO! LAYOUT & UX ARCHITECTURE
+   (Preserves Dark Super Earth Tactical Palette: Navy/Slate + Gold/Cyan/Orange)
+   ========================================================================== */
 
-html, body {
-  background: radial-gradient(circle at 50% 18%, #3c3128 0%, #1c1612 75%);
-  color: var(--text-dark);
-}
-
+/* 1. SHELL, SAFE AREAS & HEADER POLISH */
 #app-shell {
-  background: var(--chassis);
-  border-left: 3px solid var(--ink);
-  border-right: 3px solid var(--ink);
-  box-shadow: 0 0 0 2px #524235, 0 24px 64px rgba(0, 0, 0, 0.72);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Remove harsh industrial construction hazard stripe for clean Capybara Go! top */
-.hazard-bar {
+#top-bar {
+  padding: 6px 10px;
+  min-height: 46px;
+  background: linear-gradient(180deg, #1b2638 0%, #0f1622 100%);
+  border-bottom: 2px solid var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.brand-crest {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 2px solid var(--se-gold);
+  box-shadow: 0 2px 0 var(--ink), 0 0 10px rgba(255, 232, 31, 0.22);
+}
+
+.brand-title {
+  font-size: 12.5px;
+  line-height: 1.05;
+}
+
+.brand-sub {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  letter-spacing: 0.7px;
+  color: var(--se-cyan);
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.currency-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.curr-well {
+  padding: 3px 7px;
+  border-radius: 8px;
+  border: 1.5px solid #2b3b52;
+  background: linear-gradient(180deg, #0b111b 0%, #111a28 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+  font-size: 11px;
+}
+
+.hw-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid #2d3e56;
+  background: linear-gradient(180deg, #212e42 0%, #121a27 100%);
+  color: #e2e8f0;
+  box-shadow: 0 2px 0 var(--ink);
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+.hw-icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.hw-icon-btn:hover {
+  border-color: var(--se-gold);
+  color: var(--se-gold);
+}
+
+/* 2. CHUNKY CAPYBARA GO! ICON-OVER-LABEL BOTTOM DOCK */
+#bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #131c2b 0%, #090e17 100%);
+  border-top: 2px solid #25344b;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
+  z-index: 12;
+}
+#bottom-nav.hidden {
   display: none !important;
 }
 
-/* ==================== TOP BAR (COZY COCOA WOOD + ROUNDED PILLS) ==================== */
-#top-bar {
-  background: linear-gradient(180deg, #4b3c30 0%, #332820 100%) !important;
-  border-bottom: 3px solid var(--ink) !important;
-  padding: 8px 11px !important;
-  box-shadow: inset 0 2px 0 rgba(255, 245, 220, 0.14) !important;
-}
-.brand-crest {
-  background: linear-gradient(180deg, #ffe066 0%, #e5a400 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 10px !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
-}
-.brand-title {
-  color: #fff6d6 !important;
-  text-shadow: 0 2px 0 var(--ink) !important;
-  font-size: 13.5px !important;
-}
-.brand-sub {
-  color: #d6c5ae !important;
-}
-.curr-well {
-  background: #231b15 !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 999px !important;
-  padding: 3px 10px !important;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-  color: #fffdf7 !important;
-}
-.hw-icon-btn {
-  background: linear-gradient(180deg, #f7eedb 0%, #dfd0b4 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 10px !important;
-  box-shadow: 0 2.5px 0 var(--ink) !important;
-  color: var(--ink) !important;
-}
-.hw-icon-btn.danger {
-  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%) !important;
-  color: #ffffff !important;
-}
-
-/* ==================== BOTTOM DOCK (SIGNATURE CAPYBARA GO! CHUNKY TABS) ==================== */
-#bottom-nav {
-  background: linear-gradient(180deg, #493a2e 0%, #2f251d 100%) !important;
-  border-top: 3px solid var(--ink) !important;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-  gap: 7px !important;
-}
 .nav-tab {
-  background: linear-gradient(180deg, #624e3f 0%, #45372c 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 13px !important;
-  color: #efe3cf !important;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 3px 0 var(--ink) !important;
-  padding: 7px 4px !important;
-  transition: transform 0.12s ease, background 0.12s ease !important;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px 6px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: rgba(15, 23, 36, 0.65);
+  color: #8fa3bf;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.nav-tab .nav-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.nav-tab .nav-lbl {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.7px;
+  line-height: 1;
 }
 .nav-tab.active {
-  background: linear-gradient(180deg, #ffe566 0%, #f5b800 100%) !important;
-  color: var(--ink) !important;
-  transform: translateY(-4px) !important;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 var(--ink) !important;
+  background: linear-gradient(180deg, #27344a 0%, #161f2e 100%);
+  border-color: var(--se-gold);
+  color: var(--se-gold);
+  box-shadow: 0 3px 0 var(--ink), inset 0 1px 0 rgba(255, 232, 31, 0.25), 0 0 14px rgba(255, 232, 31, 0.18);
+  transform: translateY(-2px);
 }
-.nav-tab.active svg {
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4));
+.nav-tab.active::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 24%;
+  right: 24%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--se-gold);
+  box-shadow: 0 0 8px var(--se-gold);
 }
 
-/* ==================== HUB SCREEN (CAPYBARA GO! CAMPAIGN HOME) ==================== */
-.hub-vignette {
-  background: linear-gradient(180deg, rgba(43, 34, 27, 0.25) 0%, rgba(43, 34, 27, 0.12) 45%, rgba(43, 34, 27, 0.62) 100%) !important;
+/* 3. COMBAT POWER (CP) BADGE */
+.cp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #251f0a 0%, #141005 100%);
+  border: 1.5px solid var(--se-gold);
+  box-shadow: 0 2px 0 var(--ink), 0 0 12px rgba(255, 232, 31, 0.22);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  color: #fde68a;
+  letter-spacing: 0.7px;
 }
-.mission-plate {
-  background: linear-gradient(180deg, #fffdf7 0%, #f3e7ce 100%) !important;
-  border: 3px solid var(--ink) !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 2px 0 #ffffff, 0 5px 0 var(--ink) !important;
-  color: var(--text-dark) !important;
+.cp-badge strong {
+  color: var(--se-gold);
+  font-size: 11.5px;
+  text-shadow: 0 1px 0 var(--ink);
 }
-.mission-faction {
-  background: #2b221b !important;
-  color: #ffd43b !important;
-  border-radius: 999px !important;
-  padding: 2px 9px !important;
+.cp-badge.mini {
+  padding: 2px 8px;
+  font-size: 8.5px;
+  margin-bottom: 2px;
 }
-.mission-stars {
-  background: #fef08a !important;
-  color: #854d0e !important;
-  border: 1.5px solid var(--ink) !important;
-  border-radius: 999px !important;
-  padding: 1px 8px !important;
+.cp-badge.mini strong {
+  font-size: 10px;
 }
-.mission-name {
-  color: var(--text-dark) !important;
-  text-shadow: none !important;
+
+/* 4. HUB SCREEN (CAPYBARA GO! CAMPAIGN HOME LAYOUT) */
+#screen-hub .hub-inner {
+  padding: 8px 12px 10px;
+  gap: 8px;
+  justify-content: space-between;
 }
-.lib-text {
-  color: var(--text-dark-sub) !important;
-  font-weight: 700 !important;
+
+.hub-top-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
-.mission-rewards {
-  color: #92400e !important;
+
+.hub-logo-wrap {
+  margin: 0;
+}
+.hub-logo {
+  max-height: 46px;
+  width: auto;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75));
+}
+
+.planet-selector {
+  gap: 6px;
+  align-items: stretch;
 }
 .arrow-btn {
-  background: linear-gradient(180deg, #fffdf7 0%, #e7d8bc 100%) !important;
-  color: var(--ink) !important;
-  border: 3px solid var(--ink) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 0 var(--ink) !important;
+  width: 34px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(180deg, #24334a 0%, #131c2b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 var(--ink);
+  color: var(--se-gold);
+  font-size: 13px;
+}
+.arrow-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.mission-plate {
+  border-radius: 12px;
+  padding: 9px 12px;
+  border: 2px solid #354966;
+  background: linear-gradient(180deg, rgba(20, 29, 44, 0.94) 0%, rgba(11, 17, 27, 0.96) 100%);
+  box-shadow: 0 4px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+.mission-name {
+  font-size: 15px;
+  letter-spacing: 0.6px;
+  margin: 2px 0 3px;
+}
+.lib-text {
+  font-size: 9.5px;
+  color: #9fb3cc;
+}
+
+.hub-stage {
+  flex: 1;
+  min-height: 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.hub-hero-sprite {
+  max-height: 122px;
+  width: auto;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
 }
 .skin-ability-pill {
-  background: linear-gradient(180deg, #fffdf7 0%, #f2e5cb 100%) !important;
-  color: var(--ink) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 999px !important;
-  box-shadow: 0 3px 0 var(--ink) !important;
-  font-weight: 900 !important;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  background: rgba(11, 17, 27, 0.92);
+  box-shadow: 0 2px 0 var(--ink);
 }
-.hub-loadout-dock .loadout-chip,
-.ship-stat-strip .ship-stat-pill {
-  background: rgba(255, 253, 247, 0.94) !important;
-  color: var(--ink) !important;
-  border: 2px solid var(--ink) !important;
-  border-radius: 10px !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
+.hub-loadout-dock {
+  gap: 5px;
 }
+.dock-slot {
+  border-radius: 8px;
+  background: rgba(15, 23, 36, 0.92);
+  border: 1.5px solid #33455f;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.hub-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ship-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 4px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #172233 0%, #0d1420 100%);
+  border: 1.5px solid #2b3c54;
+  box-shadow: 0 2px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.stat-pill .sp-k {
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  color: #8fa3bf;
+  letter-spacing: 0.7px;
+}
+.stat-pill .sp-v {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: #f8fafc;
+  margin-top: 1px;
+}
+.stat-pill .sp-spd {
+  color: var(--se-cyan);
+}
+
 .arcade-cta.deploy-cta {
-  background: linear-gradient(180deg, #ffe45e 0%, #f5b301 100%) !important;
-  color: var(--ink) !important;
-  border: 3px solid var(--ink) !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 6px 0 var(--ink) !important;
-  font-size: 16px !important;
-  letter-spacing: 1.5px !important;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 13px;
+  font-size: 15px;
+  letter-spacing: 1.4px;
+  background: linear-gradient(180deg, #fff04d 0%, #ffe81f 52%, #d4a106 100%);
+  color: #090d14;
+  border: 2.5px solid var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 5px 0 #785900, 0 8px 18px rgba(255, 232, 31, 0.25);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
-.arcade-cta.deploy-cta:active {
-  transform: translateY(3px) !important;
-  box-shadow: 0 3px 0 var(--ink) !important;
+.arcade-cta.deploy-cta:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #785900;
 }
 
-/* ==================== BATTLE / ADVENTURE SCREEN (PURE CAPYBARA GO! LAYOUT) ==================== */
+/* 5. BATTLE / ADVENTURE SCREEN (PURE CAPYBARA GO! VERTICAL RHYTHM) */
 #screen-battle {
-  background: var(--chassis) !important;
-  padding: 6px 8px 8px !important;
-  gap: 6px !important;
+  padding: 6px 8px 8px;
+  gap: 5px;
+  background: linear-gradient(180deg, #0b111b 0%, #080c14 100%);
 }
 
+/* Stage Day Progress Track + Milestone Pins */
+.day-progress-bar {
+  background: linear-gradient(180deg, #152032 0%, #0d1522 100%);
+  border: 1.5px solid #2a3b55;
+  border-radius: 10px;
+  padding: 5px 10px 7px;
+  box-shadow: 0 2px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+.day-prog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  gap: 6px;
+}
+.day-progress-bar .wave-plaque {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: var(--se-gold);
+  letter-spacing: 0.7px;
+}
+.day-next-hint {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  background: rgba(15, 23, 36, 0.85);
+  border: 1px solid #2b3d57;
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.day-next-hint.combat {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(127, 29, 29, 0.35);
+}
+.day-next-hint.boss {
+  color: var(--se-gold);
+  border-color: rgba(255, 232, 31, 0.65);
+  background: rgba(120, 89, 0, 0.35);
+}
+
+.day-track-shell {
+  position: relative;
+  height: 12px;
+  display: flex;
+  align-items: center;
+}
+.day-track-bg {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #070b12;
+  border: 1px solid #25344b;
+  overflow: hidden;
+}
+.day-track-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22d3ee 0%, #ffe81f 100%);
+  box-shadow: 0 0 8px rgba(255, 232, 31, 0.55);
+  transition: width 0.3s ease;
+}
+.day-milestones {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.day-pin {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--se-orange);
+  box-shadow: 0 0 5px rgba(255, 138, 30, 0.6);
+}
+.day-pin.boss {
+  width: 12px;
+  height: 12px;
+  background: var(--se-red);
+  border-color: var(--se-gold);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+.day-pin.done {
+  background: var(--se-green);
+  border-color: #064e3b;
+  box-shadow: none;
+  opacity: 0.85;
+}
+.day-pin.current {
+  transform: translate(-50%, -50%) scale(1.3);
+  border-color: #ffffff;
+  box-shadow: 0 0 10px #ffffff;
+}
+
+/* Turn Order Bar */
 .turn-order-bar {
-  background: linear-gradient(180deg, #47392d 0%, #30261e 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 12px !important;
-  padding: 4px 8px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 var(--ink) !important;
+  border-radius: 8px;
+  border: 1.5px solid #24334a;
+  padding: 3px 7px;
+  min-height: 25px;
 }
-.to-label {
-  color: #e9dcc5 !important;
-}
-.to-chip {
-  border-radius: 999px !important;
-  padding: 2px 8px !important;
-  border: 2px solid var(--ink) !important;
-}
-.to-chip.kind-player { background: #ffe066 !important; color: var(--ink) !important; }
-.to-chip.kind-sentry { background: #7dd3fc !important; color: var(--ink) !important; }
-.to-chip.kind-enemy  { background: #fca5a5 !important; color: var(--ink) !important; }
 
+/* Uncluttered Panoramic Battlefield Stage */
 .capy-stage-wrap {
-  border: 3px solid var(--ink) !important;
-  border-radius: 16px !important;
-  overflow: hidden !important;
-  box-shadow: 0 4px 0 var(--ink) !important;
+  flex: 0 0 auto;
+  height: 192px;
+  min-height: 176px;
+  max-height: 215px;
+  border-radius: 12px;
+  border: 2px solid #2b3c56;
+  box-shadow: 0 4px 0 var(--ink), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
 }
-.wave-plaque {
-  background: rgba(255, 253, 247, 0.94) !important;
-  color: var(--ink) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 999px !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
-  padding: 3px 10px !important;
+.battle-top-hud {
+  padding: 6px 7px;
 }
-.squad-plate {
-  background: rgba(43, 34, 27, 0.88) !important;
-  border: 2px solid var(--ink) !important;
-  border-radius: 10px !important;
-}
-.speed-btn, .mode-toggle {
-  background: rgba(255, 253, 247, 0.95) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 10px !important;
-  color: var(--ink) !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
-}
-.speed-btn.fast {
-  background: #ffe066 !important;
-  color: var(--ink) !important;
-}
-.mode-opt {
-  color: #5c4d3f !important;
-}
-.mode-opt.active {
-  background: #2b221b !important;
-  color: #ffd43b !important;
-  border-radius: 7px !important;
-}
-.intent-plaque {
-  background: #fee2e2 !important;
-  color: #991b1b !important;
-  border: 2px solid var(--ink) !important;
-  border-radius: 999px !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
+.battle-top-controls {
+  background: rgba(9, 14, 23, 0.78);
+  backdrop-filter: blur(4px);
+  padding: 2px 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* EXP & RAGE CARD — CLEAN WHITE/CREAM CAPYBARA GO! BAR */
-.exp-strip {
-  background: linear-gradient(180deg, #fffdf7 0%, #f3e8d2 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 13px !important;
-  padding: 6px 10px !important;
-  box-shadow: 0 3px 0 var(--ink) !important;
+/* Unified Hero Telemetry Card (4-Stat Ribbon + EXP/Rage Bar) */
+.hero-telemetry-card {
+  background: linear-gradient(180deg, #141e2e 0%, #0d1420 100%);
+  border: 1.5px solid #293a54;
+  border-radius: 10px;
+  padding: 5px 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 2px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.battle-stat-ribbon {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 0.9fr 1fr;
+  gap: 5px;
+}
+.bs-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #090e17;
+  border: 1px solid #1f2e44;
+}
+.bs-k {
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  color: #8fa3bf;
+  letter-spacing: 0.5px;
+}
+.bs-v {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  color: #f8fafc;
+}
+.bs-item.hp .bs-v  { color: var(--se-green); }
+.bs-item.atk .bs-v { color: var(--se-orange); }
+.bs-item.def .bs-v { color: #93c5fd; }
+.bs-item.spd .bs-v { color: var(--se-cyan); }
+.bs-sh {
+  font-style: normal;
+  color: var(--se-cyan);
+  font-size: 9px;
+  margin-left: 2px;
+}
+
+.hero-telemetry-card .exp-strip {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  gap: 7px;
 }
 .exp-lv-badge {
-  background: linear-gradient(180deg, #ffe066 0%, #f5b800 100%) !important;
-  color: var(--ink) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 10px !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 10px;
 }
-.exp-bar-labels {
-  color: var(--text-dark-sub) !important;
-}
-#run-exp-label { color: #7c3aed !important; font-weight: 900 !important; }
-#run-skin-rage { color: #c2410c !important; font-weight: 900 !important; }
 .exp-track {
-  background: #e7dac2 !important;
-  border: 2px solid var(--ink) !important;
-  border-radius: 999px !important;
-  height: 10px !important;
-}
-.exp-fill {
-  background: linear-gradient(90deg, #a855f7 0%, #f59e0b 100%) !important;
-  border-radius: 999px !important;
+  height: 7px;
+  border-radius: 999px;
 }
 
-/* IN-RUN SKILL CHIPS */
+/* Capybara Go! Square Skill Icon Dock */
+.capy-deck-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
 .run-skills-row {
-  background: transparent !important;
-  padding: 1px 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 2px 1px;
+  min-height: 36px;
+  flex-shrink: 0;
+  scrollbar-width: none;
 }
-.run-skill-chip {
-  background: #fffdf7 !important;
-  color: var(--ink) !important;
-  border: 2px solid var(--ink) !important;
-  border-radius: 999px !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
-  font-weight: 800 !important;
+.run-skills-row::-webkit-scrollbar { display: none; }
+
+.run-skill-tile {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #1d2a3f 0%, #0f1724 100%);
+  border: 1.5px solid #3c506e;
+  box-shadow: 0 2px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.run-skill-tile.rar-rare {
+  border-color: #a855f7;
+  background: linear-gradient(180deg, #2d1b4e 0%, #160d28 100%);
+}
+.run-skill-tile.rar-skill {
+  border-color: var(--se-gold);
+  background: linear-gradient(180deg, #3c300d 0%, #1a1405 100%);
+  box-shadow: 0 2px 0 var(--ink), 0 0 8px rgba(255, 232, 31, 0.25);
+}
+.rst-lv {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  background: #070b12;
+  color: var(--se-gold);
+  border: 1px solid var(--se-gold);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  line-height: 1.1;
+  padding: 0 3px;
+}
+.run-skill-empty {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+  color: #64748b;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px dashed #25344b;
+  background: rgba(11, 17, 27, 0.6);
+  width: 100%;
+  text-align: center;
 }
 
-/* ICONIC CAPYBARA GO! PARCHMENT ADVENTURE LOG */
-.capy-log-deck {
-  background: var(--capy-cream) !important;
-  border: 3px solid var(--ink) !important;
-  border-radius: 16px !important;
-  padding: 8px !important;
-  box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 var(--ink) !important;
-}
+/* Recessed Tactical Field Journal */
 .adv-feed {
-  gap: 7px !important;
-  padding: 2px !important;
+  flex: 1;
+  min-height: 68px;
+  background: linear-gradient(180deg, #090e17 0%, #0d1421 100%);
+  border: 1.5px solid #243349;
+  border-radius: 11px;
+  padding: 7px;
+  gap: 6px;
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.65);
 }
-.adv-entry {
-  background: #fffdf7 !important;
-  border: 2px solid #d5c5a8 !important;
-  border-left: 5px solid #f59e0b !important;
-  border-radius: 12px !important;
-  padding: 8px 10px !important;
-  box-shadow: 0 2px 0 rgba(43, 34, 27, 0.12) !important;
-}
-.adv-entry.type-event   { background: #fffbeb !important; border-left-color: #f59e0b !important; }
-.adv-entry.type-combat  { background: #fef2f2 !important; border-left-color: #ef4444 !important; }
-.adv-entry.type-victory { background: #f0fdf4 !important; border-left-color: #22c55e !important; }
-.adv-entry.type-upgrade { background: #f5f3ff !important; border-left-color: #8b5cf6 !important; }
-.adv-entry.type-result  { background: #eff6ff !important; border-left-color: #3b82f6 !important; }
 
-.adv-entry-title {
-  color: var(--text-dark) !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
+@keyframes feedPop {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-.adv-entry-day {
-  background: #2b221b !important;
-  color: #ffe066 !important;
-  border-radius: 999px !important;
-  padding: 1px 7px !important;
+
+.adv-entry {
+  border-radius: 8px;
+  padding: 7px 9px;
+  background: linear-gradient(180deg, #162133 0%, #101826 100%);
+  border: 1px solid #273850;
+  border-left: 3.5px solid #475569;
+  animation: feedPop 0.18s ease-out;
+}
+.adv-entry.type-combat  { border-left-color: var(--se-red); }
+.adv-entry.type-victory { border-left-color: var(--se-gold); background: linear-gradient(180deg, #242111 0%, #14140d 100%); }
+.adv-entry.type-supply  { border-left-color: var(--se-green); }
+.adv-entry.type-event   { border-left-color: var(--se-cyan); }
+.adv-entry-title {
+  font-size: 10px;
+  letter-spacing: 0.4px;
 }
 .adv-entry-text {
-  color: var(--text-dark-sub) !important;
-  font-size: 11.5px !important;
-  line-height: 1.38 !important;
-  font-weight: 600 !important;
+  font-size: 11px;
+  line-height: 1.38;
+  color: #cbd5e1;
+  margin-top: 2px;
 }
 
-/* 2-CHOICE EVENT CARTOON BUTTONS */
+/* Tactile Side-by-Side 2-Choice Cards */
+.adv-choices {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex-shrink: 0;
+}
 .adv-choice-btn {
-  background: linear-gradient(180deg, #fffdf7 0%, #f5e6c8 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 14px !important;
-  box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 var(--ink) !important;
-  color: var(--ink) !important;
-  padding: 9px 10px !important;
+  border-radius: 11px;
+  padding: 10px 9px;
+  border: 2px solid #354b69;
+  background: linear-gradient(180deg, #1d2b40 0%, #111a28 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 0 var(--ink);
+  transition: transform 0.1s ease, border-color 0.15s ease;
+  text-align: left;
+}
+.adv-choice-btn:hover {
+  border-color: var(--se-gold);
 }
 .adv-choice-btn:active {
-  transform: translateY(2px) !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
 }
-.adv-choice-lbl {
-  color: var(--ink) !important;
-  font-size: 11.5px !important;
+.adv-choice-label {
+  font-size: 10.5px;
+  color: var(--se-gold);
+  margin-bottom: 3px;
 }
 .adv-choice-desc {
-  color: #6b5643 !important;
-  font-weight: 700 !important;
+  font-size: 10px;
+  line-height: 1.3;
+  color: #cbd5e1;
 }
 
-/* GIANT CHUNKY CAPYBARA GO! NEXT DAY BUTTON */
-.next-day-btn {
-  background: linear-gradient(180deg, #6ee76e 0%, #22c55e 100%) !important;
-  color: #0e2c16 !important;
-  border: 3px solid var(--ink) !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 5px 0 var(--ink) !important;
-  font-size: 15px !important;
-  letter-spacing: 1px !important;
-  padding: 12px 16px !important;
+/* Commanding Capybara Go! NEXT DAY CTA */
+.arcade-cta.next-day-cta {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 14px;
+  letter-spacing: 1.1px;
+  background: linear-gradient(180deg, #fff04d 0%, #ffe81f 55%, #d4a106 100%);
+  color: #090d14;
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 4px 0 #785900;
+  flex-shrink: 0;
 }
-.next-day-btn:active {
-  transform: translateY(3px) !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
+.arcade-cta.next-day-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #785900;
 }
-
-/* COMBAT 4-SLOT STRATAGEM DOCK */
-.combat-strat-wrap {
-  background: #e9ddc5 !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 14px !important;
-  padding: 6px !important;
-}
-.strat-slot {
-  background: linear-gradient(180deg, #fffdf7 0%, #eadbc0 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 3px 0 var(--ink) !important;
-  color: var(--ink) !important;
-}
-.strat-slot.ready {
-  background: linear-gradient(180deg, #fff176 0%, #f5b800 100%) !important;
-}
-.strat-name, .strat-pct {
-  color: var(--ink) !important;
+.arcade-cta.next-day-cta.boss-cta {
+  background: linear-gradient(180deg, #fb7185 0%, #ef4444 55%, #991b1b 100%);
+  color: #ffffff;
+  border-color: var(--se-gold);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #450a0a, 0 0 16px rgba(239, 68, 68, 0.45);
 }
 
-/* ==================== ARMORY SCREEN (WARM PARCHMENT GEAR ROOM) ==================== */
+/* 6. ARMORY SCREEN (PAPER-DOLL + LIVE STAT DELTAS) */
 #screen-armory {
-  background: var(--chassis) !important;
-  padding: 6px 8px 8px !important;
-  gap: 6px !important;
+  padding: 8px;
+  gap: 7px;
 }
 .armory-hangar {
-  border: 3px solid var(--ink) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 4px 0 var(--ink) !important;
+  border-radius: 12px;
+  border: 2px solid #2b3d57;
+  min-height: 146px;
+  padding: 8px;
 }
-.sub-tabs.armory-tabs {
-  background: #dfd1b7 !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 13px !important;
-  padding: 3px !important;
-  gap: 4px !important;
+.inv-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  padding: 4px 2px;
 }
-.sub-tab {
-  background: transparent !important;
-  border: 2px solid transparent !important;
-  border-radius: 10px !important;
-  color: #5c4d3f !important;
-  font-weight: 900 !important;
+.inv-tile {
+  border-radius: 10px;
+  border: 2px solid #2a3b55;
+  background: linear-gradient(180deg, #192538 0%, #0f1724 100%);
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.1s ease, border-color 0.15s ease;
 }
-.sub-tab.active {
-  background: linear-gradient(180deg, #ffe066 0%, #f5b800 100%) !important;
-  border-color: var(--ink) !important;
-  color: var(--ink) !important;
-  box-shadow: 0 2px 0 var(--ink) !important;
+.inv-tile.selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 1.5px var(--se-gold), 0 3px 0 var(--ink), 0 0 14px rgba(255, 232, 31, 0.3);
+  transform: translateY(-2px);
 }
-.inv-card {
-  background: linear-gradient(180deg, #fffdf7 0%, #f1e4cb 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 14px !important;
-  box-shadow: inset 0 2px 0 #ffffff, 0 3.5px 0 var(--ink) !important;
-  color: var(--ink) !important;
+.inv-tile.equipped {
+  border-color: var(--se-gold);
 }
-.inv-card.equipped {
-  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%) !important;
-}
-.inv-card.selected {
-  box-shadow: 0 0 0 3px #f59e0b, 0 4px 0 var(--ink) !important;
-}
-.inv-name { color: var(--ink) !important; }
-.inv-sub  { color: var(--text-dark-sub) !important; }
 
-/* INSPECTOR CONSOLE (BOTH ARMORY & SKILL TREE) */
 .inspector-console {
-  background: linear-gradient(180deg, #fffdf7 0%, #f2e5cb 100%) !important;
-  border: 3px solid var(--ink) !important;
-  border-radius: 15px !important;
-  box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 var(--ink) !important;
-  color: var(--ink) !important;
-}
-.insp-name { color: var(--ink) !important; }
-.insp-desc { color: var(--text-dark-sub) !important; font-weight: 600 !important; }
-.hw-btn {
-  background: linear-gradient(180deg, #ffe066 0%, #f5b800 100%) !important;
-  color: var(--ink) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 12px !important;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 3.5px 0 var(--ink) !important;
-}
-.hw-btn:disabled {
-  background: #d6cbb8 !important;
-  color: #7c6f5e !important;
-}
-.hw-btn.switch-btn {
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
-  color: #ffffff !important;
+  border-radius: 11px;
+  border: 1.5px solid #304462;
+  background: linear-gradient(180deg, #162235 0%, #0d1522 100%);
+  padding: 9px 10px;
+  box-shadow: 0 3px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* ==================== SKILL TREE SCREEN (WARM PARCHMENT + STARRY RPG GRAPH) ==================== */
-#screen-skills {
-  background: var(--chassis) !important;
-  padding: 6px 8px 8px !important;
-  gap: 6px !important;
+.insp-deltas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 3px;
 }
-.skills-heading {
-  color: var(--ink) !important;
-  text-shadow: none !important;
-  font-size: 14px !important;
+.delta-chip {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid transparent;
 }
-.skills-tag {
-  background: #2b221b !important;
-  color: #ffe066 !important;
-  border-color: var(--ink) !important;
-  border-radius: 999px !important;
+.delta-chip.pos {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
 }
-.tree-stat-box {
-  background: #fffdf7 !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 11px !important;
-  box-shadow: 0 2.5px 0 var(--ink) !important;
-  color: var(--text-dark-sub) !important;
-}
-.tree-stat-box strong {
-  color: var(--ink) !important;
-}
-.rpg-tree-viewport {
-  border: 3px solid var(--ink) !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.5), 0 4px 0 var(--ink) !important;
+.delta-chip.neg {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.45);
 }
 
-/* ==================== LEVEL-UP & RESULT MODALS (CAPYBARA GO! CARDS) ==================== */
-.modal-card {
-  background: linear-gradient(180deg, #fffdf7 0%, #f3e6cc 100%) !important;
-  border: 3px solid var(--ink) !important;
-  border-radius: 20px !important;
-  box-shadow: inset 0 3px 0 #ffffff, 0 8px 0 var(--ink), 0 20px 50px rgba(0, 0, 0, 0.65) !important;
-  color: var(--ink) !important;
+/* 7. SIGNATURE 3-COLUMN CAPYBARA GO! LEVEL-UP SKILL DRAFT MODAL */
+.draft-modal-box {
+  max-width: 416px;
+  width: 96%;
+  border-radius: 16px;
+  border: 2.5px solid var(--se-gold);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85), 0 0 30px rgba(255, 232, 31, 0.22);
 }
-.modal-title {
-  color: var(--ink) !important;
-  text-shadow: none !important;
+
+.draft-modal-box .draft-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
 }
-.modal-sub {
-  color: var(--text-dark-sub) !important;
-  font-weight: 700 !important;
+
+.draft-modal-box .draft-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 0 6px 10px;
+  border-radius: 12px;
+  border: 2px solid #354a68;
+  background: linear-gradient(180deg, #1b283d 0%, #0f1724 100%);
+  box-shadow: 0 4px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.draft-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f8eed9 100%) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 0 var(--ink) !important;
-  color: var(--ink) !important;
+.draft-modal-box .draft-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--se-gold);
+  box-shadow: 0 7px 0 var(--ink), 0 0 18px rgba(255, 232, 31, 0.35);
 }
-.draft-card * {
-  color: inherit;
+.draft-modal-box .draft-card:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--ink);
 }
-.draft-icon-box {
-  background: #2b221b !important;
-  border: 2px solid var(--ink) !important;
-  border-radius: 11px !important;
+.draft-modal-box .draft-card.rarity-rare {
+  border-color: #a855f7;
+  background: linear-gradient(180deg, #271a42 0%, #120d21 100%);
 }
+.draft-modal-box .draft-card.rarity-skill {
+  border-color: var(--se-gold);
+  background: linear-gradient(180deg, #332a10 0%, #161207 100%);
+  box-shadow: 0 4px 0 var(--ink), 0 0 16px rgba(255, 232, 31, 0.25);
+}
+
+.draft-card-ribbon {
+  width: calc(100% + 12px);
+  margin: 0 -6px 8px;
+  padding: 3px 4px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  background: #24344d;
+  color: #cbd5e1;
+  border-bottom: 1.5px solid var(--ink);
+}
+.draft-card-ribbon.rare {
+  background: linear-gradient(90deg, #7e22ce 0%, #a855f7 100%);
+  color: #ffffff;
+}
+.draft-card-ribbon.skill {
+  background: linear-gradient(90deg, #ca8a04 0%, #ffe81f 100%);
+  color: #090d14;
+}
+
+.draft-modal-box .draft-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #263854 0%, #0d1420 100%);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 3px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.draft-lv-pill {
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  letter-spacing: 0.4px;
+  color: var(--se-cyan);
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  border-radius: 999px;
+  padding: 1px 6px;
+  margin-bottom: 5px;
+}
+
+.draft-card-name {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--se-gold);
+  margin-bottom: 4px;
+}
+
+.draft-card-desc {
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: #cbd5e1;
+}
+
+@media (max-width: 340px) {
+  .draft-modal-box .draft-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 8. 3-SLOT SAVE MANAGER MODAL */
+.saves-modal-box {
+  max-width: 390px;
+  width: 94%;
+  border-radius: 14px;
+}
+.saves-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.save-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 10px 0;
+}
+.save-slot-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #162133 0%, #0e1624 100%);
+  border: 1.5px solid #2b3c56;
+}
+.save-slot-card.active {
+  border-color: var(--se-gold);
+  box-shadow: 0 0 12px rgba(255, 232, 31, 0.18);
+}
+.save-slot-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.slot-active-pill {
+  font-size: 7.5px;
+  background: var(--se-gold);
+  color: #090d14;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.save-slot-meta {
+  font-size: 9.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+.save-slot-btns {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.hw-btn.danger-sm {
+  background: linear-gradient(180deg, #45121a 0%, #24090d 100%);
+  color: #fda4af;
+  border-color: #7f1d1d;
+}
+
+.save-transfer-box {
+  border-top: 1px solid #24334a;
+  padding-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.save-transfer-label {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  color: #94a3b8;
+  letter-spacing: 0.7px;
+}
+.save-code-input {
+  width: 100%;
+  background: #070b12;
+  color: #cbd5e1;
+  border: 1.5px solid #2b3c56;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-family: monospace;
+  font-size: 10px;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.save-transfer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.save-status-msg {
+  font-size: 10px;
+  min-height: 14px;
+  text-align: center;
+}
+.save-status-msg.ok  { color: var(--se-green); }
+.save-status-msg.err { color: var(--se-red); }

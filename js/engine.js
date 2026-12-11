@@ -2,6 +2,8 @@
 
 window.HD_ENGINE = (() => {
   const SAVE_KEY = 'helldiver_go_save_v095';
+  const SLOT_META_KEY = 'helldiver_go_active_slot';
+  const SLOT_KEYS = [SAVE_KEY, SAVE_KEY + '_slot2', SAVE_KEY + '_slot3'];
 
   const DEFAULT_SAVE = {
     req: 160,
@@ -22,46 +24,126 @@ window.HD_ENGINE = (() => {
     activeBranches: {},
     stratMode: 'auto',
     speed: 1,
-    muted: false
+    muted: false,
+    updatedAt: 0
   };
 
-  let save = loadSave();
-  let run = null;
+  let activeSlot = 1;
+  try {
+    const savedSlot = parseInt(localStorage.getItem(SLOT_META_KEY), 10);
+    if (savedSlot >= 1 && savedSlot <= 3) activeSlot = savedSlot;
+  } catch (e) {}
 
-  function loadSave() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      const merged = raw
-        ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE)), JSON.parse(raw))
-        : JSON.parse(JSON.stringify(DEFAULT_SAVE));
-      merged.skills = merged.skills || {};
-      merged.activeBranches = merged.activeBranches || {};
-      if (window.HD_DATA && window.HD_DATA.SKILL_TREE) {
-        const groups = {};
-        window.HD_DATA.SKILL_TREE.forEach(n => {
-          if (n.choiceGroup) {
-            if (!groups[n.choiceGroup]) groups[n.choiceGroup] = [];
-            groups[n.choiceGroup].push(n);
+  function normalizeSaveData(rawObj) {
+    const merged = rawObj
+      ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE)), rawObj)
+      : JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    merged.skills = merged.skills || {};
+    merged.activeBranches = merged.activeBranches || {};
+    if (window.HD_DATA && window.HD_DATA.SKILL_TREE) {
+      const groups = {};
+      window.HD_DATA.SKILL_TREE.forEach(n => {
+        if (n.choiceGroup) {
+          if (!groups[n.choiceGroup]) groups[n.choiceGroup] = [];
+          groups[n.choiceGroup].push(n);
+        }
+      });
+      Object.keys(groups).forEach(g => {
+        const unlocked = groups[g].filter(n => (merged.skills[n.id] || 0) > 0);
+        if (unlocked.length > 0) {
+          const cur = merged.activeBranches[g];
+          if (!cur || !unlocked.some(n => n.id === cur)) {
+            merged.activeBranches[g] = unlocked[0].id;
           }
-        });
-        Object.keys(groups).forEach(g => {
-          const unlocked = groups[g].filter(n => (merged.skills[n.id] || 0) > 0);
-          if (unlocked.length > 0) {
-            const cur = merged.activeBranches[g];
-            if (!cur || !unlocked.some(n => n.id === cur)) {
-              merged.activeBranches[g] = unlocked[0].id;
-            }
-          }
-        });
-      }
-      return merged;
-    } catch (e) {
-      return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        }
+      });
     }
+    return merged;
   }
 
+  function loadSlotRaw(slotIdx) {
+    try {
+      const raw = localStorage.getItem(SLOT_KEYS[slotIdx - 1]);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function loadSave(slotIdx) {
+    const idx = slotIdx || activeSlot;
+    return normalizeSaveData(loadSlotRaw(idx));
+  }
+
+  let save = loadSave(activeSlot);
+  let run = null;
+
   function persist() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+    save.updatedAt = Date.now();
+    try {
+      localStorage.setItem(SLOT_KEYS[activeSlot - 1], JSON.stringify(save));
+      localStorage.setItem(SLOT_META_KEY, String(activeSlot));
+    } catch (e) {}
+  }
+
+  function getActiveSlot() { return activeSlot; }
+
+  function listSaveSlots() {
+    return [1, 2, 3].map(idx => {
+      const raw = idx === activeSlot ? save : loadSlotRaw(idx);
+      if (!raw) {
+        return { slot: idx, empty: true, active: idx === activeSlot, req: DEFAULT_SAVE.req, cleared: 0, skin: 'B-01 Tactical', updatedAt: 0 };
+      }
+      const norm = idx === activeSlot ? save : normalizeSaveData(raw);
+      const sk = (window.HD_DATA && window.HD_DATA.SKINS.find(x => x.id === norm.equippedSkin)) || { name: 'B-01 Tactical' };
+      return {
+        slot: idx,
+        empty: false,
+        active: idx === activeSlot,
+        req: norm.req || 0,
+        samples: norm.samples || 0,
+        cleared: (norm.clearedStages || []).length,
+        skin: sk.name,
+        updatedAt: norm.updatedAt || 0
+      };
+    });
+  }
+
+  function switchSaveSlot(slotIdx) {
+    if (slotIdx < 1 || slotIdx > 3) return false;
+    persist();
+    activeSlot = slotIdx;
+    save = loadSave(activeSlot);
+    run = null;
+    try { localStorage.setItem(SLOT_META_KEY, String(activeSlot)); } catch (e) {}
+    return true;
+  }
+
+  function resetSaveSlot(slotIdx) {
+    if (slotIdx < 1 || slotIdx > 3) return false;
+    try { localStorage.removeItem(SLOT_KEYS[slotIdx - 1]); } catch (e) {}
+    if (slotIdx === activeSlot) {
+      save = normalizeSaveData(null);
+      run = null;
+      persist();
+    }
+    return true;
+  }
+
+  function exportSaveCode() {
+    persist();
+    return JSON.stringify(save);
+  }
+
+  function importSaveCode(codeStr) {
+    try {
+      const parsed = JSON.parse((codeStr || '').trim());
+      if (!parsed || typeof parsed !== 'object' || typeof parsed.req !== 'number') return false;
+      save = normalizeSaveData(parsed);
+      run = null;
+      persist();
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function getSave() { return save; }
@@ -218,6 +300,30 @@ window.HD_ENGINE = (() => {
       hasUndying: getEffectiveSkillRank('k_undying') > 0,
       skin: sk, weapon: wp, armor: ar, cape: cp
     };
+  }
+
+  function getCombatPower(stOpt) {
+    const st = stOpt || getLoadoutStats();
+    return Math.round(
+      st.atk * 14 +
+      st.maxHp * 2.2 +
+      st.def * 18 +
+      st.spd * 4 +
+      st.critChance * 400 +
+      (st.stratPower - 1) * 350 +
+      (st.startShield || 0) * 3
+    );
+  }
+
+  function previewLoadoutWith(category, id) {
+    const keyMap = { skins: 'equippedSkin', weapons: 'equippedWeapon', armors: 'equippedArmor', capes: 'equippedCape' };
+    const k = keyMap[category];
+    if (!k) return getLoadoutStats();
+    const prev = save[k];
+    save[k] = id;
+    const stats = getLoadoutStats();
+    save[k] = prev;
+    return stats;
   }
 
   function buyOrEquip(category, id) {
@@ -869,7 +975,8 @@ window.HD_ENGINE = (() => {
   return {
     getSave, getRun, livingEnemies,
     getSkillRank, getSkillCost, isSkillReqMet, isSkillActive, getEffectiveSkillRank, switchSkillBranch, getTotalSkillRanks, getTotalMaxRanks, respecSkills, getSpeedInitiatives, canUpgradeSkill, upgradeSkill,
-    getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getLoadoutStats,
+    getActiveSlot, listSaveSlots, switchSaveSlot, resetSaveSlot, exportSaveCode, importSaveCode,
+    getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getLoadoutStats, getCombatPower, previewLoadoutWith,
     buyOrEquip, buyOrToggleStratagem,
     setStratMode, toggleSpeed, selectStage, isStageUnlocked, isStageCleared,
     startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem,
