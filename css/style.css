@@ -2237,3 +2237,538 @@ html, body {
   width: 42px;
   height: 42px;
 }
+
+/* ==================== CAPYBARA GO! SIGNATURE UI THEME (v0.9.10) ==================== */
+:root {
+  --ink: #2b221b;
+  --chassis: #f4ecda;
+  --capy-cream: #fbf6ea;
+  --capy-paper: #fffdf7;
+  --capy-sand: #e9ddc5;
+  --capy-wood: #3e3127;
+  --capy-wood-dark: #2a211a;
+  --capy-gold: #ffd43b;
+  --capy-gold-deep: #d99b00;
+  --capy-green: #4ade80;
+  --capy-green-deep: #16a34a;
+  --capy-blue: #38bdf8;
+  --capy-orange: #fb923c;
+  --capy-red: #f87171;
+  --text-dark: #2b221b;
+  --text-dark-sub: #5c4d3f;
+  --font-ui: "Nunito", "Rounded Mplus 1c", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+html, body {
+  background: radial-gradient(circle at 50% 18%, #3c3128 0%, #1c1612 75%);
+  color: var(--text-dark);
+}
+
+#app-shell {
+  background: var(--chassis);
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  box-shadow: 0 0 0 2px #524235, 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+
+/* Remove harsh industrial construction hazard stripe for clean Capybara Go! top */
+.hazard-bar {
+  display: none !important;
+}
+
+/* ==================== TOP BAR (COZY COCOA WOOD + ROUNDED PILLS) ==================== */
+#top-bar {
+  background: linear-gradient(180deg, #4b3c30 0%, #332820 100%) !important;
+  border-bottom: 3px solid var(--ink) !important;
+  padding: 8px 11px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 245, 220, 0.14) !important;
+}
+.brand-crest {
+  background: linear-gradient(180deg, #ffe066 0%, #e5a400 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+}
+.brand-title {
+  color: #fff6d6 !important;
+  text-shadow: 0 2px 0 var(--ink) !important;
+  font-size: 13.5px !important;
+}
+.brand-sub {
+  color: #d6c5ae !important;
+}
+.curr-well {
+  background: #231b15 !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  color: #fffdf7 !important;
+}
+.hw-icon-btn {
+  background: linear-gradient(180deg, #f7eedb 0%, #dfd0b4 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2.5px 0 var(--ink) !important;
+  color: var(--ink) !important;
+}
+.hw-icon-btn.danger {
+  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%) !important;
+  color: #ffffff !important;
+}
+
+/* ==================== BOTTOM DOCK (SIGNATURE CAPYBARA GO! CHUNKY TABS) ==================== */
+#bottom-nav {
+  background: linear-gradient(180deg, #493a2e 0%, #2f251d 100%) !important;
+  border-top: 3px solid var(--ink) !important;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 7px !important;
+}
+.nav-tab {
+  background: linear-gradient(180deg, #624e3f 0%, #45372c 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 13px !important;
+  color: #efe3cf !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 3px 0 var(--ink) !important;
+  padding: 7px 4px !important;
+  transition: transform 0.12s ease, background 0.12s ease !important;
+}
+.nav-tab.active {
+  background: linear-gradient(180deg, #ffe566 0%, #f5b800 100%) !important;
+  color: var(--ink) !important;
+  transform: translateY(-4px) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 var(--ink) !important;
+}
+.nav-tab.active svg {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4));
+}
+
+/* ==================== HUB SCREEN (CAPYBARA GO! CAMPAIGN HOME) ==================== */
+.hub-vignette {
+  background: linear-gradient(180deg, rgba(43, 34, 27, 0.25) 0%, rgba(43, 34, 27, 0.12) 45%, rgba(43, 34, 27, 0.62) 100%) !important;
+}
+.mission-plate {
+  background: linear-gradient(180deg, #fffdf7 0%, #f3e7ce 100%) !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 2px 0 #ffffff, 0 5px 0 var(--ink) !important;
+  color: var(--text-dark) !important;
+}
+.mission-faction {
+  background: #2b221b !important;
+  color: #ffd43b !important;
+  border-radius: 999px !important;
+  padding: 2px 9px !important;
+}
+.mission-stars {
+  background: #fef08a !important;
+  color: #854d0e !important;
+  border: 1.5px solid var(--ink) !important;
+  border-radius: 999px !important;
+  padding: 1px 8px !important;
+}
+.mission-name {
+  color: var(--text-dark) !important;
+  text-shadow: none !important;
+}
+.lib-text {
+  color: var(--text-dark-sub) !important;
+  font-weight: 700 !important;
+}
+.mission-rewards {
+  color: #92400e !important;
+}
+.arrow-btn {
+  background: linear-gradient(180deg, #fffdf7 0%, #e7d8bc 100%) !important;
+  color: var(--ink) !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 0 var(--ink) !important;
+}
+.skin-ability-pill {
+  background: linear-gradient(180deg, #fffdf7 0%, #f2e5cb 100%) !important;
+  color: var(--ink) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 3px 0 var(--ink) !important;
+  font-weight: 900 !important;
+}
+.hub-loadout-dock .loadout-chip,
+.ship-stat-strip .ship-stat-pill {
+  background: rgba(255, 253, 247, 0.94) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+}
+.arcade-cta.deploy-cta {
+  background: linear-gradient(180deg, #ffe45e 0%, #f5b301 100%) !important;
+  color: var(--ink) !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 6px 0 var(--ink) !important;
+  font-size: 16px !important;
+  letter-spacing: 1.5px !important;
+}
+.arcade-cta.deploy-cta:active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 3px 0 var(--ink) !important;
+}
+
+/* ==================== BATTLE / ADVENTURE SCREEN (PURE CAPYBARA GO! LAYOUT) ==================== */
+#screen-battle {
+  background: var(--chassis) !important;
+  padding: 6px 8px 8px !important;
+  gap: 6px !important;
+}
+
+.turn-order-bar {
+  background: linear-gradient(180deg, #47392d 0%, #30261e 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 12px !important;
+  padding: 4px 8px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 var(--ink) !important;
+}
+.to-label {
+  color: #e9dcc5 !important;
+}
+.to-chip {
+  border-radius: 999px !important;
+  padding: 2px 8px !important;
+  border: 2px solid var(--ink) !important;
+}
+.to-chip.kind-player { background: #ffe066 !important; color: var(--ink) !important; }
+.to-chip.kind-sentry { background: #7dd3fc !important; color: var(--ink) !important; }
+.to-chip.kind-enemy  { background: #fca5a5 !important; color: var(--ink) !important; }
+
+.capy-stage-wrap {
+  border: 3px solid var(--ink) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 0 var(--ink) !important;
+}
+.wave-plaque {
+  background: rgba(255, 253, 247, 0.94) !important;
+  color: var(--ink) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+  padding: 3px 10px !important;
+}
+.squad-plate {
+  background: rgba(43, 34, 27, 0.88) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 10px !important;
+}
+.speed-btn, .mode-toggle {
+  background: rgba(255, 253, 247, 0.95) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 10px !important;
+  color: var(--ink) !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+}
+.speed-btn.fast {
+  background: #ffe066 !important;
+  color: var(--ink) !important;
+}
+.mode-opt {
+  color: #5c4d3f !important;
+}
+.mode-opt.active {
+  background: #2b221b !important;
+  color: #ffd43b !important;
+  border-radius: 7px !important;
+}
+.intent-plaque {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+}
+
+/* EXP & RAGE CARD — CLEAN WHITE/CREAM CAPYBARA GO! BAR */
+.exp-strip {
+  background: linear-gradient(180deg, #fffdf7 0%, #f3e8d2 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 13px !important;
+  padding: 6px 10px !important;
+  box-shadow: 0 3px 0 var(--ink) !important;
+}
+.exp-lv-badge {
+  background: linear-gradient(180deg, #ffe066 0%, #f5b800 100%) !important;
+  color: var(--ink) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+}
+.exp-bar-labels {
+  color: var(--text-dark-sub) !important;
+}
+#run-exp-label { color: #7c3aed !important; font-weight: 900 !important; }
+#run-skin-rage { color: #c2410c !important; font-weight: 900 !important; }
+.exp-track {
+  background: #e7dac2 !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 999px !important;
+  height: 10px !important;
+}
+.exp-fill {
+  background: linear-gradient(90deg, #a855f7 0%, #f59e0b 100%) !important;
+  border-radius: 999px !important;
+}
+
+/* IN-RUN SKILL CHIPS */
+.run-skills-row {
+  background: transparent !important;
+  padding: 1px 0 !important;
+}
+.run-skill-chip {
+  background: #fffdf7 !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+  font-weight: 800 !important;
+}
+
+/* ICONIC CAPYBARA GO! PARCHMENT ADVENTURE LOG */
+.capy-log-deck {
+  background: var(--capy-cream) !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 16px !important;
+  padding: 8px !important;
+  box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 var(--ink) !important;
+}
+.adv-feed {
+  gap: 7px !important;
+  padding: 2px !important;
+}
+.adv-entry {
+  background: #fffdf7 !important;
+  border: 2px solid #d5c5a8 !important;
+  border-left: 5px solid #f59e0b !important;
+  border-radius: 12px !important;
+  padding: 8px 10px !important;
+  box-shadow: 0 2px 0 rgba(43, 34, 27, 0.12) !important;
+}
+.adv-entry.type-event   { background: #fffbeb !important; border-left-color: #f59e0b !important; }
+.adv-entry.type-combat  { background: #fef2f2 !important; border-left-color: #ef4444 !important; }
+.adv-entry.type-victory { background: #f0fdf4 !important; border-left-color: #22c55e !important; }
+.adv-entry.type-upgrade { background: #f5f3ff !important; border-left-color: #8b5cf6 !important; }
+.adv-entry.type-result  { background: #eff6ff !important; border-left-color: #3b82f6 !important; }
+
+.adv-entry-title {
+  color: var(--text-dark) !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+}
+.adv-entry-day {
+  background: #2b221b !important;
+  color: #ffe066 !important;
+  border-radius: 999px !important;
+  padding: 1px 7px !important;
+}
+.adv-entry-text {
+  color: var(--text-dark-sub) !important;
+  font-size: 11.5px !important;
+  line-height: 1.38 !important;
+  font-weight: 600 !important;
+}
+
+/* 2-CHOICE EVENT CARTOON BUTTONS */
+.adv-choice-btn {
+  background: linear-gradient(180deg, #fffdf7 0%, #f5e6c8 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 var(--ink) !important;
+  color: var(--ink) !important;
+  padding: 9px 10px !important;
+}
+.adv-choice-btn:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+}
+.adv-choice-lbl {
+  color: var(--ink) !important;
+  font-size: 11.5px !important;
+}
+.adv-choice-desc {
+  color: #6b5643 !important;
+  font-weight: 700 !important;
+}
+
+/* GIANT CHUNKY CAPYBARA GO! NEXT DAY BUTTON */
+.next-day-btn {
+  background: linear-gradient(180deg, #6ee76e 0%, #22c55e 100%) !important;
+  color: #0e2c16 !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 5px 0 var(--ink) !important;
+  font-size: 15px !important;
+  letter-spacing: 1px !important;
+  padding: 12px 16px !important;
+}
+.next-day-btn:active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+}
+
+/* COMBAT 4-SLOT STRATAGEM DOCK */
+.combat-strat-wrap {
+  background: #e9ddc5 !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 14px !important;
+  padding: 6px !important;
+}
+.strat-slot {
+  background: linear-gradient(180deg, #fffdf7 0%, #eadbc0 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 0 var(--ink) !important;
+  color: var(--ink) !important;
+}
+.strat-slot.ready {
+  background: linear-gradient(180deg, #fff176 0%, #f5b800 100%) !important;
+}
+.strat-name, .strat-pct {
+  color: var(--ink) !important;
+}
+
+/* ==================== ARMORY SCREEN (WARM PARCHMENT GEAR ROOM) ==================== */
+#screen-armory {
+  background: var(--chassis) !important;
+  padding: 6px 8px 8px !important;
+  gap: 6px !important;
+}
+.armory-hangar {
+  border: 3px solid var(--ink) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 0 var(--ink) !important;
+}
+.sub-tabs.armory-tabs {
+  background: #dfd1b7 !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 13px !important;
+  padding: 3px !important;
+  gap: 4px !important;
+}
+.sub-tab {
+  background: transparent !important;
+  border: 2px solid transparent !important;
+  border-radius: 10px !important;
+  color: #5c4d3f !important;
+  font-weight: 900 !important;
+}
+.sub-tab.active {
+  background: linear-gradient(180deg, #ffe066 0%, #f5b800 100%) !important;
+  border-color: var(--ink) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 2px 0 var(--ink) !important;
+}
+.inv-card {
+  background: linear-gradient(180deg, #fffdf7 0%, #f1e4cb 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 2px 0 #ffffff, 0 3.5px 0 var(--ink) !important;
+  color: var(--ink) !important;
+}
+.inv-card.equipped {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%) !important;
+}
+.inv-card.selected {
+  box-shadow: 0 0 0 3px #f59e0b, 0 4px 0 var(--ink) !important;
+}
+.inv-name { color: var(--ink) !important; }
+.inv-sub  { color: var(--text-dark-sub) !important; }
+
+/* INSPECTOR CONSOLE (BOTH ARMORY & SKILL TREE) */
+.inspector-console {
+  background: linear-gradient(180deg, #fffdf7 0%, #f2e5cb 100%) !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 15px !important;
+  box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 var(--ink) !important;
+  color: var(--ink) !important;
+}
+.insp-name { color: var(--ink) !important; }
+.insp-desc { color: var(--text-dark-sub) !important; font-weight: 600 !important; }
+.hw-btn {
+  background: linear-gradient(180deg, #ffe066 0%, #f5b800 100%) !important;
+  color: var(--ink) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 3.5px 0 var(--ink) !important;
+}
+.hw-btn:disabled {
+  background: #d6cbb8 !important;
+  color: #7c6f5e !important;
+}
+.hw-btn.switch-btn {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+}
+
+/* ==================== SKILL TREE SCREEN (WARM PARCHMENT + STARRY RPG GRAPH) ==================== */
+#screen-skills {
+  background: var(--chassis) !important;
+  padding: 6px 8px 8px !important;
+  gap: 6px !important;
+}
+.skills-heading {
+  color: var(--ink) !important;
+  text-shadow: none !important;
+  font-size: 14px !important;
+}
+.skills-tag {
+  background: #2b221b !important;
+  color: #ffe066 !important;
+  border-color: var(--ink) !important;
+  border-radius: 999px !important;
+}
+.tree-stat-box {
+  background: #fffdf7 !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 11px !important;
+  box-shadow: 0 2.5px 0 var(--ink) !important;
+  color: var(--text-dark-sub) !important;
+}
+.tree-stat-box strong {
+  color: var(--ink) !important;
+}
+.rpg-tree-viewport {
+  border: 3px solid var(--ink) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.5), 0 4px 0 var(--ink) !important;
+}
+
+/* ==================== LEVEL-UP & RESULT MODALS (CAPYBARA GO! CARDS) ==================== */
+.modal-card {
+  background: linear-gradient(180deg, #fffdf7 0%, #f3e6cc 100%) !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 3px 0 #ffffff, 0 8px 0 var(--ink), 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+  color: var(--ink) !important;
+}
+.modal-title {
+  color: var(--ink) !important;
+  text-shadow: none !important;
+}
+.modal-sub {
+  color: var(--text-dark-sub) !important;
+  font-weight: 700 !important;
+}
+.draft-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8eed9 100%) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 0 var(--ink) !important;
+  color: var(--ink) !important;
+}
+.draft-card * {
+  color: inherit;
+}
+.draft-icon-box {
+  background: #2b221b !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 11px !important;
+}
