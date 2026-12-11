@@ -121,6 +121,14 @@ window.HD_UI = (() => {
       startStage();
     });
 
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        window.HD_ENGINE.setDifficulty(btn.dataset.diff);
+        renderHub();
+      });
+    });
+
     $('btn-planet-prev').addEventListener('click', () => cycleStage(-1));
     $('btn-planet-next').addEventListener('click', () => cycleStage(1));
 
@@ -302,9 +310,11 @@ window.HD_UI = (() => {
     $('chapter-lib').textContent = unlocked
       ? `${st.days} DAYS  |  BOSS: ${bossWave.name.toUpperCase()}`
       : `CLEAR STAGE ${st.level - 1} TO UNLOCK`;
+    const diff = window.HD_ENGINE.getDifficulty();
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === diff.id));
     $('chapter-reward').innerHTML = `
-      <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${st.reqReward} REQ</span>
-      <span class="reward-chip smp">${ico('sample', '#34d399', 11)} +${st.sampleReward} SMP</span>
+      <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${Math.round(st.reqReward * diff.lootMult)} REQ</span>
+      <span class="reward-chip smp">${ico('sample', '#34d399', 11)} +${Math.round(st.sampleReward * diff.lootMult)} SMP</span>
     `;
 
     $('hub-skin-badge').textContent = `${loadout.skin.name.toUpperCase()}  |  ${loadout.skin.skillName}`;
@@ -589,24 +599,20 @@ window.HD_UI = (() => {
     window.HD_SPRITES.triggerMarch(26);
   }
 
-  function checkLevelUpModal() {
+  function renderDraftCards(drafts) {
     const run = window.HD_ENGINE.getRun();
-    if (!run || run.ended || run.pendingLevelUps <= 0) return false;
-    stopCombatLoop();
-    window.HD_AUDIO.playReady();
-    const drafts = window.HD_ENGINE.buildLevelUpDrafts();
-    $('draft-title').innerHTML = ico('orbital', '#ffe81f', 18) + ` LEVEL ${run.level}! PICK A SKILL`;
-    $('draft-sub').textContent = 'EXP bar full! Choose 1 combat upgrade for this stage:';
     const list = $('draft-list');
     list.innerHTML = '';
     drafts.forEach(d => {
-      const rarCls = d.rarity === 'SKILL' ? 'skill' : (d.rarity === 'RARE' ? 'rare' : 'common');
+      const rarCls = d.rarity === 'MYTHIC' ? 'mythic' : (d.rarity === 'SKILL' ? 'skill' : (d.rarity === 'RARE' ? 'rare' : 'common'));
       const curLv = run.runSkills[d.id] || 0;
       const lvPill = curLv > 0 ? `LV.${curLv} → LV.${curLv + 1}` : 'NEW';
+      const synMatch = window.HD_ENGINE.getSynergyMatchForSkill(d.id);
       const btn = document.createElement('button');
-      btn.className = `draft-card rarity-${rarCls}`;
+      btn.className = `draft-card rarity-${rarCls}` + (synMatch ? ' syn-match' : '');
       btn.innerHTML = `
         <div class="draft-card-ribbon ${rarCls}">${d.rarity}</div>
+        ${synMatch ? `<div class="draft-syn-tag">⚡ ${synMatch.name.split(' ')[0]}</div>` : ''}
         <div class="draft-icon-box">${ico(d.icon, d.color, 28)}</div>
         <div class="draft-lv-pill">${lvPill}</div>
         <div class="draft-card-name">${d.name}</div>
@@ -623,6 +629,30 @@ window.HD_UI = (() => {
       });
       list.appendChild(btn);
     });
+    const rrBtn = $('btn-draft-reroll');
+    if (rrBtn) {
+      const left = run.draftRerolls || 0;
+      rrBtn.disabled = left <= 0;
+      rrBtn.textContent = left > 0 ? `REROLL SKILLS (${left})` : 'REROLL USED';
+      rrBtn.onclick = () => {
+        const next = window.HD_ENGINE.rerollLevelUpDrafts();
+        if (next) {
+          window.HD_AUDIO.playReady();
+          renderDraftCards(next);
+        }
+      };
+    }
+  }
+
+  function checkLevelUpModal() {
+    const run = window.HD_ENGINE.getRun();
+    if (!run || run.ended || run.pendingLevelUps <= 0) return false;
+    stopCombatLoop();
+    window.HD_AUDIO.playReady();
+    const drafts = window.HD_ENGINE.buildLevelUpDrafts(false);
+    $('draft-title').innerHTML = ico('orbital', '#ffe81f', 18) + ` LEVEL ${run.level}! PICK A SKILL`;
+    $('draft-sub').textContent = 'Build Synergies & Mythic combos for this expedition:';
+    renderDraftCards(drafts);
     $('modal-draft').classList.add('open');
     return true;
   }
@@ -693,7 +723,7 @@ window.HD_UI = (() => {
     const run = window.HD_ENGINE.getRun();
     if (!run || run.ended || run.phase !== 'combat') return;
     const spd = window.HD_ENGINE.getSave().speed || 1;
-    const delay = spd === 2 ? 310 : 560;
+    const delay = spd === 3 ? 165 : (spd === 2 ? 300 : 560);
 
     combatTimer = setTimeout(() => {
       const r = window.HD_ENGINE.getRun();
@@ -790,13 +820,24 @@ window.HD_UI = (() => {
         return `<span class="day-pin ${isBoss ? 'boss' : 'combat'}${done ? ' done' : ''}${cur ? ' current' : ''}" style="left:${leftPct}%" title="Day ${d}${isBoss ? ' Boss' : ' Combat'}"></span>`;
       }).join('');
     }
+    const effAtk = window.HD_ENGINE.getEffectiveRunAtk();
+    const effSpd = window.HD_ENGINE.getEffectiveRunSpd();
+    if ($('combo-badge')) {
+      if (inCombat && (run.combo || 0) >= 2) {
+        const bonusPct = Math.min(45, run.combo * 3);
+        $('combo-badge').style.display = 'inline-flex';
+        $('combo-badge').textContent = `COMBO ×${run.combo} (+${bonusPct}%)`;
+      } else {
+        $('combo-badge').style.display = 'none';
+      }
+    }
     if ($('battle-stat-ribbon')) {
       const shTxt = run.shield > 0 ? `<em class="bs-sh">+${run.shield}</em>` : '';
       $('battle-stat-ribbon').innerHTML = `
         <div class="bs-item hp"><span class="bs-k">HP</span><strong class="bs-v">${run.hp}/${run.maxHp}${shTxt}</strong></div>
-        <div class="bs-item atk"><span class="bs-k">ATK</span><strong class="bs-v">${run.atk}</strong></div>
+        <div class="bs-item atk"><span class="bs-k">ATK</span><strong class="bs-v">${effAtk}</strong></div>
         <div class="bs-item def"><span class="bs-k">DEF</span><strong class="bs-v">${run.def}</strong></div>
-        <div class="bs-item spd"><span class="bs-k">SPD</span><strong class="bs-v">${run.spd}</strong></div>
+        <div class="bs-item spd"><span class="bs-k">SPD</span><strong class="bs-v">${effSpd}</strong></div>
       `;
     }
     $('squad-plate').style.display = inCombat ? 'flex' : 'none';
@@ -826,7 +867,8 @@ window.HD_UI = (() => {
     $('mode-auto').classList.toggle('active', s.stratMode === 'auto');
     $('mode-tap').classList.toggle('active', s.stratMode === 'tap');
     $('btn-speed').textContent = `${s.speed || 1}×`;
-    $('btn-speed').classList.toggle('fast', (s.speed || 1) === 2);
+    $('btn-speed').classList.toggle('fast', (s.speed || 1) >= 2);
+    $('btn-speed').classList.toggle('turbo', (s.speed || 1) === 3);
 
     // EXP & Rage Bar
     const expPct = Math.min(100, Math.round((run.exp / Math.max(1, run.expNext)) * 100));
@@ -835,18 +877,23 @@ window.HD_UI = (() => {
     $('run-exp-fill').style.width = expPct + '%';
     $('run-skin-rage').textContent = `RAGE ${Math.round((run.rage / run.rageMax) * 100)}%`;
 
-    // Capybara Go! Square Icon In-Run Skill Dock
+    // Capybara Go! Square Icon In-Run Skill Dock + Awakened Synergy Crests
     const skRow = $('run-skills-row');
+    const syns = window.HD_ENGINE.getActiveSynergies();
     const skKeys = Object.keys(run.runSkills);
-    if (skKeys.length > 0) {
-      skRow.innerHTML = skKeys.map(k => {
+    if (skKeys.length > 0 || syns.length > 0) {
+      const synHtml = syns.map(sy =>
+        `<div class="run-syn-pill" style="border-color:${sy.color};color:${sy.color}" title="${sy.name}: ${sy.desc}">${ico(sy.icon, sy.color, 13)}<span>${sy.name.split(' ')[0]}</span></div>`
+      ).join('');
+      const skHtml = skKeys.map(k => {
         const def = window.HD_DATA.LEVEL_UP_SKILLS.find(x => x.id === k);
         if (!def) return '';
-        const rar = def.rarity === 'SKILL' ? 'skill' : (def.rarity === 'RARE' ? 'rare' : 'common');
+        const rar = def.rarity === 'MYTHIC' ? 'mythic' : (def.rarity === 'SKILL' ? 'skill' : (def.rarity === 'RARE' ? 'rare' : 'common'));
         return `<div class="run-skill-tile rar-${rar}" title="${def.name} Lv.${run.runSkills[k]}: ${def.desc}">${ico(def.icon, def.color, 17)}<span class="rst-lv">L${run.runSkills[k]}</span></div>`;
       }).join('');
+      skRow.innerHTML = synHtml + skHtml;
     } else {
-      skRow.innerHTML = `<span class="run-skill-empty">EXP FULL → DRAFT COMBAT SKILLS</span>`;
+      skRow.innerHTML = `<span class="run-skill-empty">EXP FULL → DRAFT SYNERGIES & MYTHIC SKILLS</span>`;
     }
 
     // Expedition Feed
@@ -905,7 +952,8 @@ window.HD_UI = (() => {
             window.HD_AUDIO.playReady();
             const res = window.HD_ENGINE.chooseEventOption(idx);
             renderBattle();
-            if (res && res.leveled) checkLevelUpModal();
+            if (res && res.startedCombat) scheduleAutoCombatStep();
+            else if (res && res.leveled) checkLevelUpModal();
           });
           chBox.appendChild(b);
         });

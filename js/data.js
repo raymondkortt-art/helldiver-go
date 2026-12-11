@@ -261,8 +261,33 @@ window.HD_DATA = {
     { id: 'stim',      name: 'Resupply Stims',    short: 'STIMS',    icon: 'stim',    color: '#34d399', maxCharge: 95,  power: 55,  type: 'heal',   vfx: 'heal',    costReq: 140 }
   ],
 
-  // EXP Level-Up Roguelite Skills (Drafted whenever EXP Bar fills!)
+  // Difficulty Multipliers (Massive Replayability & Farming!)
+  DIFFICULTIES: [
+    { id: 'cadet',    name: 'CADET',    hpMult: 1.0,  atkMult: 1.0,  lootMult: 1.0, expMult: 1.0,  color: '#34d399' },
+    { id: 'hard',     name: 'HARD',     hpMult: 1.35, atkMult: 1.22, lootMult: 1.5, expMult: 1.20, color: '#ff8a1e' },
+    { id: 'helldive', name: 'HELLDIVE', hpMult: 1.75, atkMult: 1.45, lootMult: 2.2, expMult: 1.35, color: '#ef4444' }
+  ],
+
+  // Build Synergies (Combo Evolutions when holding both required skills!)
+  SYNERGIES: [
+    { id: 'syn_hellfire', name: 'HELLFIRE PROTOCOL', req: ['sk_napalm', 'sk_cluster'], icon: 'fire',    color: '#ff8a1e',
+      desc: 'Burn ticks explode AoE for 45% Burn DMG to ALL enemies!' },
+    { id: 'syn_tesla',    name: 'TESLA OVERCLOCK',   req: ['sk_arc', 'sk_speed'],      icon: 'charge',  color: '#22d3ee',
+      desc: 'Every extra Speed move zaps up to 3 enemies for 65% ATK!' },
+    { id: 'syn_barrage',  name: 'BULLETSTORM',       req: ['sk_ac', 'sk_double'],      icon: 'rifle',   color: '#ffe81f',
+      desc: 'Every attack fires a guaranteed bonus piercing Autocannon shell!' },
+    { id: 'syn_immortal', name: 'OVER-SHIELD',       req: ['sk_vamp', 'sk_hp'],        icon: 'shield',  color: '#34d399',
+      desc: 'Overhealing converts 100% into Shield + +12 Shield per wave!' }
+  ],
+
+  // EXP Level-Up Roguelite Skills (17 Skills: COMMON / RARE / SKILL / MYTHIC!)
   LEVEL_UP_SKILLS: [
+    { id: 'sk_orbital_rain', name: 'Orbital Barrage',    rarity: 'MYTHIC', icon: 'orbital', color: '#f43f5e', desc: 'Every 2nd turn calls a mini Orbital Shell hitting ALL enemies (95% ATK)' },
+    { id: 'sk_berserk',      name: 'Last Stand Fury',    rarity: 'MYTHIC', icon: 'fire',    color: '#f43f5e', desc: 'Gain +1.2% ATK & +1 SPD for every 1% HP missing in battle' },
+    { id: 'sk_crit_storm',   name: 'Weakpoint Overload', rarity: 'MYTHIC', icon: 'crit',    color: '#f43f5e', desc: '+15% Crit Chance; Crits zap a random enemy with 55% ATK Arc Lightning' },
+    { id: 'sk_counter',      name: 'Reactive Counter',   rarity: 'RARE',   icon: 'sword',   color: '#ff8a1e', desc: '40% chance to immediately counter-fire (95% ATK) when hit!' },
+    { id: 'sk_exec',         name: 'Democracy Execute',  rarity: 'RARE',   icon: 'skull',   color: '#ef4444', desc: 'Deal +65% bonus damage to enemies below 45% HP' },
+    { id: 'sk_thorns',       name: 'Shrapnel Armor',     rarity: 'COMMON', icon: 'shield',  color: '#93c5fd', desc: 'Reflect 35% ATK to attackers & gain +12 Shield each wave' },
     { id: 'sk_ac',       name: 'Autocannon Pod',    rarity: 'SKILL', icon: 'rifle',   color: '#ff8a1e', desc: 'Fires an extra heavy shell every turn (+55% ATK)' },
     { id: 'sk_cluster',  name: 'Cluster Bomblets',  rarity: 'SKILL', icon: 'cluster', color: '#ef4444', desc: 'Attacks trigger splash explosives to ALL enemies' },
     { id: 'sk_napalm',   name: 'Napalm Rounds',     rarity: 'SKILL', icon: 'fire',    color: '#34d399', desc: 'Ignites enemies for stacking Burn damage each turn' },
@@ -330,6 +355,60 @@ window.HD_DATA = {
       choices: [
         { label: 'SALUTE FOR LIBERTY', desc: '+40 EXP, +12% ATK & +25 HP', effect: 'all_boost' },
         { label: 'RAID BUNKER', desc: '+25 EXP, +45 REQ & +20 Shield', effect: 'bunker_loot' }
+      ]
+    },
+    {
+      id: 'mystery_pod',
+      title: 'MYSTERY DROP POD',
+      text: 'A classified black-ops pod hums with unstable energy. Could be Mythic tech—or a trap!',
+      choices: [
+        { label: 'CRACK IT OPEN! (55%)', desc: '55% FREE SKILL + 45 REQ | 45% Trap -16 HP', effect: 'gamble_pod' },
+        { label: 'SALVAGE SAFELY', desc: '+25 EXP & Heal +25 HP', effect: 'safe_heal' }
+      ]
+    },
+    {
+      id: 'traitor_pact',
+      title: 'FORBIDDEN OVERCLOCK',
+      text: 'An experimental dark-fluid injector offers terrifying combat power at a steep cost.',
+      choices: [
+        { label: 'INJECT DARK FLUID', desc: '-20% Max HP → +42% ATK & +50 SPD!', effect: 'devil_pact' },
+        { label: 'DESTROY VIAL', desc: '+30 EXP & +25 Shield', effect: 'safe_shield' }
+      ]
+    },
+    {
+      id: 'angel_drop',
+      title: 'EAGLE ANGEL SUPPLY',
+      text: 'Eagle-1 swoops overhead and drops a golden Super Earth Blessing crate!',
+      choices: [
+        { label: 'COMBAT MASTERY', desc: 'Instant FREE Level-Up Skill Draft!', effect: 'free_skill' },
+        { label: 'FULL TRIAGE', desc: 'Heal 60% Max HP & +45 Shield', effect: 'angel_heal' }
+      ]
+    },
+    {
+      id: 'black_market',
+      title: 'ROGUE QUARTERMASTER',
+      text: 'A masked trader opens a trunk of Prototype Super Destroyer weapons.',
+      choices: [
+        { label: 'BUY PROTO (-40 REQ)', desc: 'FREE Skill Draft & +18% ATK (Needs 40 REQ)', effect: 'market_buy' },
+        { label: 'CONFISCATE INTEL', desc: '+40 EXP & +3 Samples', effect: 'market_intel' }
+      ]
+    },
+    {
+      id: 'speed_lab',
+      title: 'STIM OVERCLOCK LAB',
+      text: 'A field medic offers prototype adrenal thrusters for hyper-speed combat turns.',
+      choices: [
+        { label: 'HYPER-STIM (+50 SPD)', desc: '+50 Speed this stage & +20 EXP, -10 HP', effect: 'speed_boost' },
+        { label: 'SHIELD CANISTER', desc: '+25 EXP & +35 Shield', effect: 'safe_shield' }
+      ]
+    },
+    {
+      id: 'elite_bounty',
+      title: 'ELITE BOUNTY BEACON',
+      text: 'High-value hostile patrol detected nearby! Huge bounty if you engage right now.',
+      choices: [
+        { label: 'HUNT ELITE!', desc: 'Instant Bonus Fight: +65 REQ, +4 SMP & +80 EXP!', effect: 'elite_hunt' },
+        { label: 'FLANK AROUND', desc: '+25 EXP & +15% ATK', effect: 'flank_atk' }
       ]
     }
   ],

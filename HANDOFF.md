@@ -1,17 +1,13 @@
-# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.11`)
+# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.12`)
 
 ## Current Version
-- **Version**: `v0.9.11` (HKD 88/mo *Capybara Go!* Layout & UX Overhaul + Dark Super Earth Tactical Palette Restored + 3-Slot Save System)
+- **Version**: `v0.9.12` (100× Playability Overhaul: 4 Build Synergies, 6 Mythic/Rare Skills, Free Level-Up Reroll, 6 High-Stakes Events, 3 Difficulty Tiers, 3× Turbo Speed & Live Hit Combo)
 - **Live URL**: `https://raymondkortt-art.github.io/helldiver-go/`
 
-## What Changed in `v0.9.11`
-1. **Restored Dark Super Earth Tactical Palette**: Removed the `v0.9.10` brown/parchment theme; restored dark navy/slate + Super Earth Gold (`#ffe81f`) / Cyan (`#22d3ee`) / Orange (`#ff8a1e`) / Emerald (`#34d399`).
-2. ***Capybara Go!* Battle / Adventure Vertical Rhythm**:
-   - Added **Stage Day Progress Track** (`#day-progress-bar`) with Combat & Boss milestone pins above the Turn Order Bar.
-   - Kept the Carbot 2D Canvas Stage uncluttered and panoramic.
-   - Added **4-Stat Live Hero Telemetry Ribbon** (`HP / ATK / DEF / SPD`) + unified **LV.X EXP / RAGE** card right under the stage.
-   - Upgraded In-Run Skills to a **Square Skill Icon Dock** (`34×34` rarity-bordered tiles with `L2` corner badges).
-   - Upgraded Field Journal entries with color-coded left accent bars & entrance animation, side-by-side 2-Choice Cards, and pulsing crimson-gold Boss Day CTA.
-3. **Signature 3-Column Level-Up Skill Draft Modal**: Replaced flat rows with 3 side-by-side vertical *Capybara Go!* tactile cards featuring rarity ribbons (`COMMON / RARE / SKILL`), circular skill medallions, and `NEW` / `LV.1 → LV.2` badges.
-4. **Hub & Armory Upgrades**: Added **Combat Power (`CP`)** badge, Hub `ATK / HP / DEF / SPD` stat pills, **Live Green/Red Stat Comparison Deltas** (`+124 CP`, `+12 ATK`, etc.) in Armory Inspector, and chunky Icon-over-Label Bottom Navigation Dock with iPhone safe-area padding.
-5. **3-Slot Save Manager & Backup Code**: Accessible from the top bar (`SLOT 1/2/3` switch, Reset Slot, and Copy/Import JSON Backup Code; Slot 1 preserves existing saves).
+## What Changed in `v0.9.12`
+1. **4 Build Synergies (Combo Evolutions)**: `HELLFIRE PROTOCOL` (Napalm + Cluster AoE burn blasts), `TESLA OVERCLOCK` (Arc + Speed extra-move chain lightning), `BULLETSTORM` (Autocannon + Double Tap extra piercing shells), and `OVER-SHIELD` (Vamp + HP overheal-to-shield conversion).
+2. **6 New Skills (17 Total, introducing `MYTHIC` Tier)**: `Orbital Barrage`, `Last Stand Fury`, `Weakpoint Overload`, `Reactive Counter`, `Democracy Execute`, and `Shrapnel Armor`.
+3. **Free Level-Up Reroll + Synergy Match Tags**: 1 free reroll per level-up draft + glowing `⚡ SYNERGY` highlight on cards that complete a combo.
+4. **6 New High-Stakes Field Events (12 Total)**: Mystery Drop Pod (55% Jackpot Free Skill vs Trap), Forbidden Overclock (Devil Pact `-20% Max HP -> +42% ATK & +50 SPD`), Eagle Angel Supply, Rogue Quartermaster Black Market, Stim Overclock Lab, and Elite Bounty Beacon (instant high-reward bonus fight).
+5. **3 Difficulty Tiers (`CADET 1×` / `HARD 1.5×` / `HELLDIVE 2.2×`)**: Tappable directly on Hub for massive replayability & farming.
+6. **3× Turbo Speed & Live Hit Combo (`COMBO ×N`, up to `+45% DMG`)**: Snappier pacing + real-time buffed `ATK` & `SPD` telemetry.

@@ -3212,3 +3212,135 @@ html, body {
 }
 .save-status-msg.ok  { color: var(--se-green); }
 .save-status-msg.err { color: var(--se-red); }
+
+/* ==========================================================================
+   v0.9.12 — 100x PLAYABILITY (DIFFICULTY, SYNERGIES, MYTHIC CARDS, COMBO, 3X)
+   ========================================================================== */
+
+/* 3-Tier Difficulty Bar on Hub */
+.diff-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  width: 100%;
+}
+.diff-btn {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  padding: 5px 4px;
+  border-radius: 8px;
+  border: 1.5px solid #2b3c55;
+  background: linear-gradient(180deg, #162133 0%, #0d1420 100%);
+  color: #94a3b8;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink);
+  transition: transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.diff-btn span {
+  opacity: 0.8;
+  font-size: 8px;
+  margin-left: 2px;
+}
+.diff-btn[data-diff="cadet"].active {
+  border-color: var(--se-green);
+  color: var(--se-green);
+  background: linear-gradient(180deg, #0d2b22 0%, #071914 100%);
+}
+.diff-btn[data-diff="hard"].active {
+  border-color: var(--se-orange);
+  color: var(--se-orange);
+  background: linear-gradient(180deg, #331f0a 0%, #1a1005 100%);
+}
+.diff-btn[data-diff="helldive"].active {
+  border-color: var(--se-red);
+  color: #fda4af;
+  background: linear-gradient(180deg, #3d1016 0%, #1f070a 100%);
+  box-shadow: 0 2px 0 var(--ink), 0 0 10px rgba(239, 68, 68, 0.35);
+}
+
+/* Live Combo Counter Badge on Battlefield */
+.combo-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  color: #090d14;
+  background: linear-gradient(90deg, #ffe81f 0%, #ff8a1e 100%);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink), 0 0 10px rgba(255, 138, 30, 0.55);
+  animation: feedPop 0.15s ease-out;
+}
+
+/* 3x Turbo Speed Button */
+.speed-btn.turbo {
+  background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%) !important;
+  color: #ffffff !important;
+  border-color: var(--se-gold) !important;
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
+}
+
+/* Awakened Synergy Crest Pill in Skill Dock */
+.run-syn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 8px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1.5px solid var(--se-gold);
+  background: linear-gradient(180deg, #2b2109 0%, #140f04 100%);
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 0 var(--ink), 0 0 10px rgba(255, 232, 31, 0.3);
+}
+
+/* MYTHIC Skill Tile in Dock */
+.run-skill-tile.rar-mythic {
+  border-color: #f43f5e;
+  background: linear-gradient(180deg, #4c0f22 0%, #1f060e 100%);
+  box-shadow: 0 2px 0 var(--ink), 0 0 10px rgba(244, 63, 94, 0.55);
+}
+
+/* MYTHIC Holographic Card + Synergy Match Tag + Reroll Button in Level-Up Modal */
+.draft-modal-box .draft-card.rarity-mythic {
+  border-color: #f43f5e;
+  background: linear-gradient(180deg, #421022 0%, #1a0710 100%);
+  box-shadow: 0 4px 0 var(--ink), 0 0 20px rgba(244, 63, 94, 0.45);
+}
+.draft-card-ribbon.mythic {
+  background: linear-gradient(90deg, #be123c 0%, #f43f5e 50%, #ffe81f 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.draft-modal-box .draft-card.syn-match {
+  box-shadow: 0 0 0 1.5px var(--se-cyan), 0 4px 0 var(--ink), 0 0 18px rgba(34, 211, 238, 0.4);
+}
+.draft-syn-tag {
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  letter-spacing: 0.4px;
+  color: #090d14;
+  background: linear-gradient(90deg, #22d3ee 0%, #ffe81f 100%);
+  border-radius: 999px;
+  padding: 1px 6px;
+  margin-bottom: 5px;
+}
+.draft-footer {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+.draft-reroll-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.8px;
+}

@@ -62,6 +62,13 @@
           <button id="btn-planet-next" class="arrow-btn" title="Next Stage">▶</button>
         </div>
 
+        <!-- 3-Tier Difficulty Selector (Massive Replayability) -->
+        <div id="diff-bar" class="diff-bar">
+          <button class="diff-btn active" data-diff="cadet">CADET <span>1×</span></button>
+          <button class="diff-btn" data-diff="hard">HARD <span>1.5×</span></button>
+          <button class="diff-btn" data-diff="helldive">HELLDIVE <span>2.2×</span></button>
+        </div>
+
         <!-- Equipped Helldiver Skin Diorama -->
         <div class="hub-stage">
           <div class="hero-pedestal-glow"></div>
@@ -164,6 +171,7 @@
               <div class="hp-track mini"><div id="bar-enemy-hp" class="hp-fill enemy" style="width:100%"></div></div>
               <span id="lbl-enemy-hp" class="squad-num">96/96</span>
             </div>
+            <div id="combo-badge" class="combo-badge" style="display:none;">COMBO ×0</div>
           </div>
           <div class="battle-top-right">
             <div class="battle-top-controls">
@@ -233,6 +241,9 @@
           <div id="draft-title" class="modal-title">LEVEL UP!</div>
           <div id="draft-sub" class="modal-sub">Choose 1 combat skill for this expedition:</div>
           <div id="draft-list" class="draft-list"></div>
+          <div class="draft-footer">
+            <button id="btn-draft-reroll" class="hw-btn sm secondary draft-reroll-btn">REROLL SKILLS (1)</button>
+          </div>
         </div>
       </div>
     </div>
