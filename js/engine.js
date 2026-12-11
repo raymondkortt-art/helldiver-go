@@ -24,6 +24,13 @@ window.HD_ENGINE = (() => {
     activeBranches: {},
     stratMode: 'auto',
     difficulty: 'cadet',
+    gameMode: 'campaign',
+    gearLevels: {},
+    bestEndlessWave: 0,
+    dailyClearedDate: '',
+    claimedMissions: [],
+    synergiesAwakened: 0,
+    helldiveWins: 0,
     speed: 1,
     muted: false,
     updatedAt: 0
@@ -41,6 +48,8 @@ window.HD_ENGINE = (() => {
       : JSON.parse(JSON.stringify(DEFAULT_SAVE));
     merged.skills = merged.skills || {};
     merged.activeBranches = merged.activeBranches || {};
+    merged.gearLevels = merged.gearLevels || {};
+    merged.claimedMissions = merged.claimedMissions || [];
     if (window.HD_DATA && window.HD_DATA.SKILL_TREE) {
       const groups = {};
       window.HD_DATA.SKILL_TREE.forEach(n => {
@@ -271,11 +280,14 @@ window.HD_ENGINE = (() => {
     const lExpRk = getEffectiveSkillRank('l_exp');
     const lLootRk = getEffectiveSkillRank('l_loot');
 
+    const wpMult = 1 + (save.gearLevels[wp.id] || 0) * 0.12;
+    const arMult = 1 + (save.gearLevels[ar.id] || 0) * 0.12;
+    const cpMult = 1 + (save.gearLevels[cp.id] || 0) * 0.12;
     const dmgMult = (1 + coreRk * 0.08 + bDmgRk * 0.12 + bCdmgRk * 0.08) * (ar.id === 'arm_exo' ? 1.10 : 1);
-    const atk = Math.round((wp.atk + sk.bonusAtk) * dmgMult);
-    const maxHp = ar.hp + sk.bonusHp + coreRk * 15 + lHpRk * 25;
-    const def = ar.def + lDefRk * 3;
-    const critChance = Math.min(0.80, wp.crit + sk.bonusCrit + cp.crit + bCritRk * 0.07);
+    const atk = Math.round((Math.round(wp.atk * wpMult) + sk.bonusAtk) * dmgMult);
+    const maxHp = Math.round(ar.hp * arMult) + sk.bonusHp + coreRk * 15 + lHpRk * 25;
+    const def = Math.round(ar.def * arMult) + lDefRk * 3;
+    const critChance = Math.min(0.85, wp.crit * wpMult + sk.bonusCrit + cp.crit * cpMult + bCritRk * 0.07);
     const critMult = 1.75 + bCdmgRk * 0.25;
     const expMult = sk.expMult * cp.expMult * (1 + lExpRk * 0.15);
     const stratPower = 1 + oPowerRk * 0.20 + (getEffectiveSkillRank('k_orbital') > 0 ? 0.25 : 0);
@@ -379,6 +391,152 @@ window.HD_ENGINE = (() => {
       persist();
     }
   }
+
+  function getGameMode() { return save.gameMode || 'campaign'; }
+  function setGameMode(m) {
+    if (['campaign', 'endless', 'daily'].includes(m)) {
+      save.gameMode = m;
+      persist();
+    }
+  }
+
+  function getGearLevel(id) { return (save.gearLevels && save.gearLevels[id]) || 0; }
+  function getGearUpgradeCost(id) {
+    const lv = getGearLevel(id);
+    return { req: 75 + lv * 55, smp: 2 + lv * 2, maxed: lv >= 10 };
+  }
+  function upgradeGear(id) {
+    const lv = getGearLevel(id);
+    if (lv >= 10) return false;
+    const cost = getGearUpgradeCost(id);
+    if (save.req < cost.req || save.samples < cost.smp) return false;
+    save.req -= cost.req;
+    save.samples -= cost.smp;
+    save.gearLevels[id] = lv + 1;
+    persist();
+    return true;
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function makeSeededRng(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function() {
+      h += 0x6D2B79F5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getDailyInfo() {
+    const key = getTodayKey();
+    const rng = makeSeededRng('HD_DAILY_' + key);
+    const stages = window.HD_DATA.STAGES;
+    const muts = window.HD_DATA.DAILY_MUTATORS || [];
+    const st = stages[Math.floor(rng() * Math.min(6, stages.length))];
+    const mut = muts[Math.floor(rng() * muts.length)] || muts[0];
+    return {
+      dateKey: key,
+      stage: st,
+      mutator: mut,
+      cleared: save.dailyClearedDate === key,
+      bonusReq: 250,
+      bonusSmp: 15
+    };
+  }
+
+  function buildEndlessWave(waveNum) {
+    const isBoss = waveNum % 3 === 0;
+    const hpScale = 1 + (waveNum - 1) * 0.24 + (waveNum > 10 ? (waveNum - 10) * 0.18 : 0);
+    const atkScale = 1 + (waveNum - 1) * 0.14;
+    const poolNorm = [
+      { name: 'Scavenger', sprite: 'bug_scavenger', spd: 90, hp: 95, atk: 12, exp: 22 },
+      { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 135, atk: 16, exp: 30 },
+      { name: 'Trooper', sprite: 'bot_trooper', spd: 95, hp: 145, atk: 17, exp: 28 },
+      { name: 'Bile Guard', sprite: 'bug_heavy', spd: 60, hp: 255, atk: 21, exp: 46 },
+      { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 35, hp: 310, atk: 24, exp: 54 }
+    ];
+    const poolBoss = [
+      { name: 'Endless Titan', sprite: 'boss_titan', spd: 50, hp: 520, atk: 30, exp: 95, isBoss: true },
+      { name: 'Endless Strider', sprite: 'boss_strider', spd: 40, hp: 580, atk: 32, exp: 105, isBoss: true }
+    ];
+    const units = [];
+    if (isBoss) {
+      const b = poolBoss[(Math.floor(waveNum / 3) - 1) % poolBoss.length];
+      units.push({ ...b, hp: Math.round(b.hp * hpScale), atk: Math.round(b.atk * atkScale), exp: Math.round(b.exp * (1 + waveNum * 0.08)) });
+      if (waveNum >= 6) {
+        const esc = poolNorm[waveNum % poolNorm.length];
+        units.push({ ...esc, hp: Math.round(esc.hp * hpScale * 0.75), atk: Math.round(esc.atk * atkScale * 0.85), exp: Math.round(esc.exp * (1 + waveNum * 0.06)) });
+      }
+    } else {
+      const count = waveNum >= 7 ? 3 : 2;
+      for (let i = 0; i < count; i++) {
+        const u = poolNorm[(waveNum + i) % poolNorm.length];
+        units.push({ ...u, hp: Math.round(u.hp * hpScale), atk: Math.round(u.atk * atkScale), exp: Math.round(u.exp * (1 + waveNum * 0.07)) });
+      }
+    }
+    return {
+      name: isBoss ? `ENDLESS BOSS · WAVE ${waveNum}` : `ENDLESS WAVE ${waveNum}`,
+      rewardReq: Math.round((22 + waveNum * 8) * (isBoss ? 1.8 : 1)),
+      rewardSmp: Math.max(1, Math.round((1 + Math.floor(waveNum / 3)) * (isBoss ? 2 : 1))),
+      isBoss,
+      isEndless: true,
+      units
+    };
+  }
+
+  function getMissionsStatus() {
+    const cp = getCombatPower();
+    return (window.HD_DATA.MISSIONS || []).map(m => {
+      const done = !!m.check(save, cp);
+      const claimed = (save.claimedMissions || []).includes(m.id);
+      return { ...m, done, claimed, claimable: done && !claimed };
+    });
+  }
+
+  function hasClaimableMissions() {
+    return getMissionsStatus().some(m => m.claimable);
+  }
+
+  function claimMission(id) {
+    const list = getMissionsStatus();
+    const m = list.find(x => x.id === id);
+    if (!m || !m.claimable) return false;
+    save.claimedMissions.push(id);
+    save.req += m.reqReward;
+    save.samples += m.smpReward;
+    persist();
+    return true;
+  }
+
+  function buildShareSummary() {
+    if (!run) return '';
+    const cp = getCombatPower();
+    const syns = getActiveSynergies().map(s => s.name.split(' ')[0]).join(' + ');
+    const modeTxt = run.mode === 'endless'
+      ? `♾️ ENDLESS WAVE ${run.endlessWave}`
+      : (run.mode === 'daily'
+        ? `📅 DAILY OP (${run.dailyDate}) ${run.victory ? 'CLEARED!' : `DAY ${run.day}/${run.maxDays}`}`
+        : `🪐 STAGE ${run.stage.level} [${run.difficulty.name}] ${run.victory ? 'CLEARED!' : `DAY ${run.day}/${run.maxDays}`}`);
+    return [
+      `🪖 HELLDIVER GO!`,
+      `${modeTxt}`,
+      `⚡ CP ${cp} | LV.${run.level} | ${run.skin.name}`,
+      syns ? `🔥 SYNERGIES: ${syns}` : `🎯 REQ +${run.earnedReq} | SMP +${run.earnedSamples}`,
+      `Play free: https://raymondkortt-art.github.io/helldiver-go/`
+    ].join('\n');
+  }
   function selectStage(id) { save.selectedStage = id; persist(); }
   function isStageUnlocked(st) { return !st.unlockReq || save.clearedStages.includes(st.unlockReq); }
   function isStageCleared(st) { return save.clearedStages.includes(st.id); }
@@ -389,27 +547,38 @@ window.HD_ENGINE = (() => {
   }
 
   // ==================== START STAGE RUN (1 STAGE = 1 LEVEL) ====================
-  function startRun(stageId) {
-    const stage = window.HD_DATA.STAGES.find(s => s.id === stageId) || window.HD_DATA.STAGES[0];
-    const diff = getDifficulty();
+  function startRun(stageId, modeOpt) {
+    const mode = modeOpt || getGameMode();
+    const daily = mode === 'daily' ? getDailyInfo() : null;
+    const stage = daily
+      ? daily.stage
+      : (window.HD_DATA.STAGES.find(s => s.id === stageId) || window.HD_DATA.STAGES[0]);
+    const diff = mode === 'campaign' ? getDifficulty() : window.HD_DATA.DIFFICULTIES[0];
     const st = getLoadoutStats();
+    const mut = daily ? daily.mutator : null;
     const stratagems = save.equippedStratagems.map(id => {
       const def = window.HD_DATA.STRATAGEMS.find(s => s.id === id);
       return { def, charge: Math.round(def.maxCharge * st.startCharge) };
     });
+    const runRng = daily ? makeSeededRng('HD_RUN_' + daily.dateKey) : Math.random;
 
     run = {
+      mode,
+      dailyDate: daily ? daily.dateKey : '',
+      mutator: mut,
+      rng: runRng,
+      endlessWave: 0,
       stage,
       difficulty: diff,
-      planet: { id: stage.bgKey.replace('bg_', ''), name: stage.name, bgKey: stage.bgKey },
+      planet: { id: stage.bgKey.replace('bg_', ''), name: mode === 'endless' ? 'ENDLESS DEFENSE' : stage.name, bgKey: stage.bgKey },
       skin: st.skin,
       weapon: st.weapon,
       armor: st.armor,
       cape: st.cape,
-      baseAtk: st.atk,
+      baseAtk: Math.round(st.atk * (mut ? mut.atkMult : 1)),
       atkMult: 1,
       def: st.def,
-      spd: st.spd,
+      spd: st.spd + (mut ? (mut.spdBonus || 0) : 0),
       sentryHpMult: st.sentryHpMult,
       sentryAtkMult: st.sentryAtkMult,
       sentrySpdBonus: st.sentrySpdBonus,
@@ -424,16 +593,16 @@ window.HD_ENGINE = (() => {
       expMult: st.expMult * diff.expMult,
       stratPower: st.stratPower,
       chargeMult: st.chargeMult,
-      rageMult: st.rageMult,
-      startShield: st.startShield,
+      rageMult: st.rageMult * (mut ? mut.rageMult : 1),
+      startShield: st.startShield + (mut ? (mut.shieldBonus || 0) : 0),
       lootMult: st.lootMult * diff.lootMult,
       combo: 0,
       draftRerolls: 1,
       awakenedSynergies: [],
 
-      maxHp: st.maxHp,
-      hp: st.maxHp,
-      shield: st.startShield,
+      maxHp: Math.round(st.maxHp * (mut ? mut.hpMult : 1)),
+      hp: Math.round(st.maxHp * (mut ? mut.hpMult : 1)),
+      shield: st.startShield + (mut ? (mut.shieldBonus || 0) : 0),
       rage: 0,
       rageMax: 100,
 
@@ -445,7 +614,7 @@ window.HD_ENGINE = (() => {
       runSkills: {},
 
       day: 0,
-      maxDays: stage.days,
+      maxDays: mode === 'endless' ? 999 : stage.days,
       phase: 'adventure', // 'adventure' | 'combat'
       waveIdx: -1,
       waveDef: null,
@@ -457,7 +626,7 @@ window.HD_ENGINE = (() => {
       ended: false,
       victory: false,
       feed: [
-        { day: 0, type: 'info', title: `STAGE ${stage.level} [${diff.name}]: ${stage.name.toUpperCase()}`, text: `${st.skin.name} deployed! (${diff.lootMult}× Rewards) Hunt Build Synergies & Mythic skills!` }
+        { day: 0, type: 'info', title: mode === 'endless' ? 'ENDLESS HELLDIVE DEFENSE' : (mut ? `DAILY OP · ${mut.name}` : `STAGE ${stage.level} [${diff.name}]: ${stage.name.toUpperCase()}`), text: mode === 'endless' ? `Survive infinite escalating waves! Best Record: Wave ${save.bestEndlessWave || 0}.` : (mut ? `${mut.desc} Worldwide Daily Seed: ${daily.dateKey}` : `${st.skin.name} deployed! (${diff.lootMult}× Rewards) Hunt Build Synergies & Mythic skills!`) }
       ]
     };
     return run;
@@ -530,7 +699,8 @@ window.HD_ENGINE = (() => {
     const weighted = all.map(sk => {
       let w = sk.rarity === 'MYTHIC' ? 0.55 : (sk.rarity === 'SKILL' ? 1.15 : (sk.rarity === 'RARE' ? 1.0 : 0.95));
       if (getSynergyMatchForSkill(sk.id)) w *= 1.8;
-      return { sk, score: Math.random() * w };
+      const rfn = (run && run.rng) ? run.rng : Math.random;
+      return { sk, score: rfn() * w };
     }).sort((a, b) => b.score - a.score);
     return weighted.slice(0, 3).map(x => x.sk);
   }
@@ -567,6 +737,8 @@ window.HD_ENGINE = (() => {
     getActiveSynergies().forEach(syn => {
       if (!run.awakenedSynergies.includes(syn.id)) {
         run.awakenedSynergies.push(syn.id);
+        save.synergiesAwakened = (save.synergiesAwakened || 0) + 1;
+        persist();
         run.feed.push({
           day: run.day,
           type: 'victory',
@@ -654,8 +826,32 @@ window.HD_ENGINE = (() => {
       run.departingSentry = { hp: run.sentry.hp, maxHp: run.sentry.maxHp, spd: run.sentry.spd, offsetX: 0 };
       run.sentry = null;
     }
-    run.day = Math.min(run.maxDays, run.day + 1);
-    run.hp = Math.min(run.maxHp, run.hp + 6);
+    run.day = run.mode === 'endless' ? (run.day + 1) : Math.min(run.maxDays, run.day + 1);
+    healPlayer(6);
+
+    if (run.mode === 'endless') {
+      // Odd days = Escalating Endless Wave; Even days = Field Event (or Wave if day === 1)
+      if (run.day % 2 === 1) {
+        run.endlessWave += 1;
+        run.phase = 'combat';
+        const ew = buildEndlessWave(run.endlessWave);
+        spawnWave(0, ew);
+        run.feed.push({
+          day: run.day,
+          type: 'combat',
+          title: ew.name,
+          text: `${run.enemies.length} hostiles approaching! Push your Endless record!`
+        });
+        return { kind: 'combat', day: run.day, isBoss: ew.isBoss };
+      }
+      const expRes = gainExp(16);
+      const pool = window.HD_DATA.ADVENTURE_EVENTS;
+      const rfn = run.rng || Math.random;
+    const ev = pool[Math.floor(rfn() * pool.length)];
+      run.activeEvent = ev;
+      run.feed.push({ day: run.day, type: 'event', title: ev.title, text: `${ev.text} (+${expRes.gained} EXP)` });
+      return { kind: 'event', day: run.day, event: ev, leveled: expRes.leveled };
+    }
 
     const waveForDay = run.stage.combatDays[run.day];
     if (typeof waveForDay === 'number' && waveForDay < run.stage.waves.length) {
@@ -1165,6 +1361,25 @@ window.HD_ENGINE = (() => {
     run.earnedSamples += smpGain;
     run.enemies = [];
 
+    if (run.mode === 'endless') {
+      if (run.endlessWave > (save.bestEndlessWave || 0)) {
+        save.bestEndlessWave = run.endlessWave;
+        persist();
+      }
+      healPlayer(Math.round(run.maxHp * 0.14));
+      if (run.waveDef.isBoss) {
+        run.pendingLevelUps += 1;
+      }
+      run.phase = 'adventure';
+      run.feed.push({
+        day: run.day,
+        type: 'victory',
+        title: `WAVE ${run.endlessWave} CLEARED!`,
+        text: `Earned +${reqGain} REQ & +${smpGain} SMP.${run.waveDef.isBoss ? ' BOSS BONUS: Free Skill Draft!' : ''}`
+      });
+      return { finished: false, reqGain, smpGain };
+    }
+
     if (!run.waveDef.isBounty && (run.waveDef.isBoss || run.waveIdx >= run.stage.waves.length - 1)) {
       finishRun(true);
       return { finished: true, reqGain, smpGain };
@@ -1187,8 +1402,20 @@ window.HD_ENGINE = (() => {
     if (victory) {
       run.earnedReq += Math.round(run.stage.reqReward * run.lootMult);
       run.earnedSamples += Math.round(run.stage.sampleReward * run.lootMult);
-      if (!save.clearedStages.includes(run.stage.id)) {
-        save.clearedStages.push(run.stage.id);
+      if (run.mode === 'daily') {
+        if (save.dailyClearedDate !== run.dailyDate) {
+          save.dailyClearedDate = run.dailyDate;
+          run.earnedReq += 250;
+          run.earnedSamples += 15;
+          run.dailyFirstClear = true;
+        }
+      } else if (run.mode === 'campaign') {
+        if (!save.clearedStages.includes(run.stage.id)) {
+          save.clearedStages.push(run.stage.id);
+        }
+        if (run.difficulty && run.difficulty.id === 'helldive') {
+          save.helldiveWins = (save.helldiveWins || 0) + 1;
+        }
       }
     }
     save.req += run.earnedReq;
@@ -1203,6 +1430,7 @@ window.HD_ENGINE = (() => {
     getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getLoadoutStats, getCombatPower, previewLoadoutWith,
     buyOrEquip, buyOrToggleStratagem,
     setStratMode, toggleSpeed, getDifficulty, setDifficulty, selectStage, isStageUnlocked, isStageCleared,
+    getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
     startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist

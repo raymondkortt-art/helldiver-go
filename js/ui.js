@@ -17,6 +17,7 @@ window.HD_UI = (() => {
     $('hdr-skull').innerHTML = ico('skull', '#ffe81f', 17);
     $('ico-req').innerHTML = ico('req', '#ffe81f', 13);
     $('ico-smp').innerHTML = ico('sample', '#34d399', 13);
+    if ($('ico-missions')) $('ico-missions').innerHTML = ico('star', '#ffe81f', 14);
     if ($('btn-saves')) $('btn-saves').innerHTML = SAVE_SVG;
     $('btn-abort').innerHTML = ico('home', '#ffffff', 14);
     $('btn-deploy').innerHTML = ico('orbital', '#0a0c10', 19) + ' <span>DROP IN</span>';
@@ -114,12 +115,50 @@ window.HD_UI = (() => {
     });
 
     $('btn-deploy').addEventListener('click', () => {
-      const s = window.HD_ENGINE.getSave();
-      const st = window.HD_DATA.STAGES.find(p => p.id === s.selectedStage) || window.HD_DATA.STAGES[0];
-      if (!window.HD_ENGINE.isStageUnlocked(st)) return;
+      const mode = window.HD_ENGINE.getGameMode();
+      if (mode === 'campaign') {
+        const s = window.HD_ENGINE.getSave();
+        const st = window.HD_DATA.STAGES.find(p => p.id === s.selectedStage) || window.HD_DATA.STAGES[0];
+        if (!window.HD_ENGINE.isStageUnlocked(st)) return;
+      }
       window.HD_AUDIO.playReady();
       startStage();
     });
+
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        window.HD_ENGINE.setGameMode(btn.dataset.gmode);
+        renderHub();
+      });
+    });
+
+    if ($('btn-missions')) {
+      $('btn-missions').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        renderMissionsModal();
+        $('modal-missions').classList.add('open');
+      });
+    }
+    if ($('btn-missions-close')) {
+      $('btn-missions-close').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-missions').classList.remove('open');
+      });
+    }
+    if ($('btn-result-share')) {
+      $('btn-result-share').addEventListener('click', () => {
+        const txt = window.HD_ENGINE.buildShareSummary();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+        } catch (e) {}
+        window.HD_AUDIO.playReady();
+        $('btn-result-share').textContent = 'COPIED! PASTE IN CHAT / DISCORD';
+        setTimeout(() => {
+          if ($('btn-result-share')) $('btn-result-share').textContent = 'COPY SHAREABLE RUN CARD';
+        }, 2200);
+      });
+    }
 
     document.querySelectorAll('.diff-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -199,6 +238,8 @@ window.HD_UI = (() => {
     $('hdr-req').textContent = s.req;
     $('hdr-smp').textContent = s.samples;
     if ($('hdr-slot-pill')) $('hdr-slot-pill').textContent = `SLOT ${window.HD_ENGINE.getActiveSlot()}`;
+    if ($('btn-missions')) $('btn-missions').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
+    if ($('missions-dot')) $('missions-dot').style.display = window.HD_ENGINE.hasClaimableMissions() ? 'block' : 'none';
     if ($('btn-saves')) $('btn-saves').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
     $('btn-abort').style.display = currentTab === 'battle' ? 'inline-flex' : 'none';
   }
@@ -222,6 +263,40 @@ window.HD_UI = (() => {
     $('modal-draft').classList.remove('open');
     $('modal-result').classList.remove('open');
     if ($('modal-saves')) $('modal-saves').classList.remove('open');
+    if ($('modal-missions')) $('modal-missions').classList.remove('open');
+  }
+
+  function renderMissionsModal() {
+    const list = $('missions-list');
+    if (!list) return;
+    const ms = window.HD_ENGINE.getMissionsStatus();
+    list.innerHTML = '';
+    ms.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'mission-row' + (m.claimable ? ' ready' : (m.claimed ? ' claimed' : ''));
+      row.innerHTML = `
+        <div class="mission-row-info">
+          <div class="mission-row-title">${m.title}</div>
+          <div class="mission-row-desc">${m.desc}</div>
+          <div class="mission-row-rew">+${m.reqReward} REQ · +${m.smpReward} SMP</div>
+        </div>
+        <button class="hw-btn sm ${m.claimable ? '' : 'secondary'} btn-m-claim" ${m.claimable ? '' : 'disabled'}>
+          ${m.claimed ? 'DONE' : (m.claimable ? 'CLAIM' : 'LOCKED')}
+        </button>
+      `;
+      const btn = row.querySelector('.btn-m-claim');
+      if (btn && m.claimable) {
+        btn.addEventListener('click', () => {
+          if (window.HD_ENGINE.claimMission(m.id)) {
+            window.HD_AUDIO.playVictory();
+            updateHeader();
+            renderMissionsModal();
+            if (currentTab === 'hub') renderHub();
+          }
+        });
+      }
+      list.appendChild(row);
+    });
   }
 
   function openSavesModal() {
@@ -301,21 +376,54 @@ window.HD_UI = (() => {
     if (assets[loadout.skin.spriteKey]) $('hub-hero-img').src = assets[loadout.skin.spriteKey];
     if (assets.logo_title && $('hub-logo-img')) $('hub-logo-img').src = assets.logo_title;
 
-    $('chapter-card').className = 'mission-plate' + (!unlocked ? ' locked' : '');
-    $('chapter-faction').textContent = unlocked ? `STAGE ${st.level}  ${st.faction}` : `STAGE ${st.level}  LOCKED`;
-    $('chapter-faction').style.color = unlocked ? st.factionColor : '#94a3b8';
-    $('chapter-stars').textContent = cleared ? 'CLEARED ★' : `LV.${st.level}`;
-    $('chapter-name').textContent = st.name.toUpperCase();
-    const bossWave = st.waves[st.waves.length - 1];
-    $('chapter-lib').textContent = unlocked
-      ? `${st.days} DAYS  |  BOSS: ${bossWave.name.toUpperCase()}`
-      : `CLEAR STAGE ${st.level - 1} TO UNLOCK`;
-    const diff = window.HD_ENGINE.getDifficulty();
-    document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === diff.id));
-    $('chapter-reward').innerHTML = `
-      <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${Math.round(st.reqReward * diff.lootMult)} REQ</span>
-      <span class="reward-chip smp">${ico('sample', '#34d399', 11)} +${Math.round(st.sampleReward * diff.lootMult)} SMP</span>
-    `;
+    const gMode = window.HD_ENGINE.getGameMode();
+    document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b.dataset.gmode === gMode));
+    const isCamp = gMode === 'campaign';
+    $('btn-planet-prev').style.visibility = isCamp ? 'visible' : 'hidden';
+    $('btn-planet-next').style.visibility = isCamp ? 'visible' : 'hidden';
+    if ($('diff-bar')) $('diff-bar').style.display = isCamp ? 'grid' : 'none';
+
+    if (gMode === 'endless') {
+      $('chapter-card').className = 'mission-plate';
+      $('chapter-faction').textContent = 'INFINITE SURVIVAL';
+      $('chapter-faction').style.color = '#22d3ee';
+      $('chapter-stars').textContent = `BEST: W${s.bestEndlessWave || 0}`;
+      $('chapter-name').textContent = 'ENDLESS HELLDIVE';
+      $('chapter-lib').textContent = 'BOSS EVERY 3 WAVES • INFINITE SCALING & LOOT';
+      $('chapter-reward').innerHTML = `
+        <span class="reward-chip req">${ico('req', '#ffe81f', 11)} ∞ REQ</span>
+        <span class="reward-chip smp">${ico('sample', '#34d399', 11)} ∞ SMP</span>
+      `;
+    } else if (gMode === 'daily') {
+      const daily = window.HD_ENGINE.getDailyInfo();
+      if (assets[daily.stage.bgKey]) $('hub-bg').style.backgroundImage = `url(${assets[daily.stage.bgKey]})`;
+      $('chapter-card').className = 'mission-plate';
+      $('chapter-faction').textContent = `DAILY SEED · ${daily.dateKey}`;
+      $('chapter-faction').style.color = '#ffe81f';
+      $('chapter-stars').textContent = daily.cleared ? 'CLEARED ★' : 'MUTATOR';
+      $('chapter-name').textContent = daily.mutator.name;
+      $('chapter-lib').textContent = `${daily.stage.name.toUpperCase()} • ${daily.mutator.desc}`;
+      $('chapter-reward').innerHTML = `
+        <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${daily.stage.reqReward + (daily.cleared ? 0 : daily.bonusReq)} REQ</span>
+        <span class="reward-chip smp">${ico('sample', '#34d399', 11)} +${daily.stage.sampleReward + (daily.cleared ? 0 : daily.bonusSmp)} SMP</span>
+      `;
+    } else {
+      $('chapter-card').className = 'mission-plate' + (!unlocked ? ' locked' : '');
+      $('chapter-faction').textContent = unlocked ? `STAGE ${st.level}/8 · ${st.faction}` : `STAGE ${st.level}/8 · LOCKED`;
+      $('chapter-faction').style.color = unlocked ? st.factionColor : '#94a3b8';
+      $('chapter-stars').textContent = cleared ? 'CLEARED ★' : `LV.${st.level}`;
+      $('chapter-name').textContent = st.name.toUpperCase();
+      const bossWave = st.waves[st.waves.length - 1];
+      $('chapter-lib').textContent = unlocked
+        ? `${st.days} DAYS  |  BOSS: ${bossWave.name.toUpperCase()}`
+        : `CLEAR STAGE ${st.level - 1} TO UNLOCK`;
+      const diff = window.HD_ENGINE.getDifficulty();
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === diff.id));
+      $('chapter-reward').innerHTML = `
+        <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${Math.round(st.reqReward * diff.lootMult)} REQ</span>
+        <span class="reward-chip smp">${ico('sample', '#34d399', 11)} +${Math.round(st.sampleReward * diff.lootMult)} SMP</span>
+      `;
+    }
 
     $('hub-skin-badge').textContent = `${loadout.skin.name.toUpperCase()}  |  ${loadout.skin.skillName}`;
     $('hub-skin-badge').style.borderColor = loadout.skin.color;
@@ -334,7 +442,7 @@ window.HD_UI = (() => {
       <div class="stat-pill"><span class="sp-k">DEF</span><strong class="sp-v">${loadout.def}</strong></div>
       <div class="stat-pill"><span class="sp-k">SPD</span><strong class="sp-v sp-spd">${loadout.spd}</strong></div>
     `;
-    $('btn-deploy').disabled = !unlocked;
+    $('btn-deploy').disabled = (gMode === 'campaign' && !unlocked);
   }
 
   // ==================== ARMORY (SKINS & EQUIPMENT) ====================
@@ -385,8 +493,10 @@ window.HD_UI = (() => {
       const visual = armoryTab === 'skins' && assets[item.spriteKey]
         ? `<img class="inv-tile-sprite" src="${assets[item.spriteKey]}" alt="${item.name}" />`
         : ico(item.icon, item.color, 28);
+      const gLv = ['weapons', 'armors', 'capes'].includes(armoryTab) ? window.HD_ENGINE.getGearLevel(item.id) : 0;
       tile.innerHTML = `
         ${eq ? '<span class="inv-tile-badge">EQ</span>' : (!owned ? `<span class="inv-tile-badge cost">${item.costReq}</span>` : '')}
+        ${gLv > 0 ? `<span class="inv-lv-tag">+${gLv}</span>` : ''}
         ${visual}
         <div class="inv-tile-name">${item.short}</div>
       `;
@@ -433,13 +543,24 @@ window.HD_UI = (() => {
       if (chips) deltaHtml = `<div class="insp-deltas">${chips}</div>`;
     }
 
+    const canEnh = owned && ['weapons', 'armors', 'capes'].includes(armoryTab);
+    const gLv = canEnh ? window.HD_ENGINE.getGearLevel(sel.id) : 0;
+    const gCost = canEnh ? window.HD_ENGINE.getGearUpgradeCost(sel.id) : null;
+    const canAffordEnh = canEnh && !gCost.maxed && s.req >= gCost.req && s.samples >= gCost.smp;
+    const enhBtnHtml = canEnh
+      ? `<button id="btn-armory-enh" class="hw-btn sm enh-btn" ${canAffordEnh ? '' : 'disabled'}>${gCost.maxed ? 'MAX +10' : `UP +${gLv + 1} (${gCost.req}R/${gCost.smp}S)`}</button>`
+      : '';
+
     $('armory-inspector').innerHTML = `
       <div class="insp-text">
-        <div class="insp-name">${ico(sel.icon, sel.color, 15)} ${sel.name}</div>
+        <div class="insp-name">${ico(sel.icon, sel.color, 15)} ${sel.name}${gLv > 0 ? ` <span class="gear-lv-pill">+${gLv}</span>` : ''}</div>
         ${deltaHtml}
         <div class="insp-desc">${metaLine}</div>
       </div>
-      <button id="btn-armory-act" class="hw-btn sm ${eq ? 'success' : (owned ? 'secondary' : '')}" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
+      <div class="insp-actions">
+        <button id="btn-armory-act" class="hw-btn sm ${eq ? 'success' : (owned ? 'secondary' : '')}" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
+        ${enhBtnHtml}
+      </div>
     `;
     $('btn-armory-act').addEventListener('click', () => {
       const ok = armoryTab === 'stratagems'
@@ -447,6 +568,15 @@ window.HD_UI = (() => {
         : window.HD_ENGINE.buyOrEquip(armoryTab, sel.id);
       if (ok) { window.HD_AUDIO.playReady(); renderArmory(); }
     });
+    const enhBtn = $('btn-armory-enh');
+    if (enhBtn) {
+      enhBtn.addEventListener('click', () => {
+        if (window.HD_ENGINE.upgradeGear(sel.id)) {
+          window.HD_AUDIO.playVictory();
+          renderArmory();
+        }
+      });
+    }
   }
 
   // ==================== SKILL TREE (SHIP MODULES) ====================
@@ -594,7 +724,7 @@ window.HD_UI = (() => {
   function startStage() {
     stopCombatLoop();
     const s = window.HD_ENGINE.getSave();
-    window.HD_ENGINE.startRun(s.selectedStage);
+    window.HD_ENGINE.startRun(s.selectedStage, window.HD_ENGINE.getGameMode());
     switchScreen('battle');
     window.HD_SPRITES.triggerMarch(26);
   }
@@ -791,34 +921,49 @@ window.HD_UI = (() => {
     const totalMaxHp = run.enemies.reduce((sum, e) => sum + e.maxHp, 0);
     const totalAtk = alive.reduce((sum, e) => sum + e.atk, 0);
 
-    $('wave-badge').textContent = `STAGE ${run.stage.level} · DAY ${run.day}/${run.maxDays}`;
-    const pctDay = Math.min(100, Math.round((run.day / Math.max(1, run.maxDays)) * 100));
-    if ($('day-track-fill')) $('day-track-fill').style.width = pctDay + '%';
-    const cDays = Object.keys(run.stage.combatDays || {}).map(Number).sort((a, b) => a - b);
-    const nextCombatDay = cDays.find(d => d > run.day);
-    if ($('day-next-hint')) {
-      if (inCombat) {
-        $('day-next-hint').textContent = run.waveDef && run.waveDef.isBoss ? 'BOSS ENGAGEMENT!' : 'COMBAT ACTIVE';
-        $('day-next-hint').className = 'day-next-hint combat';
-      } else if (nextCombatDay === run.maxDays) {
-        $('day-next-hint').textContent = `BOSS ON DAY ${nextCombatDay}`;
-        $('day-next-hint').className = 'day-next-hint boss';
-      } else if (nextCombatDay) {
-        $('day-next-hint').textContent = `AMBUSH: DAY ${nextCombatDay}`;
-        $('day-next-hint').className = 'day-next-hint';
-      } else {
-        $('day-next-hint').textContent = 'EXTRACTION READY';
-        $('day-next-hint').className = 'day-next-hint';
+    if (run.mode === 'endless') {
+      const nextW = run.endlessWave + 1;
+      const bossSoon = nextW % 3 === 0;
+      $('wave-badge').textContent = `∞ ENDLESS · WAVE ${run.endlessWave} (BEST W${s.bestEndlessWave || 0})`;
+      const cyclePct = Math.round((((run.endlessWave % 3) || (run.endlessWave > 0 ? 3 : 0)) / 3) * 100);
+      if ($('day-track-fill')) $('day-track-fill').style.width = cyclePct + '%';
+      if ($('day-next-hint')) {
+        $('day-next-hint').textContent = inCombat ? (run.waveDef && run.waveDef.isBoss ? 'ENDLESS BOSS!' : 'WAVE ACTIVE') : (bossSoon ? `BOSS WAVE ${nextW}!` : `NEXT: WAVE ${nextW}`);
+        $('day-next-hint').className = 'day-next-hint' + (inCombat ? ' combat' : (bossSoon ? ' boss' : ''));
       }
-    }
-    if ($('day-milestones')) {
-      $('day-milestones').innerHTML = cDays.map(d => {
-        const leftPct = Math.min(100, Math.max(4, Math.round((d / run.maxDays) * 100)));
-        const isBoss = d === run.maxDays;
-        const done = run.day > d || (run.day === d && !inCombat);
-        const cur = run.day === d && inCombat;
-        return `<span class="day-pin ${isBoss ? 'boss' : 'combat'}${done ? ' done' : ''}${cur ? ' current' : ''}" style="left:${leftPct}%" title="Day ${d}${isBoss ? ' Boss' : ' Combat'}"></span>`;
-      }).join('');
+      if ($('day-milestones')) {
+        $('day-milestones').innerHTML = `<span class="day-pin combat" style="left:33%"></span><span class="day-pin combat" style="left:66%"></span><span class="day-pin boss" style="left:100%"></span>`;
+      }
+    } else {
+      $('wave-badge').textContent = (run.mode === 'daily' ? `DAILY · ` : `STAGE ${run.stage.level} · `) + `DAY ${run.day}/${run.maxDays}`;
+      const pctDay = Math.min(100, Math.round((run.day / Math.max(1, run.maxDays)) * 100));
+      if ($('day-track-fill')) $('day-track-fill').style.width = pctDay + '%';
+      const cDays = Object.keys(run.stage.combatDays || {}).map(Number).sort((a, b) => a - b);
+      const nextCombatDay = cDays.find(d => d > run.day);
+      if ($('day-next-hint')) {
+        if (inCombat) {
+          $('day-next-hint').textContent = run.waveDef && run.waveDef.isBoss ? 'BOSS ENGAGEMENT!' : 'COMBAT ACTIVE';
+          $('day-next-hint').className = 'day-next-hint combat';
+        } else if (nextCombatDay === run.maxDays) {
+          $('day-next-hint').textContent = `BOSS ON DAY ${nextCombatDay}`;
+          $('day-next-hint').className = 'day-next-hint boss';
+        } else if (nextCombatDay) {
+          $('day-next-hint').textContent = `AMBUSH: DAY ${nextCombatDay}`;
+          $('day-next-hint').className = 'day-next-hint';
+        } else {
+          $('day-next-hint').textContent = 'EXTRACTION READY';
+          $('day-next-hint').className = 'day-next-hint';
+        }
+      }
+      if ($('day-milestones')) {
+        $('day-milestones').innerHTML = cDays.map(d => {
+          const leftPct = Math.min(100, Math.max(4, Math.round((d / run.maxDays) * 100)));
+          const isBoss = d === run.maxDays;
+          const done = run.day > d || (run.day === d && !inCombat);
+          const cur = run.day === d && inCombat;
+          return `<span class="day-pin ${isBoss ? 'boss' : 'combat'}${done ? ' done' : ''}${cur ? ' current' : ''}" style="left:${leftPct}%" title="Day ${d}${isBoss ? ' Boss' : ' Combat'}"></span>`;
+        }).join('');
+      }
     }
     const effAtk = window.HD_ENGINE.getEffectiveRunAtk();
     const effSpd = window.HD_ENGINE.getEffectiveRunSpd();
@@ -961,11 +1106,21 @@ window.HD_UI = (() => {
       } else {
         chBox.style.display = 'none';
         nextBtn.style.display = 'inline-flex';
-        const isBossNext = run.day >= run.maxDays - 1;
-        nextBtn.classList.toggle('boss-cta', isBossNext);
-        nextBtn.textContent = isBossNext
-          ? `DAY ${run.maxDays} · STAGE BOSS ▶`
-          : `NEXT DAY (${run.day + 1}/${run.maxDays}) ▶`;
+        if (run.mode === 'endless') {
+          const nextIsFight = (run.day + 1) % 2 === 1;
+          const nextW = run.endlessWave + 1;
+          const isBossNext = nextIsFight && nextW % 3 === 0;
+          nextBtn.classList.toggle('boss-cta', isBossNext);
+          nextBtn.textContent = nextIsFight
+            ? (isBossNext ? `ENDLESS BOSS · WAVE ${nextW} ▶` : `START WAVE ${nextW} ▶`)
+            : `FIELD EVENT & RECOVERY ▶`;
+        } else {
+          const isBossNext = run.day >= run.maxDays - 1;
+          nextBtn.classList.toggle('boss-cta', isBossNext);
+          nextBtn.textContent = isBossNext
+            ? `DAY ${run.maxDays} · STAGE BOSS ▶`
+            : `NEXT DAY (${run.day + 1}/${run.maxDays}) ▶`;
+        }
       }
     }
   }
@@ -983,7 +1138,7 @@ window.HD_UI = (() => {
       : `Reached Day ${run.day}/${run.maxDays} (LV.${run.level}). Upgrade Skins, Gear & Modules!`;
 
     $('result-stats').innerHTML = `
-      <div class="result-row"><span>STAGE:</span><strong>STAGE ${run.stage.level} (${run.stage.name})</strong></div>
+      <div class="result-row"><span>OPERATION:</span><strong>${run.mode === 'endless' ? `ENDLESS WAVE ${run.endlessWave}` : (run.mode === 'daily' ? `DAILY OP (${run.mutator.name})` : `STAGE ${run.stage.level} (${run.stage.name})`)}</strong></div>
       <div class="result-row"><span>SKIN USED:</span><strong>${run.skin.name}</strong></div>
       <div class="result-row"><span>RUN LEVEL:</span><strong>LV.${run.level}</strong></div>
       <div class="result-row"><span>REQ EARNED:</span><strong>+${run.earnedReq} REQ</strong></div>

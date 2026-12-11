@@ -139,7 +139,164 @@ window.HD_DATA = {
           { name: 'Obliterator', sprite: 'boss_strider', spd: 30, hp: 1312, atk: 56, exp: 220, isBoss: true }
         ]}
       ]
+    },
+    {
+      id: 'stage_5',
+      level: 5,
+      name: 'Meridia Supercolony',
+      faction: 'TERMINIDS',
+      factionColor: '#fb923c',
+      bgKey: 'bg_hellmire',
+      days: 16,
+      combatDays: { 3: 0, 6: 1, 9: 2, 13: 3, 16: 4 },
+      reqReward: 480,
+      sampleReward: 22,
+      unlockReq: 'stage_4',
+      waves: [
+        { name: 'Spore Stalkers', rewardReq: 62, rewardSmp: 4, units: [
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 380, atk: 34, exp: 58 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 380, atk: 34, exp: 58 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 380, atk: 34, exp: 58 }
+        ]},
+        { name: 'Bile Phalanx', rewardReq: 74, rewardSmp: 4, units: [
+          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 60, hp: 690, atk: 40, exp: 86 },
+          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 60, hp: 690, atk: 40, exp: 86 }
+        ]},
+        { name: 'Supercolony Surge', rewardReq: 88, rewardSmp: 5, units: [
+          { name: 'Young Titan', sprite: 'boss_titan', spd: 45, hp: 920, atk: 46, exp: 115 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 135, hp: 420, atk: 36, exp: 64 }
+        ]},
+        { name: 'Twin Titans', rewardReq: 105, rewardSmp: 5, units: [
+          { name: 'Bile Titan', sprite: 'boss_titan', spd: 45, hp: 1050, atk: 50, exp: 130 },
+          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 60, hp: 740, atk: 42, exp: 92 }
+        ]},
+        { name: 'Hive Lord Matriarch', rewardReq: 195, rewardSmp: 10, isBoss: true, units: [
+          { name: 'Hive Matriarch', sprite: 'boss_titan', spd: 55, hp: 2150, atk: 72, exp: 310, isBoss: true }
+        ]}
+      ]
+    },
+    {
+      id: 'stage_6',
+      level: 6,
+      name: 'Vernen Wells Foundry',
+      faction: 'AUTOMATONS',
+      factionColor: '#f87171',
+      bgKey: 'bg_malevelon',
+      days: 16,
+      combatDays: { 3: 0, 6: 1, 10: 2, 13: 3, 16: 4 },
+      reqReward: 620,
+      sampleReward: 28,
+      unlockReq: 'stage_5',
+      waves: [
+        { name: 'Foundry Sentinels', rewardReq: 76, rewardSmp: 5, units: [
+          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 35, hp: 820, atk: 46, exp: 98 },
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 95, hp: 440, atk: 38, exp: 68 }
+        ]},
+        { name: 'Steel Firing Squad', rewardReq: 92, rewardSmp: 5, units: [
+          { name: 'Scout Hulk', sprite: 'bot_med', spd: 45, hp: 780, atk: 44, exp: 95 },
+          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 35, hp: 880, atk: 48, exp: 105 }
+        ]},
+        { name: 'Furnace Bruisers', rewardReq: 110, rewardSmp: 6, units: [
+          { name: 'Siege Hulk', sprite: 'boss_strider', spd: 35, hp: 1220, atk: 54, exp: 145 },
+          { name: 'Trooper', sprite: 'bot_trooper', spd: 95, hp: 480, atk: 40, exp: 72 }
+        ]},
+        { name: 'Strider Escort', rewardReq: 130, rewardSmp: 6, units: [
+          { name: 'Siege Hulk', sprite: 'boss_strider', spd: 35, hp: 1340, atk: 58, exp: 155 },
+          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 35, hp: 940, atk: 50, exp: 112 }
+        ]},
+        { name: 'Factory Strider Prime', rewardReq: 245, rewardSmp: 12, isBoss: true, units: [
+          { name: 'Strider Prime', sprite: 'boss_strider', spd: 40, hp: 2950, atk: 86, exp: 400, isBoss: true }
+        ]}
+      ]
+    },
+    {
+      id: 'stage_7',
+      level: 7,
+      name: 'Oshaune Spore Abyss',
+      faction: 'TERMINIDS',
+      factionColor: '#fb923c',
+      bgKey: 'bg_crimsica',
+      days: 18,
+      combatDays: { 3: 0, 7: 1, 11: 2, 15: 3, 18: 4 },
+      reqReward: 780,
+      sampleReward: 34,
+      unlockReq: 'stage_6',
+      waves: [
+        { name: 'Abyssal Pack', rewardReq: 95, rewardSmp: 6, units: [
+          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 145, hp: 620, atk: 48, exp: 92 },
+          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 145, hp: 620, atk: 48, exp: 92 }
+        ]},
+        { name: 'Acid Leviathans', rewardReq: 115, rewardSmp: 6, units: [
+          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 65, hp: 1180, atk: 56, exp: 135 },
+          { name: 'Bile Titan', sprite: 'boss_titan', spd: 50, hp: 1580, atk: 64, exp: 175 }
+        ]},
+        { name: 'Brood Nightmare', rewardReq: 135, rewardSmp: 7, units: [
+          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 150, hp: 680, atk: 52, exp: 98 },
+          { name: 'Bile Titan', sprite: 'boss_titan', spd: 50, hp: 1720, atk: 66, exp: 190 }
+        ]},
+        { name: 'Dual Apex Titans', rewardReq: 165, rewardSmp: 8, units: [
+          { name: 'Apex Titan', sprite: 'boss_titan', spd: 50, hp: 1950, atk: 70, exp: 215 },
+          { name: 'Apex Titan', sprite: 'boss_titan', spd: 50, hp: 1950, atk: 70, exp: 215 }
+        ]},
+        { name: 'Elder Bile Emperor', rewardReq: 310, rewardSmp: 15, isBoss: true, units: [
+          { name: 'Bile Emperor', sprite: 'boss_titan', spd: 60, hp: 4100, atk: 102, exp: 520, isBoss: true }
+        ]}
+      ]
+    },
+    {
+      id: 'stage_8',
+      level: 8,
+      name: 'Super Earth Final Stand',
+      faction: 'INVASION',
+      factionColor: '#ffe81f',
+      bgKey: 'bg_hellmire',
+      days: 20,
+      combatDays: { 4: 0, 8: 1, 12: 2, 16: 3, 20: 4 },
+      reqReward: 1050,
+      sampleReward: 48,
+      unlockReq: 'stage_7',
+      waves: [
+        { name: 'Orbital Vanguard', rewardReq: 120, rewardSmp: 7, units: [
+          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 150, hp: 820, atk: 58, exp: 120 },
+          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 40, hp: 1450, atk: 64, exp: 165 }
+        ]},
+        { name: 'Combined Onslaught', rewardReq: 145, rewardSmp: 8, units: [
+          { name: 'Bile Titan', sprite: 'boss_titan', spd: 55, hp: 2250, atk: 76, exp: 230 },
+          { name: 'Siege Hulk', sprite: 'boss_strider', spd: 40, hp: 2100, atk: 74, exp: 220 }
+        ]},
+        { name: 'Citadel Breachers', rewardReq: 175, rewardSmp: 9, units: [
+          { name: 'Siege Hulk', sprite: 'boss_strider', spd: 45, hp: 2450, atk: 80, exp: 255 },
+          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 155, hp: 920, atk: 62, exp: 130 }
+        ]},
+        { name: 'Twin Warlords', rewardReq: 210, rewardSmp: 10, units: [
+          { name: 'Apex Titan', sprite: 'boss_titan', spd: 55, hp: 2700, atk: 84, exp: 280 },
+          { name: 'Strider Prime', sprite: 'boss_strider', spd: 45, hp: 2700, atk: 84, exp: 280 }
+        ]},
+        { name: 'Cyber-Titan Overlord', rewardReq: 450, rewardSmp: 22, isBoss: true, units: [
+          { name: 'Cyber-Titan', sprite: 'boss_strider', spd: 65, hp: 5800, atk: 122, exp: 750, isBoss: true }
+        ]}
+      ]
     }
+  ],
+
+  // Daily Operation Rotating Mutators (Same Worldwide Seed Each Day!)
+  DAILY_MUTATORS: [
+    { id: 'mut_hyper',  name: 'HYPER-SPEED',  desc: '+50 Base SPD for Helldiver! Extra moves everywhere.', spdBonus: 50, atkMult: 1.0, hpMult: 1.0, rageMult: 1.0 },
+    { id: 'mut_glass',  name: 'GLASS CANNON', desc: '+45% Weapon ATK, -20% Max HP! High-stakes burst.',   spdBonus: 0,  atkMult: 1.45, hpMult: 0.80, rageMult: 1.15 },
+    { id: 'mut_rage',   name: 'SUPER RAGE',   desc: '+65% Rage & Stratagem Charge speed! Ult spam.',      spdBonus: 0,  atkMult: 1.0, hpMult: 1.0, rageMult: 1.65 },
+    { id: 'mut_titan',  name: 'IRON BASTION', desc: '+40% Max HP & +50 Starting Shield! Tanky brawl.',    spdBonus: 0,  atkMult: 1.0, hpMult: 1.40, rageMult: 1.0, shieldBonus: 50 }
+  ],
+
+  // Career Milestones & Bounties (50-Hour Progression Goals!)
+  MISSIONS: [
+    { id: 'm_s1',     title: 'First Drop',          desc: 'Clear Stage 1 (Crimsica Outskirts)',   reqReward: 120, smpReward: 5,  check: s => (s.clearedStages || []).includes('stage_1') },
+    { id: 'm_syn',    title: 'Synergy Architect',   desc: 'Awaken any Build Synergy in a run',    reqReward: 150, smpReward: 6,  check: s => (s.synergiesAwakened || 0) >= 1 },
+    { id: 'm_gear3',  title: 'Master Armorer',      desc: 'Upgrade any Weapon/Armor/Cape to +3',  reqReward: 180, smpReward: 8,  check: s => Object.values(s.gearLevels || {}).some(v => v >= 3) },
+    { id: 'm_end10',  title: 'Endless Defender',    desc: 'Reach Wave 10 in Endless Defense',     reqReward: 260, smpReward: 12, check: s => (s.bestEndlessWave || 0) >= 10 },
+    { id: 'm_daily',  title: 'Daily Patriot',       desc: 'Complete any Daily Operation',         reqReward: 220, smpReward: 10, check: s => !!s.dailyClearedDate },
+    { id: 'm_hdive',  title: 'True Helldiver',      desc: 'Win any Stage on HELLDIVE difficulty', reqReward: 320, smpReward: 15, check: s => (s.helldiveWins || 0) >= 1 },
+    { id: 'm_cp2500', title: 'Walking Superweapon', desc: 'Reach 2,500+ Combat Power (CP)',       reqReward: 350, smpReward: 16, check: (s, cp) => cp >= 2500 },
+    { id: 'm_s8',     title: 'Savior of Super Earth',desc: 'Clear Stage 8 (Final Stand)',         reqReward: 800, smpReward: 40, check: s => (s.clearedStages || []).includes('stage_8') }
   ],
 
   // 4 Playable Helldiver Skins with Unique Sprite, Passive Ability & Ultimate Skill

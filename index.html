@@ -28,6 +28,7 @@
       <div class="currency-bar">
         <div class="curr-well curr-req" title="Requisition Slips"><span id="ico-req"></span><span id="hdr-req">0</span></div>
         <div class="curr-well curr-smp" title="Samples"><span id="ico-smp"></span><span id="hdr-smp">0</span></div>
+        <button id="btn-missions" class="hw-icon-btn missions-btn" title="Career Missions & Bounties"><span id="ico-missions"></span><span id="missions-dot" class="notif-dot" style="display:none;"></span></button>
         <button id="btn-saves" class="hw-icon-btn" title="Save Slots & Backup"></button>
         <button id="btn-mute" class="hw-icon-btn" title="Toggle Audio"></button>
         <button id="btn-abort" class="hw-icon-btn danger" title="Return to Super Destroyer" style="display:none;"></button>
@@ -47,7 +48,14 @@
           <div id="hub-cp-pill" class="cp-badge">CP <strong>0</strong></div>
         </div>
 
-        <!-- Stage Level Selector (1 Stage = 1 Level) -->
+        <!-- 3 Game Modes: 8-Stage Campaign | Endless Defense | Worldwide Daily Op -->
+        <div id="mode-bar" class="mode-bar">
+          <button class="mode-pill active" data-gmode="campaign">CAMPAIGN</button>
+          <button class="mode-pill" data-gmode="endless">∞ ENDLESS</button>
+          <button class="mode-pill" data-gmode="daily">DAILY OP</button>
+        </div>
+
+        <!-- Stage Level Selector (8 Stages / Endless / Daily) -->
         <div class="planet-selector">
           <button id="btn-planet-prev" class="arrow-btn" title="Previous Stage">◀</button>
           <div id="chapter-card" class="mission-plate">
@@ -260,6 +268,22 @@
             <button id="btn-result-hub" class="hw-btn secondary">DESTROYER</button>
             <button id="btn-result-again" class="hw-btn">NEXT / REPLAY</button>
           </div>
+          <button id="btn-result-share" class="hw-btn sm share-btn">COPY SHAREABLE RUN CARD</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CAREER MISSIONS & BOUNTIES -->
+    <div id="modal-missions" class="modal-backdrop">
+      <div class="modal-box saves-modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div class="saves-modal-head">
+            <div class="modal-title">CAREER BOUNTIES</div>
+            <button id="btn-missions-close" class="hw-icon-btn" title="Close">✕</button>
+          </div>
+          <div class="modal-sub">Complete galactic milestones to claim huge REQ & Sample payouts.</div>
+          <div id="missions-list" class="missions-list"></div>
         </div>
       </div>
     </div>
