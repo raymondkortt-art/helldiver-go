@@ -1149,7 +1149,7 @@ window.HD_UI = (() => {
         ? `<img class="inv-tile-sprite" src="${assets[item.spriteKey]}" alt="${item.name}" />`
         : ico(item.icon, item.color, 28);
       tile.innerHTML = `
-        ${eq ? '<span class="inv-tile-badge">EQ</span>' : (!owned ? `<span class="inv-tile-badge cost">${item.costReq}</span>` : '')}
+        ${eq ? '<span class="inv-tile-badge">EQ</span>' : (!owned ? `<span class="inv-tile-badge cost">${item.costReq}</span>` : '')}${item.isSupport ? '<span class="inv-tile-badge sup-pip">SUP</span>' : ''}
         ${visual}
         <div class="inv-tile-name">${item.short}</div>
       `;
@@ -1541,6 +1541,11 @@ window.HD_UI = (() => {
         else if (ev.vfx === 'rail') window.HD_AUDIO.playLaser();
         else window.HD_AUDIO.playShoot(true);
         window.HD_SPRITES.triggerStratagemVfx(ev.vfx, ev.text, ev.targets);
+      } else if (ev.type === 'supportFire') {
+        if (ev.vfx === 'rail' || ev.vfx === 'arc') window.HD_AUDIO.playLaser();
+        else if (ev.vfx === 'autocannon') window.HD_AUDIO.playExplosion();
+        else window.HD_AUDIO.playShoot(!!ev.isCrit);
+        if (window.HD_SPRITES.triggerSupportFire) window.HD_SPRITES.triggerSupportFire(ev);
       } else if (ev.type === 'strat') {
         playStratagemEffect(ev.res);
       } else if (ev.type === 'burn') {
@@ -1579,7 +1584,7 @@ window.HD_UI = (() => {
     if (res.vfx === 'bomb500' || res.vfx === 'orbital') window.HD_AUDIO.playExplosion();
     else if (res.vfx === 'laser' || res.vfx === 'rail') window.HD_AUDIO.playLaser();
     else if (res.vfx === 'heal' || res.vfx === 'shield') window.HD_AUDIO.playHeal();
-    else if (res.vfx === 'sentryDeploy') window.HD_AUDIO.playReady();
+    else if (res.vfx === 'sentryDeploy' || res.vfx === 'supportDrop') window.HD_AUDIO.playReady();
     else window.HD_AUDIO.playShoot(true);
     window.HD_SPRITES.triggerStratagemVfx(res.vfx, res.text, res.targets);
   }
@@ -1810,7 +1815,13 @@ window.HD_UI = (() => {
     const skRow = $('run-skills-row');
     const syns = window.HD_ENGINE.getActiveSynergies();
     const skKeys = Object.keys(run.runSkills);
-    if (skKeys.length > 0 || syns.length > 0) {
+    const swDef = run.supportWeapon && window.HD_ENGINE.getSupportWeaponDef
+      ? window.HD_ENGINE.getSupportWeaponDef(run.supportWeapon.id)
+      : null;
+    if (swDef || skKeys.length > 0 || syns.length > 0) {
+      const swHtml = swDef
+        ? `<div class="run-sup-pill" style="border-color:${swDef.color};color:${swDef.color}" title="SUPPORT WEAPON: ${swDef.name} Lv.${run.supportWeapon.level} — ${swDef.desc}">${ico(swDef.icon, swDef.color, 13)}<span>SUP·${swDef.short} L${run.supportWeapon.level}</span></div>`
+        : '';
       const synHtml = syns.map(sy =>
         `<div class="run-syn-pill" style="border-color:${sy.color};color:${sy.color}" title="${sy.name}: ${sy.desc}">${ico(sy.icon, sy.color, 13)}<span>${sy.name.split(' ')[0]}</span></div>`
       ).join('');
@@ -1820,9 +1831,9 @@ window.HD_UI = (() => {
         const rar = def.rarity === 'MYTHIC' ? 'mythic' : (def.rarity === 'SKILL' ? 'skill' : (def.rarity === 'RARE' ? 'rare' : 'common'));
         return `<div class="run-skill-tile rar-${rar}" title="${def.name} Lv.${run.runSkills[k]}: ${def.desc}">${ico(def.icon, def.color, 17)}<span class="rst-lv">L${run.runSkills[k]}</span></div>`;
       }).join('');
-      skRow.innerHTML = synHtml + skHtml;
+      skRow.innerHTML = swHtml + synHtml + skHtml;
     } else {
-      skRow.innerHTML = `<span class="run-skill-empty">EXP FULL → DRAFT SYNERGIES & MYTHIC SKILLS</span>`;
+      skRow.innerHTML = `<span class="run-skill-empty">CALL SUPPORT POD OR FIND IN EVENTS · EXP → SKILLS</span>`;
     }
 
     // Expedition Feed
@@ -1902,7 +1913,7 @@ window.HD_UI = (() => {
               else if (eff.includes('shield')) vKind = 'shield';
               else if (eff.includes('speed')) vKind = 'speed';
               else if (eff.includes('risk') || eff.includes('devil')) vKind = 'risk';
-              else if (eff.includes('seaf') || eff.includes('rover') || eff.includes('dog')) vKind = 'ally';
+              else if (eff.includes('seaf') || eff.includes('rover') || eff.includes('dog') || eff.includes('support')) vKind = 'ally';
               else if (eff.includes('atk') || eff.includes('dmg')) vKind = 'atk';
               window.HD_SPRITES.triggerEventOutcome(vKind, ch.label);
             }

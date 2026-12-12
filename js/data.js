@@ -464,7 +464,7 @@ window.HD_DATA = {
     { id: 'liberator', name: 'AR-23 Liberator', short: 'LIBERATOR', icon: 'rifle',    spriteKey: 'wp_liberator', vfxType: 'liberator', muzzleColor: '#ffe81f', color: '#ffe81f', atk: 24, crit: 0.06, costReq: 0,   bonusText: 'Balanced assault rifle', epicPerk: '+10% Crit DMG', legPerk: '+12% ATK & +18% Crit DMG', mythicPerk: '+22% ATK, +25% Crit DMG & +15 SPD' },
     { id: 'breaker',   name: 'SG-225 Breaker',  short: 'BREAKER',   icon: 'shotgun',  spriteKey: 'wp_breaker',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#ff8a1e', atk: 30, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range 3-pellet spread', epicPerk: '+12% Armor Shred', legPerk: '+15% ATK & +20% Armor Shred', mythicPerk: '+25% ATK & +35% Armor Shred' },
     { id: 'scorcher',  name: 'PLAS-1 Scorcher', short: 'SCORCHER',  icon: 'plasma',   spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#22d3ee', color: '#22d3ee', atk: 34, crit: 0.11, costReq: 220, bonusText: 'Plasma bolts +30% Strat charge', epicPerk: '+15% Strat Power', legPerk: '+25% Strat Power & +15% Charge', mythicPerk: '+40% Strat Power & +25% Charge' },
-    { id: 'railgun',   name: 'RS-422 Railgun',  short: 'RAILGUN',   icon: 'laserGun', spriteKey: 'wp_railgun',   vfxType: 'railgun',   muzzleColor: '#f43f5e', color: '#f43f5e', atk: 39, crit: 0.16, costReq: 360, bonusText: 'Armor-piercing rail beam + high crit', epicPerk: '+15% Crit DMG & Shred', legPerk: '+28% Crit DMG & +12% ATK', mythicPerk: '+45% Crit DMG, +20% ATK & Piercing' },
+    { id: 'railgun',   name: 'R-63CS Sniper',   short: 'DILIGENCE', icon: 'laserGun', spriteKey: 'wp_railgun',   vfxType: 'railgun',   muzzleColor: '#f43f5e', color: '#f43f5e', atk: 39, crit: 0.16, costReq: 360, bonusText: 'Precision marksman rifle + high crit', epicPerk: '+15% Crit DMG & Shred', legPerk: '+28% Crit DMG & +12% ATK', mythicPerk: '+45% Crit DMG, +20% ATK & Piercing' },
     { id: 'sickle',    name: 'LAS-16 Sickle',   short: 'SICKLE',    icon: 'laser',    spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#ffe81f', color: '#38bdf8', atk: 31, crit: 0.14, spdBonus: 18, costReq: 280, bonusText: 'Rapid laser pulse (+18 SPD & high Crit)', epicPerk: '+15 SPD', legPerk: '+25 SPD & +12% Crit', mythicPerk: '+40 SPD, +15% Crit & +18% ATK' },
     { id: 'dominator', name: 'JAR-5 Dominator', short: 'DOMINATOR', icon: 'rifle',    spriteKey: 'wp_railgun',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#f59e0b', atk: 42, crit: 0.10, costReq: 340, bonusText: 'Jet-propelled heavy shells (+25% Shred)', epicPerk: '+14% ATK', legPerk: '+22% ATK & +20% Shred', mythicPerk: '+34% ATK & +35% Armor Shred' }
   ],
@@ -499,7 +499,71 @@ window.HD_DATA = {
     { id: 'bst_infuse', name: 'Exp. Infusion',      short: 'INFUSION', icon: 'stim',    color: '#f43f5e', rageBonus: 0.20, waveHeal: 16, costReq: 260, bonusText: '+20% Rage Gain & +16 Wave Heal', epicPerk: '+18% Rage', legPerk: '+35% Rage & +25 Wave Heal', mythicPerk: '+55% Rage & +45 Wave Heal' }
   ],
 
-  // 4-Slot Stratagems (Includes 4 Distinct Tactical Sentry Types!)
+  // In-Run Support Weapons (Cannot be equipped at start — MUST be called via Stratagem or found in Field Events!)
+  SUPPORT_WEAPONS: [
+    {
+      id: 'sw_mg43',
+      name: 'MG-43 Machine Gun',
+      short: 'MG-43',
+      icon: 'rifle',
+      spriteKey: 'wp_liberator',
+      vfx: 'gatling',
+      color: '#ffe81f',
+      atkScale: 0.34,
+      mode: 'mg',
+      desc: 'Heavy 3-round suppression burst (+34% ATK) · 2× Energy Shield Shred'
+    },
+    {
+      id: 'sw_ac8',
+      name: 'AC-8 Autocannon',
+      short: 'AC-8',
+      icon: 'cluster',
+      spriteKey: 'wp_breaker',
+      vfx: 'autocannon',
+      color: '#f59e0b',
+      atkScale: 0.50,
+      mode: 'ac',
+      desc: 'AP Explosive Shell (+50% ATK) · Breaks Heavy Armor + 22% AoE Splash'
+    },
+    {
+      id: 'sw_flam40',
+      name: 'FLAM-40 Flamethrower',
+      short: 'FLAM-40',
+      icon: 'fire',
+      spriteKey: 'wp_breaker',
+      vfx: 'flame',
+      color: '#ff8a1e',
+      atkScale: 0.32,
+      mode: 'flame',
+      desc: 'Incendiary Cone hitting up to 3 enemies (+32% ATK) + Heavy Stacking Burn'
+    },
+    {
+      id: 'sw_arc3',
+      name: 'ARC-3 Arc Thrower',
+      short: 'ARC-3',
+      icon: 'charge',
+      spriteKey: 'wp_scorcher',
+      vfx: 'arc',
+      color: '#22d3ee',
+      atkScale: 0.38,
+      mode: 'arc',
+      desc: 'True-Strike Chain Lightning to 3 enemies (+38% ATK) · Reveals Optical Cloak'
+    },
+    {
+      id: 'sw_railgun',
+      name: 'RS-422 Railgun',
+      short: 'RAILGUN',
+      icon: 'laserGun',
+      spriteKey: 'wp_railgun',
+      vfx: 'rail',
+      color: '#f43f5e',
+      atkScale: 0.70,
+      mode: 'rail',
+      desc: 'Unsafe-Mode Rail Slug (+70% ATK, +20% Crit) · Pierces & Breaks Heavy Armor'
+    }
+  ],
+
+  // 4-Slot Stratagems (Includes Support Weapon Call-Ins & 4 Tactical Sentries!)
   STRATAGEMS: [
     { id: 'precision',    name: 'Orbital Precision',  short: 'ORBITAL', icon: 'orbital', color: '#ffe81f', maxCharge: 100, power: 68,  type: 'aoe',      vfx: 'orbital',    costReq: 0,   desc: 'Orbital strike hitting ALL enemies & shattering Heavy Armor' },
     { id: 'eagle500',     name: 'Eagle 500kg Bomb',   short: '500KG',   icon: 'bomb',    color: '#ef4444', maxCharge: 135, power: 115, type: 'aoe',      vfx: 'bomb500',    costReq: 0,   desc: 'Massive AoE payload · Breaks Armor & Interrupts Super Attacks' },
@@ -511,7 +575,12 @@ window.HD_DATA = {
     { id: 'laser',        name: 'Orbital Laser',      short: 'LASER',   icon: 'laser',   color: '#ff8a1e', maxCharge: 120, power: 92,  type: 'aoe',      vfx: 'laser',      costReq: 160, desc: 'Sweeping orbital beam scorching ALL enemies' },
     { id: 'rail',         name: 'Orbital Railcannon', short: 'RAILCAN', icon: 'rail',    color: '#22d3ee', maxCharge: 115, power: 140, type: 'single',   vfx: 'rail',       costReq: 200, desc: 'True-Strike armor-piercing precision strike on frontline target' },
     { id: 'stim',         name: 'Resupply Stims',     short: 'STIMS',   icon: 'stim',    color: '#34d399', maxCharge: 95,  power: 55,  type: 'heal',     vfx: 'heal',       costReq: 140, desc: 'Restores HP & purges Acid Corrosion stacks' },
-    { id: 'dog_rover',    name: 'Guard Dog Rover',    short: 'ROVER',   icon: 'charge',  color: '#22d3ee', maxCharge: 95,  power: 58,  type: 'guardDog', vfx: 'laser',      costReq: 180, spriteKey: 'ally_rover', desc: 'Hovering Laser Drone (SPD 140) · True-Strike reveals Cloak + Burn' }
+    { id: 'dog_rover',    name: 'Guard Dog Rover',    short: 'ROVER',   icon: 'charge',  color: '#22d3ee', maxCharge: 95,  power: 58,  type: 'guardDog', vfx: 'laser',      costReq: 180, spriteKey: 'ally_rover', desc: 'Hovering Laser Drone (SPD 140) · True-Strike reveals Cloak + Burn' },
+    { id: 'call_mg43',    name: 'MG-43 Support Pod',  short: 'MG-43',   icon: 'rifle',    color: '#ffe81f', maxCharge: 85,  power: 65,  type: 'supportWeapon', supportId: 'sw_mg43',    isSupport: true, vfx: 'supportDrop', costReq: 0,   spriteKey: 'wp_liberator', desc: '[SUPPORT WPN] Drops MG-43 Machine Gun (2× Shield Shred) · Recall to Overclock Lv.+1!' },
+    { id: 'call_ac8',     name: 'AC-8 Autocannon Pod',short: 'AC-8',    icon: 'cluster',  color: '#f59e0b', maxCharge: 95,  power: 85,  type: 'supportWeapon', supportId: 'sw_ac8',     isSupport: true, vfx: 'supportDrop', costReq: 150, spriteKey: 'wp_breaker',   desc: '[SUPPORT WPN] Drops AC-8 Autocannon (Breaks Armor + Splash) · Recall to Overclock!' },
+    { id: 'call_flam40',  name: 'FLAM-40 Pod',        short: 'FLAM-40', icon: 'fire',     color: '#ff8a1e', maxCharge: 90,  power: 75,  type: 'supportWeapon', supportId: 'sw_flam40',  isSupport: true, vfx: 'supportDrop', costReq: 160, spriteKey: 'wp_breaker',   desc: '[SUPPORT WPN] Drops FLAM-40 Flamethrower (3-Target Burn Cone) · Recall to Overclock!' },
+    { id: 'call_arc3',    name: 'ARC-3 Thrower Pod',  short: 'ARC-3',   icon: 'charge',   color: '#22d3ee', maxCharge: 95,  power: 82,  type: 'supportWeapon', supportId: 'sw_arc3',    isSupport: true, vfx: 'supportDrop', costReq: 185, spriteKey: 'wp_scorcher',  desc: '[SUPPORT WPN] Drops ARC-3 Arc Thrower (3-Target True-Strike) · Recall to Overclock!' },
+    { id: 'call_railgun', name: 'RS-422 Railgun Pod', short: 'RAILGUN', icon: 'laserGun', color: '#f43f5e', maxCharge: 105, power: 115, type: 'supportWeapon', supportId: 'sw_railgun', isSupport: true, vfx: 'supportDrop', costReq: 220, spriteKey: 'wp_railgun',   desc: '[SUPPORT WPN] Drops RS-422 Railgun (AP Boss-Killer Slug) · Recall to Overclock!' }
   ],
 
   // Named ELITE Ambush Templates (Spawned on Purple Elite Days!)
@@ -727,6 +796,36 @@ window.HD_DATA = {
       choices: [
         { label: 'LINK GUARD DOG!',  desc: 'Deploy/Overcharge Hovering Guard Dog Rover!', effect: 'deploy_rover' },
         { label: 'STRIP POWER CELL', desc: '+55 REQ, +3 SMP & +30 EXP', effect: 'drone_salvage' }
+      ]
+    },
+    {
+      id: 'support_pod_crash',
+      maxPerRun: 2,
+      title: 'CRASHED SUPPORT POD',
+      text: 'A blue Super Earth Support Hellpod juts out of a crater—its heavy weapon rack is still intact!',
+      choices: [
+        { label: 'CLAIM SUPPORT WEAPON', desc: 'Equip random Support Weapon (or Overclock Lv.+1!) +20 EXP', effect: 'find_support_weapon' },
+        { label: 'STRIP AMMO & PARTS',   desc: '+45 REQ, +25 EXP & +20 Shield', effect: 'bunker_loot' }
+      ]
+    },
+    {
+      id: 'fallen_helldiver_gear',
+      maxPerRun: 2,
+      title: 'FALLEN HELLDIVER CACHE',
+      text: 'Beside a hero\'s cape rests a loaded Heavy Support Weapon ready for liberation.',
+      choices: [
+        { label: 'TAKE HEAVY WEAPON', desc: 'Equip AC-8 / ARC-3 / RS-422 Railgun (or Overclock Lv.+1!)', effect: 'find_support_heavy' },
+        { label: 'SALUTE & RECOVER',  desc: '+35 EXP, Heal +30 HP & +2 Samples', effect: 'salute_recover' }
+      ]
+    },
+    {
+      id: 'seaf_armory_truck',
+      maxPerRun: 1,
+      title: 'SEAF ORDNANCE CARRIER',
+      text: 'A stalled SEAF logistics truck carries intact Flamethrower and Machine Gun support racks.',
+      choices: [
+        { label: 'EQUIP FLAM-40 / MG-43', desc: 'Equip FLAM-40 or MG-43 Support Weapon (or Overclock Lv.+1!)', effect: 'find_support_swarm' },
+        { label: 'CHARGE STRATAGEM',      desc: '+25 EXP & Full Charge Slot 1', effect: 'charge_req' }
       ]
     },
     {

@@ -331,7 +331,45 @@ window.HD_SPRITES = (() => {
       spawnParticles(SENTRY_X, SENTRY_Y - 26, '#ffe81f', 24, 6.2, 7.0);
       spawnParticles(SENTRY_X, SENTRY_Y - 26, '#22d3ee', 16, 4.8, 5.5);
       addFloatText(SENTRY_X, SENTRY_Y - 76, valueText, '#ffe81f', true);
+    } else if (vfxType === 'supportDrop') {
+      effects.push({ type: 'rail', tx: HERO_X + 34, ty: HERO_Y + 6, frames: 20, maxFrames: 20 });
+      spawnParticles(HERO_X + 34, HERO_Y - 26, '#38bdf8', 26, 6.6, 7.2);
+      spawnParticles(HERO_X + 34, HERO_Y - 26, '#ffe81f', 16, 5.0, 5.8);
+      addFloatText(HERO_X + 18, HERO_Y - 110, valueText, '#38bdf8', true);
+      if (targets && targets.length > 0) {
+        targets.forEach(t => {
+          const pt = targetXY(t);
+          spawnParticles(pt.x, pt.y, '#38bdf8', 14, 5.5, 6.0);
+        });
+      }
     }
+  }
+
+  function triggerSupportFire(ev) {
+    if (!ev) return;
+    const list = (ev.targets && ev.targets.length) ? ev.targets : (ev.target ? [ev.target] : []);
+    if (list.length === 0) return;
+    playerRecoil = 8;
+    const col = ev.color || '#38bdf8';
+    list.forEach((t, idx) => {
+      const pt = targetXY(t);
+      if (ev.vfx === 'rail') {
+        effects.push({ type: 'rail', tx: pt.x, ty: pt.y + 34, frames: 18, maxFrames: 18 });
+      } else if (ev.vfx === 'arc') {
+        effects.push({ type: 'arc', tx: pt.x, ty: pt.y, frames: 16, maxFrames: 16 });
+      } else if (ev.vfx === 'flame') {
+        effects.push({ type: 'napalm', tx: pt.x, ty: pt.y, frames: 16, maxFrames: 16 });
+      } else if (ev.vfx === 'autocannon') {
+        effects.push({ type: 'autocannon', tx: pt.x, ty: pt.y, frames: 14, maxFrames: 14 });
+      } else {
+        effects.push({ type: 'bullets', tx: pt.x, ty: pt.y, frames: 13, maxFrames: 13 });
+      }
+      spawnParticles(pt.x, pt.y, col, 14, 5.8, 6.4);
+      if (idx === 0) {
+        const lbl = `${ev.short || 'SUP'} -${ev.dmg}${ev.isCrit ? '!' : ''}`;
+        addFloatText(pt.x, pt.y - 54, lbl, col, !!ev.isCrit);
+      }
+    });
   }
 
   function triggerEnemyAttack(dmg, absorbed, attackers) {
@@ -711,6 +749,20 @@ window.HD_SPRITES = (() => {
       priority: PRIO.helldiver_weapon || 35,
       y: HERO_Y + 1,
       draw: () => {
+        // Slung Support Weapon on Helldiver's back when acquired in-run!
+        if (state && state.supportWeapon && window.HD_DATA && window.HD_DATA.SUPPORT_WEAPONS) {
+          const swDef = window.HD_DATA.SUPPORT_WEAPONS.find(w => w.id === state.supportWeapon.id);
+          const swImg = swDef && imgs[swDef.spriteKey];
+          if (swImg && swImg.complete && swImg.naturalWidth > 0) {
+            const sW = 54;
+            const sH = Math.round(sW * (swImg.naturalHeight / swImg.naturalWidth));
+            ctx.save();
+            ctx.translate(Math.round(hdCx - 20), Math.round(HERO_Y - hop - 58));
+            ctx.rotate(-0.78);
+            ctx.drawImage(swImg, -sW * 0.5, -sH * 0.5, sW, sH);
+            ctx.restore();
+          }
+        }
         const wpId = (state.weapon && state.weapon.id) ? state.weapon.id : 'liberator';
         lastWeaponId = wpId;
         const wpCfg = WEAPON_ART_CFG[wpId] || WEAPON_ART_CFG.liberator;
@@ -1464,6 +1516,6 @@ window.HD_SPRITES = (() => {
   return {
     init, render, hitTestEnemy, triggerTargetLockPing, triggerMarch, triggerHellpodDrop, triggerSupplyDrop, triggerEventOutcome, triggerBossEntrance,
     triggerPlayerFire, triggerDieSkillVfx, triggerBurnTick,
-    triggerStratagemVfx, triggerEnemyAttack, triggerSentryFire, triggerSentryHit, triggerGuardDogFire, triggerSeafFire, triggerSeafHit
+    triggerStratagemVfx, triggerSupportFire, triggerEnemyAttack, triggerSentryFire, triggerSentryHit, triggerGuardDogFire, triggerSeafFire, triggerSeafHit
   };
 })();

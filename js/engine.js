@@ -21,7 +21,7 @@ window.HD_ENGINE = (() => {
     equippedArmor: 'arm_b01',
     unlockedCapes: ['cape_foe'],
     equippedCape: 'cape_foe',
-    unlockedStratagems: ['precision', 'eagle500', 'gatling', 'shield'],
+    unlockedStratagems: ['precision', 'eagle500', 'gatling', 'shield', 'call_mg43'],
     equippedStratagems: ['precision', 'eagle500', 'gatling', 'shield'],
     skills: {},
     activeBranches: {},
@@ -66,6 +66,9 @@ window.HD_ENGINE = (() => {
     merged.totalCratesOpened = merged.totalCratesOpened || 0;
     merged.winStreak = merged.winStreak || 0;
     merged.autoMarch = !!merged.autoMarch;
+    if (Array.isArray(merged.unlockedStratagems) && !merged.unlockedStratagems.includes('call_mg43')) {
+      merged.unlockedStratagems.push('call_mg43');
+    }
     merged.slotLevels = Object.assign({ weapon: 0, armor: 0, cape: 0, booster: 0 }, merged.slotLevels || {});
     merged.equippedGearUid = Object.assign({ weapon: '', armor: '', cape: '', booster: '' }, merged.equippedGearUid || {});
     if (merged.gearLevels && Object.keys(merged.gearLevels).length > 0 && window.HD_DATA) {
@@ -280,6 +283,7 @@ window.HD_ENGINE = (() => {
         sentry: run.sentry,
         seafSquad: run.seafSquad,
         guardDog: run.guardDog,
+        supportWeapon: run.supportWeapon || null,
         activeEventId: run.activeEvent ? run.activeEvent.id : '',
         stratCharges: run.stratagems.map(sl => ({ id: sl.def.id, charge: sl.charge })),
         earnedReq: run.earnedReq,
@@ -376,6 +380,7 @@ window.HD_ENGINE = (() => {
       run.sentry = snap.sentry || null;
       run.seafSquad = snap.seafSquad || null;
       run.guardDog = snap.guardDog || null;
+      run.supportWeapon = snap.supportWeapon || null;
       run.activeEvent = snap.activeEventId
         ? (window.HD_DATA.ADVENTURE_EVENTS.find(e => e.id === snap.activeEventId) || null)
         : null;
@@ -1319,6 +1324,98 @@ window.HD_ENGINE = (() => {
     return alive[nextIdx];
   }
 
+  function getSupportWeaponDef(id) {
+    if (!id || !window.HD_DATA || !window.HD_DATA.SUPPORT_WEAPONS) return null;
+    return window.HD_DATA.SUPPORT_WEAPONS.find(w => w.id === id) || null;
+  }
+
+  function equipSupportWeapon(supportId) {
+    const def = getSupportWeaponDef(supportId);
+    if (!def || !run) return null;
+    if (run.supportWeapon && run.supportWeapon.id === def.id) {
+      const nextLv = Math.min(3, (run.supportWeapon.level || 1) + 1);
+      const maxed = nextLv === run.supportWeapon.level;
+      run.supportWeapon = { id: def.id, level: nextLv };
+      return { def, level: nextLv, upgraded: true, maxed };
+    }
+    run.supportWeapon = { id: def.id, level: 1 };
+    return { def, level: 1, upgraded: false, maxed: false };
+  }
+
+  function fireSupportWeaponAction(curAtk, events, powerMultOpt) {
+    if (!run || !run.supportWeapon) return null;
+    const def = getSupportWeaponDef(run.supportWeapon.id);
+    if (!def) return null;
+    const alive = livingEnemies();
+    if (alive.length === 0) return null;
+    const lv = run.supportWeapon.level || 1;
+    const lvMult = (1 + (lv - 1) * 0.22) * (powerMultOpt || 1);
+    const baseDmg = Math.max(4, Math.round(curAtk * def.atkScale * lvMult * (0.94 + Math.random() * 0.12)));
+    let targets = [];
+    let mainDmg = baseDmg;
+    let isCrit = false;
+
+    if (def.mode === 'mg') {
+      const t = getPrimaryTarget();
+      if (t) {
+        const hit = damageEnemy(t, baseDmg, { multiHit: true }, events);
+        mainDmg = hit.dmg;
+        targets = [t];
+      }
+    } else if (def.mode === 'ac') {
+      const t = getPrimaryTarget();
+      if (t) {
+        const hit = damageEnemy(t, baseDmg, { pierce: true, breaksArmor: true, canInterrupt: true }, events);
+        mainDmg = hit.dmg;
+        targets = [t];
+        const splash = Math.max(3, Math.round(curAtk * 0.22 * lvMult));
+        alive.filter(e => e.uid !== t.uid && e.hp > 0).forEach(e => {
+          damageEnemy(e, splash, { aoe: true }, events);
+          targets.push(e);
+        });
+      }
+    } else if (def.mode === 'flame') {
+      targets = alive.slice(0, 3);
+      const burnAdd = Math.round((9 + lv * 4 + (run.stage.level || 1) * 2) * (run.skin.burnBonus || 1));
+      targets.forEach(t => {
+        damageEnemy(t, baseDmg, { aoe: true }, events);
+        if (t.hp > 0) t.burn = (t.burn || 0) + burnAdd;
+      });
+    } else if (def.mode === 'arc') {
+      targets = alive.slice(0, 3);
+      targets.forEach(t => {
+        damageEnemy(t, baseDmg, { aoe: true, trueStrike: true }, events);
+      });
+    } else if (def.mode === 'rail') {
+      const t = getPrimaryTarget();
+      if (t) {
+        isCrit = t.shield <= 0 && Math.random() < Math.min(0.85, (run.critChance || 0.1) + 0.20);
+        const railRaw = Math.round(baseDmg * (isCrit ? (run.critMult || 1.75) : 1.0));
+        const hit = damageEnemy(t, railRaw, { pierce: true, breaksArmor: true, canInterrupt: true }, events);
+        mainDmg = hit.dmg;
+        targets = [t];
+      }
+    }
+
+    if (targets.length > 0) {
+      run.combo = (run.combo || 0) + 1;
+      if (events) {
+        events.push({
+          type: 'supportFire',
+          supportId: def.id,
+          short: def.short,
+          vfx: def.vfx,
+          color: def.color,
+          dmg: mainDmg,
+          isCrit,
+          target: targets[0],
+          targets
+        });
+      }
+    }
+    return { def, dmg: mainDmg, targets };
+  }
+
   // ==================== START STAGE RUN (1 STAGE = 1 LEVEL) ====================
   function startRun(stageId, modeOpt) {
     const mode = modeOpt || getGameMode();
@@ -1358,6 +1455,7 @@ window.HD_ENGINE = (() => {
       sentry: null,
       seafSquad: null,
       guardDog: null,
+      supportWeapon: null,
       turnQueue: [],
       critChance: st.critChance,
       critMult: st.critMult,
@@ -2125,6 +2223,30 @@ window.HD_ENGINE = (() => {
       bonusExp = 30;
       run.earnedReq += 55;
       run.earnedSamples += 3;
+    } else if (ch.effect === 'find_support_weapon' || ch.effect === 'find_support_heavy' || ch.effect === 'find_support_swarm') {
+      bonusExp = 22;
+      const pool = ch.effect === 'find_support_heavy'
+        ? ['sw_ac8', 'sw_arc3', 'sw_railgun']
+        : (ch.effect === 'find_support_swarm'
+            ? ['sw_flam40', 'sw_mg43']
+            : (window.HD_DATA.SUPPORT_WEAPONS || []).map(w => w.id));
+      let pickId = pool[Math.floor((run.rng ? run.rng() : Math.random()) * pool.length)] || 'sw_mg43';
+      if (run.supportWeapon && pool.includes(run.supportWeapon.id) && Math.random() < 0.45) {
+        pickId = run.supportWeapon.id;
+      }
+      const res = equipSupportWeapon(pickId);
+      if (res) {
+        run.feed.push({
+          day: run.day,
+          type: 'victory',
+          title: res.upgraded ? `${res.def.short} OVERCLOCK LV.${res.level}!` : `SUPPORT FOUND: ${res.def.name.toUpperCase()}`,
+          text: `${res.def.desc} (Lv.${res.level})`
+        });
+      }
+    } else if (ch.effect === 'salute_recover') {
+      bonusExp = 35;
+      healPlayer(30);
+      run.earnedSamples += 2;
     } else if (ch.effect === 'elite_hunt') {
       const refW = run.stage.waves[Math.min(run.stage.waves.length - 2, Math.max(1, run.waveIdx + 1))];
       const bountyWave = {
@@ -2496,6 +2618,11 @@ window.HD_ENGINE = (() => {
       }
     }
 
+    // 1B. Equipped In-Run Support Weapon Follow-Up Fire! (Called via Stratagem or Found in Events)
+    if (run.supportWeapon && livingEnemies().length > 0) {
+      fireSupportWeaponAction(curAtk, events, 1.0);
+    }
+
     // SYNERGY: TESLA OVERCLOCK (Arc + Speed extra move!)
     if (act.isExtraMove && hasSynergy('syn_tesla') && livingEnemies().length > 0) {
       const ts = livingEnemies().slice(0, 3);
@@ -2634,7 +2761,26 @@ window.HD_ENGINE = (() => {
     let targets = [];
     let text = '';
 
-    if (slot.def.type === 'guardDog') {
+    if (slot.def.type === 'supportWeapon') {
+      const swRes = equipSupportWeapon(slot.def.supportId);
+      if (swRes) {
+        const salvoEvents = [];
+        const salvo = fireSupportWeaponAction(getEffectiveRunAtk(), salvoEvents, 1.35);
+        targets = salvo ? salvo.targets : [];
+        text = swRes.upgraded
+          ? `${swRes.def.short} LV.${swRes.level} OVERCLOCK!`
+          : `${swRes.def.short} DEPLOYED!`;
+        run.feed.push({
+          day: run.day,
+          type: 'upgrade',
+          title: swRes.upgraded ? `SUPPORT OVERCLOCK: ${swRes.def.name.toUpperCase()} LV.${swRes.level}` : `SUPPORT POD: ${swRes.def.name.toUpperCase()}`,
+          text: `${swRes.def.desc}${salvo ? ` (Drop Salvo: -${salvo.dmg}!)` : ''}`
+        });
+      }
+      const expRes = deadSetOpt ? { gained: 0, leveled: false } : awardDeadEnemyExp(deadSet);
+      const waveCleared = !deadSetOpt && livingEnemies().length === 0;
+      return { id: slot.def.id, vfx: 'supportDrop', text, targets, waveCleared, expRes };
+    } else if (slot.def.type === 'guardDog') {
       const gd = deployOrOverchargeGuardDog(pwr);
       if (gd.upgraded && livingEnemies().length > 0) {
         targets = livingEnemies();
@@ -2846,7 +2992,7 @@ window.HD_ENGINE = (() => {
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
     getHighestUnlockedStage, toggleAutoMarch, spinOrbitalRoulette,
-    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace,
+    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace, getSupportWeaponDef,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist
   };
 })();

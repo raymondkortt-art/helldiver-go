@@ -384,7 +384,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.27 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.28 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -413,7 +413,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.27';
+      window.HD_APP_VERSION = 'v0.9.28';
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -442,7 +442,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.27 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.27 · OFFLINE MODE ✓');
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.28 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.28 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }
