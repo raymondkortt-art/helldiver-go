@@ -117,14 +117,31 @@
         </div>
       </div>
 
-      <!-- 5 Armory Tabs: Skins, Weapons, Armor, Capes, Stratagems -->
-      <div class="sub-tabs armory-tabs five-tabs">
-        <button class="sub-tab active" data-armory="skins" id="tab-skins">SKINS</button>
-        <button class="sub-tab" data-armory="weapons" id="tab-weapons">WEAPON</button>
-        <button class="sub-tab" data-armory="armors" id="tab-armors">ARMOR</button>
-        <button class="sub-tab" data-armory="capes" id="tab-capes">CAPE</button>
+      <!-- 4 Mobile-RPG Armory Tabs: Supply Crates, Gear Bag, Skins, Stratagems -->
+      <div class="sub-tabs armory-tabs four-tabs">
+        <button class="sub-tab" data-armory="crates" id="tab-crates">📦 CRATES <span id="crates-tab-badge" class="tab-count-badge" style="display:none;">0</span></button>
+        <button class="sub-tab active" data-armory="gear" id="tab-gear">GEAR</button>
+        <button class="sub-tab" data-armory="skins" id="tab-skins">SKINS</button>
         <button class="sub-tab" data-armory="stratagems" id="tab-strats">STRATS</button>
       </div>
+
+      <!-- Gear Bag Filter & Quick Merge/Equip Toolbar -->
+      <div id="gear-toolbar" class="gear-toolbar">
+        <div class="gear-filter-pills">
+          <button class="gfilt-pill active" data-gslot="all">ALL</button>
+          <button class="gfilt-pill" data-gslot="weapon">WPN</button>
+          <button class="gfilt-pill" data-gslot="armor">ARM</button>
+          <button class="gfilt-pill" data-gslot="cape">CAPE</button>
+          <button class="gfilt-pill" data-gslot="booster">BST</button>
+        </div>
+        <div class="gear-quick-btns">
+          <button id="btn-equip-best" class="gquick-btn best" title="Auto-Equip Highest CP Gear">⚡ BEST</button>
+          <button id="btn-merge-all" class="gquick-btn merge" title="Auto-Merge 3→1 Common & Rare Gear">⬆ MERGE</button>
+        </div>
+      </div>
+
+      <!-- Supply Crate Gacha Panel -->
+      <div id="crates-panel" class="crates-panel" style="display:none;"></div>
 
       <div id="armory-grid" class="inv-grid"></div>
       <div id="armory-inspector" class="inspector-console"></div>
@@ -296,6 +313,7 @@
             <button id="btn-result-hub" class="hw-btn secondary">DESTROYER</button>
             <button id="btn-result-again" class="hw-btn">NEXT / REPLAY</button>
           </div>
+          <button id="btn-result-crates" class="hw-btn sm crate-shortcut-btn" style="display:none;">📦 OPEN SUPPLY CRATES</button>
           <button id="btn-result-share" class="hw-btn sm share-btn">COPY SHAREABLE RUN CARD</button>
         </div>
       </div>
@@ -316,6 +334,23 @@
       </div>
     </div>
 
+    <!-- MODAL: SUPPLY CRATE GACHA REVEAL -->
+    <div id="modal-gacha" class="modal-backdrop">
+      <div class="modal-box gacha-modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div id="gacha-title" class="modal-title">SUPPLY DROP OPENED!</div>
+          <div id="gacha-sub" class="modal-sub">Super Earth Armory Equipment Secured</div>
+          <div id="gacha-reveal-grid" class="gacha-reveal-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-gacha-equip-best" class="hw-btn sm secondary">⚡ EQUIP BEST</button>
+            <button id="btn-gacha-again" class="hw-btn sm" style="display:none;">OPEN AGAIN</button>
+            <button id="btn-gacha-close" class="hw-btn sm">DONE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: 3-SLOT SAVE MANAGER & BACKUP CODE -->
     <div id="modal-saves" class="modal-backdrop">
       <div class="modal-box saves-modal-box">
@@ -327,7 +362,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.23 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.24 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -356,7 +391,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.23';
+      window.HD_APP_VERSION = 'v0.9.24';
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -385,7 +420,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.23 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.23 · OFFLINE MODE ✓');
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.24 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.24 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }

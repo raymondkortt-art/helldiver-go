@@ -2,8 +2,11 @@
 
 window.HD_UI = (() => {
   let currentTab = 'hub';
-  let armoryTab = 'skins';
+  let armoryTab = 'gear';
+  let gearSlotFilter = 'all';
   let selectedArmoryItem = null;
+  let lastGachaType = 'std';
+  let lastGachaCount = 1;
   let selectedSkillId = 'core_se';
   let activeSkillWing = 'all';
   let rafId = null;
@@ -24,7 +27,7 @@ window.HD_UI = (() => {
     $('btn-deploy').innerHTML = ico('orbital', '#0a0c10', 19) + ' <span>DROP IN</span>';
 
     $('nav-hub').innerHTML = `<span class="nav-ico">${ico('planet', 'currentColor', 18)}</span><span class="nav-lbl">WAR MAP</span>`;
-    $('nav-armory').innerHTML = `<span class="nav-ico">${ico('rifle', 'currentColor', 18)}</span><span class="nav-lbl">ARMORY</span>`;
+    $('nav-armory').innerHTML = `<span class="nav-ico">${ico('rifle', 'currentColor', 18)}</span><span class="nav-lbl">ARMORY</span><span id="armory-box-dot" class="nav-box-dot" style="display:none;">0</span>`;
     $('nav-skills').innerHTML = `<span class="nav-ico">${ico('tree', 'currentColor', 18)}</span><span class="nav-lbl">TALENTS</span>`;
     $('draft-title').innerHTML = ico('orbital', '#ffe81f', 18) + ' LEVEL UP!';
   }
@@ -60,6 +63,64 @@ window.HD_UI = (() => {
         renderArmory();
       });
     });
+
+    document.querySelectorAll('.gfilt-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        gearSlotFilter = btn.dataset.gslot || 'all';
+        selectedArmoryItem = null;
+        document.querySelectorAll('.gfilt-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderArmory();
+      });
+    });
+
+    if ($('btn-equip-best')) {
+      $('btn-equip-best').addEventListener('click', () => {
+        const changed = window.HD_ENGINE.autoEquipBest();
+        if (changed) window.HD_AUDIO.playVictory();
+        else window.HD_AUDIO.playClick();
+        renderArmory();
+      });
+    }
+    if ($('btn-merge-all')) {
+      $('btn-merge-all').addEventListener('click', () => {
+        const merged = window.HD_ENGINE.mergeAllGear();
+        if (merged > 0) window.HD_AUDIO.playVictory();
+        else window.HD_AUDIO.playClick();
+        renderArmory();
+      });
+    }
+    if ($('btn-gacha-close')) {
+      $('btn-gacha-close').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-gacha').classList.remove('open');
+        renderArmory();
+      });
+    }
+    if ($('btn-gacha-equip-best')) {
+      $('btn-gacha-equip-best').addEventListener('click', () => {
+        window.HD_ENGINE.autoEquipBest();
+        window.HD_AUDIO.playVictory();
+        $('modal-gacha').classList.remove('open');
+        armoryTab = 'gear';
+        document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.armory === 'gear'));
+        renderArmory();
+      });
+    }
+    if ($('btn-gacha-again')) {
+      $('btn-gacha-again').addEventListener('click', () => {
+        openCrateReveal(lastGachaType, lastGachaCount);
+      });
+    }
+    if ($('btn-result-crates')) {
+      $('btn-result-crates').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-result').classList.remove('open');
+        armoryTab = 'crates';
+        document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.armory === 'crates'));
+        switchScreen('armory');
+      });
+    }
 
     if ($('btn-saves')) {
       $('btn-saves').addEventListener('click', () => {
@@ -341,11 +402,20 @@ window.HD_UI = (() => {
     $('hdr-smp').textContent = s.samples || 0;
     if ($('hdr-smp-rare')) $('hdr-smp-rare').textContent = s.samplesRare || 0;
     if ($('hdr-smp-super')) $('hdr-smp-super').textContent = s.samplesSuper || 0;
-    if ($('hdr-slot-pill')) $('hdr-slot-pill').textContent = `SLOT ${window.HD_ENGINE.getActiveSlot()} · ${window.HD_APP_VERSION || 'v0.9.23'}`;
+    if ($('hdr-slot-pill')) $('hdr-slot-pill').textContent = `SLOT ${window.HD_ENGINE.getActiveSlot()} · ${window.HD_APP_VERSION || 'v0.9.24'}`;
     if ($('btn-missions')) $('btn-missions').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
     if ($('missions-dot')) $('missions-dot').style.display = window.HD_ENGINE.hasClaimableMissions() ? 'block' : 'none';
     if ($('btn-saves')) $('btn-saves').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
     $('btn-abort').style.display = currentTab === 'battle' ? 'inline-flex' : 'none';
+    const totalBoxes = ((s.boxes && s.boxes.std) || 0) + ((s.boxes && s.boxes.super) || 0);
+    if ($('armory-box-dot')) {
+      $('armory-box-dot').style.display = totalBoxes > 0 ? 'inline-flex' : 'none';
+      $('armory-box-dot').textContent = totalBoxes > 99 ? '99+' : String(totalBoxes);
+    }
+    if ($('crates-tab-badge')) {
+      $('crates-tab-badge').style.display = totalBoxes > 0 ? 'inline-flex' : 'none';
+      $('crates-tab-badge').textContent = totalBoxes > 99 ? '99+' : String(totalBoxes);
+    }
   }
 
   function switchScreen(name) {
@@ -368,6 +438,7 @@ window.HD_UI = (() => {
     $('modal-result').classList.remove('open');
     if ($('modal-saves')) $('modal-saves').classList.remove('open');
     if ($('modal-missions')) $('modal-missions').classList.remove('open');
+    if ($('modal-gacha')) $('modal-gacha').classList.remove('open');
   }
 
   function renderMissionsModal() {
@@ -499,6 +570,7 @@ window.HD_UI = (() => {
         <span class="reward-chip smp">🟢 W1+</span>
         <span class="reward-chip smp-rare">🟠 W6+</span>
         <span class="reward-chip smp-super">🟣 W12+</span>
+        <span class="reward-chip crate-chip">📦 W5 · 🎁 W10</span>
       `;
     } else if (gMode === 'daily') {
       const daily = window.HD_ENGINE.getDailyInfo();
@@ -515,12 +587,13 @@ window.HD_UI = (() => {
         <span class="reward-chip smp">🟢 +${dDrops.common + (daily.cleared ? 0 : daily.bonusSmp)}</span>
         <span class="reward-chip smp-rare">🟠 +${dDrops.rare + (daily.cleared ? 0 : 4)}</span>
         <span class="reward-chip smp-super">🟣 +${dDrops.super + (daily.cleared ? 0 : 2)}</span>
+        <span class="reward-chip crate-chip">📦×2 🎁×1</span>
       `;
     } else {
       $('chapter-card').className = 'mission-plate' + (!unlocked ? ' locked' : '');
       $('chapter-faction').textContent = unlocked ? `STAGE ${st.level}/8 · ${st.faction}` : `STAGE ${st.level}/8 · LOCKED`;
       $('chapter-faction').style.color = unlocked ? st.factionColor : '#94a3b8';
-      $('chapter-stars').textContent = cleared ? 'CLEARED ★' : `LV.${st.level}`;
+      $('chapter-stars').textContent = cleared ? 'REPLAY FARM ★' : `LV.${st.level}`;
       $('chapter-name').textContent = st.name.toUpperCase();
       const bossWave = st.waves[st.waves.length - 1];
       $('chapter-lib').textContent = unlocked
@@ -529,11 +602,14 @@ window.HD_UI = (() => {
       const diff = window.HD_ENGINE.getDifficulty();
       document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === diff.id));
       const drops = window.HD_ENGINE.getStageSampleDrops(st, diff);
+      const cDrops = window.HD_ENGINE.getStageCrateDrops(st, diff);
+      const crateLabel = `📦×${cDrops.std}` + (cDrops.super > 0 ? ` 🎁×${cDrops.super}` : (cDrops.supChance > 0 ? ` · ${Math.round(cDrops.supChance*100)}%🎁` : ''));
       $('chapter-reward').innerHTML = `
         <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${Math.round(st.reqReward * diff.lootMult)}</span>
-        <span class="reward-chip smp">🟢 +${drops.common}</span>
-        ${drops.rare > 0 ? `<span class="reward-chip smp-rare">🟠 +${drops.rare}</span>` : `<span class="reward-chip smp-lock" title="Switch to HARD or Stage 3+ for Rare Samples">🟠 STG 3+/HARD</span>`}
-        ${drops.super > 0 ? `<span class="reward-chip smp-super">🟣 +${drops.super}</span>` : `<span class="reward-chip smp-lock" title="Switch to Stage 6+ or Stage 3+ HELLDIVE for Super Samples">🟣 STG 6+/HD</span>`}
+        <span class="reward-chip crate-chip" title="Repeatable Supply Crate Drops on Stage Clear!">${crateLabel}</span>
+        <span class="reward-chip smp">🟢+${drops.common}</span>
+        ${drops.rare > 0 ? `<span class="reward-chip smp-rare">🟠+${drops.rare}</span>` : `<span class="reward-chip smp-lock" title="HARD or Stage 3+ for Rare Samples">🟠S3+</span>`}
+        ${drops.super > 0 ? `<span class="reward-chip smp-super">🟣+${drops.super}</span>` : `<span class="reward-chip smp-lock" title="Stage 6+ or Stage 3+ HELLDIVE for Super Samples">🟣S6+</span>`}
       `;
     }
 
@@ -569,12 +645,130 @@ window.HD_UI = (() => {
     }
   }
 
-  // ==================== ARMORY (SKINS & EQUIPMENT) ====================
+  // ==================== ARMORY (GACHA CRATES, GEAR BAG, SKINS & STRATAGEMS) ====================
+  function openCrateReveal(crateType, count) {
+    const pulls = window.HD_ENGINE.openCrate(crateType, count);
+    if (!pulls || pulls.length === 0) return;
+    lastGachaType = crateType;
+    lastGachaCount = count;
+    const cfg = window.HD_DATA.CRATES[crateType] || window.HD_DATA.CRATES.std;
+    const assets = window.HD_ASSETS || {};
+    const topRank = pulls[0].rarityDef.rank;
+    if (topRank >= 3) window.HD_AUDIO.playVictory();
+    else window.HD_AUDIO.playReady();
+
+    $('gacha-title').textContent = `${cfg.badge} ${pulls.length}× ${cfg.short} OPENED!`;
+    $('gacha-title').style.color = pulls[0].rarityDef.color;
+    const bestCount = pulls.filter(p => p.cpDiff > 0).length;
+    $('gacha-sub').textContent = bestCount > 0
+      ? `Secured ${pulls.length} gear item${pulls.length > 1 ? 's' : ''} · ${bestCount} upgrade${bestCount > 1 ? 's' : ''} ready!`
+      : `Secured ${pulls.length} gear item${pulls.length > 1 ? 's' : ''} · Merge 3 of same slot & rarity to evolve!`;
+
+    const grid = $('gacha-reveal-grid');
+    grid.className = 'gacha-reveal-grid' + (pulls.length === 1 ? ' single' : '');
+    grid.innerHTML = pulls.map((p, idx) => {
+      const r = p.rarityDef;
+      const visual = (p.tpl.spriteKey && assets[p.tpl.spriteKey])
+        ? `<img class="gacha-card-sprite" src="${assets[p.tpl.spriteKey]}" alt="${p.tpl.name}" />`
+        : ico(p.tpl.icon, r.color, 30);
+      const slotLbl = p.item.slot === 'weapon' ? 'WPN' : (p.item.slot === 'armor' ? 'ARM' : (p.item.slot === 'cape' ? 'CAPE' : 'BST'));
+      return `
+        <div class="gacha-card rar-${r.id}" style="border-color:${r.color};background:${r.bg};animation-delay:${idx * 55}ms">
+          <div class="gacha-card-top">
+            <span class="gacha-rar-tag" style="background:${r.color};color:#0a0c10">${r.name}</span>
+            ${p.isNew ? '<span class="gacha-new-tag">NEW</span>' : ''}
+          </div>
+          <div class="gacha-card-art">${visual}</div>
+          <div class="gacha-card-name">${p.tpl.short}</div>
+          <div class="gacha-card-meta">${slotLbl}${p.cpDiff > 0 ? ` · <span class="gacha-cp-up">+${p.cpDiff} CP</span>` : ''}</div>
+        </div>
+      `;
+    }).join('');
+
+    const rem = (window.HD_ENGINE.getSave().boxes && window.HD_ENGINE.getSave().boxes[crateType]) || 0;
+    const againBtn = $('btn-gacha-again');
+    if (againBtn) {
+      if (rem > 0) {
+        const nextN = Math.min(rem, count);
+        againBtn.style.display = 'inline-flex';
+        againBtn.textContent = `OPEN ×${nextN} (${rem} LEFT)`;
+      } else {
+        againBtn.style.display = 'none';
+      }
+    }
+    $('modal-gacha').classList.add('open');
+    updateHeader();
+    renderArmory();
+  }
+
+  function renderCratesPanel() {
+    const panel = $('crates-panel');
+    if (!panel) return;
+    const s = window.HD_ENGINE.getSave();
+    const boxes = s.boxes || { std: 0, super: 0 };
+    const pity = s.pity || { std: 0, super: 0 };
+
+    const buildCard = (type) => {
+      const cfg = window.HD_DATA.CRATES[type];
+      const owned = boxes[type] || 0;
+      const pCur = pity[type] || 0;
+      const pPct = Math.min(100, Math.round((pCur / cfg.pityEvery) * 100));
+      const openMany = Math.min(10, owned);
+      const canBuy = s.req >= cfg.costReq;
+      return `
+        <div class="crate-card crate-${type}">
+          <div class="crate-card-head">
+            <div class="crate-icon-box" style="border-color:${cfg.color}">${cfg.badge}</div>
+            <div class="crate-info">
+              <div class="crate-name" style="color:${cfg.color}">${cfg.name}</div>
+              <div class="crate-rates">${cfg.rateText}</div>
+              <div class="crate-pity-row">
+                <span class="crate-pity-lbl">PITY (${cfg.pityMinRarity.toUpperCase()}+): ${pCur}/${cfg.pityEvery}</span>
+                <div class="crate-pity-track"><div class="crate-pity-fill" style="width:${pPct}%;background:${cfg.color}"></div></div>
+              </div>
+            </div>
+            <div class="crate-count-pill">×${owned}</div>
+          </div>
+          <div class="crate-desc">${cfg.desc}</div>
+          <div class="crate-actions">
+            <button class="hw-btn sm crate-open-btn" data-ctype="${type}" data-cnt="1" ${owned < 1 ? 'disabled' : ''}>OPEN ×1</button>
+            <button class="hw-btn sm crate-open-btn multi" data-ctype="${type}" data-cnt="${Math.max(2, openMany)}" ${owned < 2 ? 'disabled' : ''}>OPEN ×${openMany >= 2 ? openMany : 10}</button>
+            <button class="hw-btn sm secondary crate-buy-btn" data-ctype="${type}" ${canBuy ? '' : 'disabled'}>BUY (${cfg.costReq}R)</button>
+          </div>
+        </div>
+      `;
+    };
+
+    panel.innerHTML = `
+      ${buildCard('super')}
+      ${buildCard('std')}
+      <div class="crate-farm-tip">
+        <strong>HOW TO FARM CRATES:</strong> Clear or <strong>REPLAY</strong> any Stage (higher Stage &amp; HARD/HELLDIVE drop 🎁 Super Crates), trigger <strong>★ RARE Vault/Armory Events</strong> mid-run, defeat Elite Ambushes, clear Daily Op, or survive Endless Wave 5/10!
+      </div>
+    `;
+
+    panel.querySelectorAll('.crate-open-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openCrateReveal(btn.dataset.ctype, parseInt(btn.dataset.cnt, 10) || 1);
+      });
+    });
+    panel.querySelectorAll('.crate-buy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (window.HD_ENGINE.buyCrateWithReq(btn.dataset.ctype)) {
+          window.HD_AUDIO.playReady();
+          renderArmory();
+        }
+      });
+    });
+  }
+
   function renderArmory() {
     updateHeader();
     const s = window.HD_ENGINE.getSave();
     const assets = window.HD_ASSETS || {};
     const loadout = window.HD_ENGINE.getLoadoutStats();
+
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.armory === armoryTab));
 
     if (assets[loadout.skin.spriteKey]) $('armory-hero-img').src = assets[loadout.skin.spriteKey];
     if (assets.bg_armory) $('armory-stage').style.backgroundImage = `url(${assets.bg_armory})`;
@@ -583,31 +777,213 @@ window.HD_UI = (() => {
     $('armory-skin-tag').style.borderColor = loadout.skin.color;
     $('armory-skin-tag').style.color = loadout.skin.color;
 
-    $('gear-slot-equip').innerHTML = `
-      <div class="gear-eq-row weapon">${ico(loadout.weapon.icon, loadout.weapon.color, 14)}<span>${loadout.weapon.short}</span></div>
-      <div class="gear-eq-row armor">${ico(loadout.armor.icon, loadout.armor.color, 14)}<span>${loadout.armor.short}</span></div>
-      <div class="gear-eq-row cape">${ico(loadout.cape.icon, loadout.cape.color, 14)}<span>${loadout.cape.short}</span></div>
-    `;
+    // 4-Slot Rarity-Colored Paper-Doll Equipment Column (Clickable!)
+    const eqSlots = [
+      { slot: 'weapon',  tpl: loadout.weapon,  item: loadout.equippedItems.weapon },
+      { slot: 'armor',   tpl: loadout.armor,   item: loadout.equippedItems.armor },
+      { slot: 'cape',    tpl: loadout.cape,    item: loadout.equippedItems.cape },
+      { slot: 'booster', tpl: loadout.booster, item: loadout.equippedItems.booster }
+    ];
+    $('gear-slot-equip').innerHTML = eqSlots.map(e => {
+      const rar = window.HD_ENGINE.getRarityDef(e.item ? e.item.rarity : 'common');
+      const slv = window.HD_ENGINE.getSlotLevel(e.slot);
+      return `
+        <div class="gear-eq-row ${e.slot}" data-jump-uid="${e.item ? e.item.uid : ''}" style="border-color:${rar.color};background:${rar.bg}">
+          ${ico(e.tpl.icon, rar.color, 13)}
+          <span class="gear-eq-name" style="color:${rar.color}">${e.tpl.short}</span>
+          ${slv > 0 ? `<span class="gear-eq-lv">+${slv}</span>` : ''}
+        </div>
+      `;
+    }).join('');
+    $('gear-slot-equip').querySelectorAll('.gear-eq-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const uid = row.dataset.jumpUid;
+        if (!uid) return;
+        window.HD_AUDIO.playClick();
+        armoryTab = 'gear';
+        gearSlotFilter = 'all';
+        document.querySelectorAll('.gfilt-pill').forEach(b => b.classList.toggle('active', b.dataset.gslot === 'all'));
+        selectedArmoryItem = uid;
+        renderArmory();
+      });
+    });
 
     $('gear-slot-strats').innerHTML = s.equippedStratagems.map(id => {
       const st = window.HD_DATA.STRATAGEMS.find(x => x.id === id);
       return `<div class="gear-strat-cell">${st ? ico(st.icon, st.color, 20) : ''}</div>`;
     }).join('');
 
+    const cratesPanel = $('crates-panel');
+    const gearToolbar = $('gear-toolbar');
+    const grid = $('armory-grid');
+    const insp = $('armory-inspector');
+
+    if (armoryTab === 'crates') {
+      if (cratesPanel) cratesPanel.style.display = 'flex';
+      if (gearToolbar) gearToolbar.style.display = 'none';
+      grid.style.display = 'none';
+      insp.style.display = 'none';
+      renderCratesPanel();
+      return;
+    }
+
+    if (cratesPanel) cratesPanel.style.display = 'none';
+    if (gearToolbar) gearToolbar.style.display = armoryTab === 'gear' ? 'flex' : 'none';
+    grid.style.display = 'grid';
+    insp.style.display = 'flex';
+
+    // ==================== GEAR BAG TAB (MOBILE-RPG INVENTORY) ====================
+    if (armoryTab === 'gear') {
+      const slotOrder = { weapon: 0, armor: 1, cape: 2, booster: 3 };
+      const allBag = (s.gearBag || []).filter(g => gearSlotFilter === 'all' || g.slot === gearSlotFilter);
+      allBag.sort((a, b) => {
+        const aEq = s.equippedGearUid[a.slot] === a.uid ? 1 : 0;
+        const bEq = s.equippedGearUid[b.slot] === b.uid ? 1 : 0;
+        if (aEq !== bEq) return bEq - aEq;
+        const rDiff = window.HD_ENGINE.getRarityDef(b.rarity).rank - window.HD_ENGINE.getRarityDef(a.rarity).rank;
+        if (rDiff !== 0) return rDiff;
+        return (slotOrder[a.slot] || 0) - (slotOrder[b.slot] || 0);
+      });
+
+      if (allBag.length === 0) {
+        grid.innerHTML = '<div class="bag-empty-msg">No gear in this slot yet. Open Supply Crates!</div>';
+        insp.innerHTML = '';
+        return;
+      }
+      if (!selectedArmoryItem || !allBag.some(x => x.uid === selectedArmoryItem)) {
+        selectedArmoryItem = allBag[0].uid;
+      }
+
+      grid.innerHTML = '';
+      allBag.forEach(item => {
+        const tpl = window.HD_ENGINE.getGearTemplate(item.slot, item.templateId);
+        const rar = window.HD_ENGINE.getRarityDef(item.rarity);
+        const eq = s.equippedGearUid[item.slot] === item.uid;
+        const slv = window.HD_ENGINE.getSlotLevel(item.slot);
+        const mergeable = window.HD_ENGINE.canMergeGear(item.uid);
+        const tile = document.createElement('div');
+        tile.className = 'inv-tile gear-tile rar-' + rar.id + (eq ? ' equipped' : '') + (selectedArmoryItem === item.uid ? ' selected' : '');
+        tile.style.borderColor = selectedArmoryItem === item.uid ? '#ffffff' : rar.color;
+        tile.style.background = rar.bg;
+        const visual = (tpl.spriteKey && assets[tpl.spriteKey])
+          ? `<img class="inv-tile-sprite" src="${assets[tpl.spriteKey]}" alt="${tpl.name}" />`
+          : ico(tpl.icon, rar.color, 26);
+        tile.innerHTML = `
+          <span class="rar-pip" style="background:${rar.color};color:#0a0c10">${rar.short}</span>
+          ${eq ? '<span class="inv-tile-badge">EQ</span>' : (mergeable ? '<span class="inv-tile-badge merge-pip">⬆</span>' : '')}
+          ${eq && slv > 0 ? `<span class="inv-lv-tag">+${slv}</span>` : ''}
+          ${visual}
+          <div class="inv-tile-name">${tpl.short}</div>
+        `;
+        tile.addEventListener('click', () => {
+          window.HD_AUDIO.playClick();
+          selectedArmoryItem = item.uid;
+          renderArmory();
+        });
+        grid.appendChild(tile);
+      });
+
+      const sel = allBag.find(x => x.uid === selectedArmoryItem) || allBag[0];
+      const tpl = window.HD_ENGINE.getGearTemplate(sel.slot, sel.templateId);
+      const rar = window.HD_ENGINE.getRarityDef(sel.rarity);
+      const eq = s.equippedGearUid[sel.slot] === sel.uid;
+      const slv = window.HD_ENGINE.getSlotLevel(sel.slot);
+      const mult = (1 + slv * 0.12) * rar.mult;
+
+      let statLine = tpl.bonusText || '';
+      if (sel.slot === 'weapon') statLine = `ATK ${Math.round(tpl.atk * mult)} · CRIT +${Math.round(tpl.crit * (1 + rar.rank * 0.08) * 100)}% | ${tpl.bonusText}`;
+      else if (sel.slot === 'armor') statLine = `HP +${Math.round(tpl.hp * mult)} · DEF +${Math.round(tpl.def * mult)} | ${tpl.bonusText}`;
+      else if (sel.slot === 'cape') statLine = `CRIT +${Math.round(tpl.crit * (1 + rar.rank * 0.12) * 100)}% · EXP ×${tpl.expMult} | ${tpl.bonusText}`;
+      else if (sel.slot === 'booster') statLine = `${tpl.bonusText} (×${rar.mult.toFixed(2)} Rarity)`;
+
+      const perkTxt = rar.rank === 2 ? tpl.epicPerk : (rar.rank === 3 ? tpl.legPerk : (rar.rank >= 4 ? tpl.mythicPerk : ''));
+      const perkHtml = perkTxt ? `<div class="insp-perk" style="color:${rar.color}">★ ${rar.name} PERK: ${perkTxt}</div>` : '';
+
+      let deltaHtml = '';
+      if (!eq) {
+        const prev = window.HD_ENGINE.previewLoadoutWithGearUid(sel.uid);
+        const dCp = window.HD_ENGINE.getCombatPower(prev) - window.HD_ENGINE.getCombatPower(loadout);
+        const dAtk = prev.atk - loadout.atk;
+        const dHp = prev.maxHp - loadout.maxHp;
+        const dDef = prev.def - loadout.def;
+        const dSpd = prev.spd - loadout.spd;
+        const fmtD = (lbl, val) => val === 0 ? '' : `<span class="delta-chip ${val > 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${val} ${lbl}</span>`;
+        const chips = [fmtD('CP', dCp), fmtD('ATK', dAtk), fmtD('HP', dHp), fmtD('DEF', dDef), fmtD('SPD', dSpd)].filter(Boolean).join('');
+        if (chips) deltaHtml = `<div class="insp-deltas">${chips}</div>`;
+      }
+
+      const gCost = window.HD_ENGINE.getSlotUpgradeCost(sel.slot);
+      const canAffordEnh = !gCost.maxed && s.req >= gCost.req && (s.samples || 0) >= gCost.smp && (s.samplesRare || 0) >= (gCost.rare || 0) && (s.samplesSuper || 0) >= (gCost.super || 0);
+      const enhParts = [gCost.req + 'R', gCost.smp > 0 ? gCost.smp + '🟢' : '', gCost.rare > 0 ? gCost.rare + '🟠' : '', gCost.super > 0 ? gCost.super + '🟣' : ''].filter(Boolean).join(' ');
+      const canMerge = window.HD_ENGINE.canMergeGear(sel.uid);
+      const nextRar = window.HD_DATA.RARITIES.find(r => r.rank === rar.rank + 1);
+
+      const salvParts = [rar.salvageReq + 'R', rar.salvageSmp > 0 ? rar.salvageSmp + '🟢' : '', rar.salvageRare > 0 ? rar.salvageRare + '🟠' : '', rar.salvageSuper > 0 ? rar.salvageSuper + '🟣' : ''].filter(Boolean).join(' ');
+
+      insp.innerHTML = `
+        <div class="insp-text">
+          <div class="insp-name">
+            <span class="rar-chip" style="background:${rar.color};color:#0a0c10">${rar.name}</span>
+            ${tpl.name}${slv > 0 ? ` <span class="gear-lv-pill">SLOT +${slv}</span>` : ''}
+          </div>
+          ${deltaHtml}
+          <div class="insp-desc">${statLine}</div>
+          ${perkHtml}
+        </div>
+        <div class="insp-actions gear-insp-actions">
+          <button id="btn-armory-act" class="hw-btn sm ${eq ? 'success' : ''}" ${eq ? 'disabled' : ''}>${eq ? 'EQUIPPED' : 'EQUIP'}</button>
+          <button id="btn-armory-enh" class="hw-btn sm enh-btn" ${canAffordEnh ? '' : 'disabled'} title="Upgrades entire ${sel.slot.toUpperCase()} slot (${gCost.tierHint})">${gCost.maxed ? 'SLOT MAX' : `UP +${slv + 1} (${enhParts})`}</button>
+          ${nextRar ? `<button id="btn-armory-merge" class="hw-btn sm merge-btn" ${canMerge ? '' : 'disabled'} title="Fuse 3 ${rar.name} ${sel.slot}s into 1 ${nextRar.name}">⬆ MERGE → ${nextRar.short}</button>` : ''}
+          ${!eq ? `<button id="btn-armory-salvage" class="hw-btn sm danger-btn" title="Salvage for ${salvParts}">SALVAGE (${salvParts})</button>` : ''}
+        </div>
+      `;
+
+      $('btn-armory-act').addEventListener('click', () => {
+        if (window.HD_ENGINE.equipGearUid(sel.uid)) {
+          window.HD_AUDIO.playReady();
+          renderArmory();
+        }
+      });
+      $('btn-armory-enh').addEventListener('click', () => {
+        if (window.HD_ENGINE.upgradeSlot(sel.slot)) {
+          window.HD_AUDIO.playVictory();
+          renderArmory();
+        }
+      });
+      const mBtn = $('btn-armory-merge');
+      if (mBtn) {
+        mBtn.addEventListener('click', () => {
+          const res = window.HD_ENGINE.mergeGear(sel.uid);
+          if (res) {
+            window.HD_AUDIO.playVictory();
+            renderArmory();
+          }
+        });
+      }
+      const sBtn = $('btn-armory-salvage');
+      if (sBtn) {
+        sBtn.addEventListener('click', () => {
+          if (window.HD_ENGINE.salvageGear(sel.uid)) {
+            window.HD_AUDIO.playClick();
+            selectedArmoryItem = null;
+            renderArmory();
+          }
+        });
+      }
+      return;
+    }
+
+    // ==================== SKINS & STRATAGEMS TABS ====================
     const tabCfg = {
       skins:      { items: window.HD_DATA.SKINS,      owned: s.unlockedSkins,      eq: id => s.equippedSkin === id },
-      weapons:    { items: window.HD_DATA.WEAPONS,    owned: s.unlockedWeapons,    eq: id => s.equippedWeapon === id },
-      armors:     { items: window.HD_DATA.ARMORS,     owned: s.unlockedArmors,     eq: id => s.equippedArmor === id },
-      capes:      { items: window.HD_DATA.CAPES,      owned: s.unlockedCapes,      eq: id => s.equippedCape === id },
       stratagems: { items: window.HD_DATA.STRATAGEMS, owned: s.unlockedStratagems, eq: id => s.equippedStratagems.includes(id) }
-    }[armoryTab];
+    }[armoryTab] || { items: window.HD_DATA.SKINS, owned: s.unlockedSkins, eq: id => s.equippedSkin === id };
 
     const items = tabCfg.items;
     if (!selectedArmoryItem || !items.some(x => x.id === selectedArmoryItem)) {
       selectedArmoryItem = items[0].id;
     }
 
-    const grid = $('armory-grid');
     grid.innerHTML = '';
     items.forEach(item => {
       const owned = tabCfg.owned.includes(item.id);
@@ -617,10 +993,8 @@ window.HD_UI = (() => {
       const visual = (item.spriteKey && assets[item.spriteKey])
         ? `<img class="inv-tile-sprite" src="${assets[item.spriteKey]}" alt="${item.name}" />`
         : ico(item.icon, item.color, 28);
-      const gLv = ['weapons', 'armors', 'capes'].includes(armoryTab) ? window.HD_ENGINE.getGearLevel(item.id) : 0;
       tile.innerHTML = `
         ${eq ? '<span class="inv-tile-badge">EQ</span>' : (!owned ? `<span class="inv-tile-badge cost">${item.costReq}</span>` : '')}
-        ${gLv > 0 ? `<span class="inv-lv-tag">+${gLv}</span>` : ''}
         ${visual}
         <div class="inv-tile-name">${item.short}</div>
       `;
@@ -636,18 +1010,9 @@ window.HD_UI = (() => {
     const owned = tabCfg.owned.includes(sel.id);
     const eq = tabCfg.eq(sel.id);
 
-    let metaLine = '';
-    if (armoryTab === 'skins') {
-      metaLine = `PASSIVE: ${sel.passiveDesc} | SKILL: ${sel.skillDesc}`;
-    } else if (armoryTab === 'weapons') {
-      metaLine = `ATK +${sel.atk}  CRIT +${Math.round(sel.crit * 100)}% | ${sel.bonusText}`;
-    } else if (armoryTab === 'armors') {
-      metaLine = `HP +${sel.hp}  DEF +${sel.def} | ${sel.bonusText}`;
-    } else if (armoryTab === 'capes') {
-      metaLine = sel.bonusText;
-    } else {
-      metaLine = `PWR ${sel.power} · CHG ${sel.maxCharge}` + (sel.desc ? ` | ${sel.desc}` : '');
-    }
+    const metaLine = armoryTab === 'skins'
+      ? `PASSIVE: ${sel.passiveDesc} | SKILL: ${sel.skillDesc}`
+      : `PWR ${sel.power} · CHG ${sel.maxCharge}` + (sel.desc ? ` | ${sel.desc}` : '');
 
     const btnLabel = armoryTab === 'stratagems'
       ? (eq ? 'IN DECK' : (owned ? 'EQUIP' : `BUY ${sel.costReq}`))
@@ -655,53 +1020,33 @@ window.HD_UI = (() => {
     const disabled = (armoryTab !== 'stratagems' && eq) || (!owned && s.req < sel.costReq);
 
     let deltaHtml = '';
-    if (armoryTab !== 'stratagems' && !eq) {
-      const prev = window.HD_ENGINE.previewLoadoutWith(armoryTab, sel.id);
+    if (armoryTab === 'skins' && !eq) {
+      const prev = window.HD_ENGINE.previewLoadoutWith('skins', sel.id);
       const dCp = window.HD_ENGINE.getCombatPower(prev) - window.HD_ENGINE.getCombatPower(loadout);
       const dAtk = prev.atk - loadout.atk;
       const dHp = prev.maxHp - loadout.maxHp;
-      const dDef = prev.def - loadout.def;
       const dSpd = prev.spd - loadout.spd;
       const fmtD = (lbl, val) => val === 0 ? '' : `<span class="delta-chip ${val > 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${val} ${lbl}</span>`;
-      const chips = [fmtD('CP', dCp), fmtD('ATK', dAtk), fmtD('HP', dHp), fmtD('DEF', dDef), fmtD('SPD', dSpd)].filter(Boolean).join('');
+      const chips = [fmtD('CP', dCp), fmtD('ATK', dAtk), fmtD('HP', dHp), fmtD('SPD', dSpd)].filter(Boolean).join('');
       if (chips) deltaHtml = `<div class="insp-deltas">${chips}</div>`;
     }
 
-    const canEnh = owned && ['weapons', 'armors', 'capes'].includes(armoryTab);
-    const gLv = canEnh ? window.HD_ENGINE.getGearLevel(sel.id) : 0;
-    const gCost = canEnh ? window.HD_ENGINE.getGearUpgradeCost(sel.id) : null;
-    const canAffordEnh = canEnh && !gCost.maxed && s.req >= gCost.req && (s.samples || 0) >= gCost.smp && (s.samplesRare || 0) >= (gCost.rare || 0) && (s.samplesSuper || 0) >= (gCost.super || 0);
-    const enhParts = gCost ? [gCost.req + 'R', gCost.smp > 0 ? gCost.smp + '🟢' : '', gCost.rare > 0 ? gCost.rare + '🟠' : '', gCost.super > 0 ? gCost.super + '🟣' : ''].filter(Boolean).join(' ') : '';
-    const enhBtnHtml = canEnh
-      ? `<button id="btn-armory-enh" class="hw-btn sm enh-btn" ${canAffordEnh ? '' : 'disabled'} title="${gCost.tierHint || ''}">${gCost.maxed ? 'MAX +10' : `UP +${gLv + 1} (${enhParts})`}</button>`
-      : '';
-
-    $('armory-inspector').innerHTML = `
+    insp.innerHTML = `
       <div class="insp-text">
-        <div class="insp-name">${ico(sel.icon, sel.color, 15)} ${sel.name}${gLv > 0 ? ` <span class="gear-lv-pill">+${gLv}</span>` : ''}</div>
+        <div class="insp-name">${ico(sel.icon, sel.color, 15)} ${sel.name}</div>
         ${deltaHtml}
         <div class="insp-desc">${metaLine}</div>
       </div>
       <div class="insp-actions">
         <button id="btn-armory-act" class="hw-btn sm ${eq ? 'success' : (owned ? 'secondary' : '')}" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
-        ${enhBtnHtml}
       </div>
     `;
     $('btn-armory-act').addEventListener('click', () => {
       const ok = armoryTab === 'stratagems'
         ? window.HD_ENGINE.buyOrToggleStratagem(sel.id)
-        : window.HD_ENGINE.buyOrEquip(armoryTab, sel.id);
+        : window.HD_ENGINE.buyOrEquip('skins', sel.id);
       if (ok) { window.HD_AUDIO.playReady(); renderArmory(); }
     });
-    const enhBtn = $('btn-armory-enh');
-    if (enhBtn) {
-      enhBtn.addEventListener('click', () => {
-        if (window.HD_ENGINE.upgradeGear(sel.id)) {
-          window.HD_AUDIO.playVictory();
-          renderArmory();
-        }
-      });
-    }
   }
 
   // ==================== SKILL TREE (v0.9.17 100x ORBITAL MATRIX) ====================
@@ -1441,8 +1786,14 @@ window.HD_UI = (() => {
       <div class="result-row"><span>RUN LEVEL:</span><strong>LV.${run.level}</strong></div>
       <div class="result-row"><span>REQ EARNED:</span><strong>+${run.earnedReq} REQ</strong></div>
       <div class="result-row"><span>SAMPLES EARNED:</span><strong>+${run.earnedSamples}🟢${(run.earnedRare || 0) > 0 ? `  +${run.earnedRare}🟠` : ''}${(run.earnedSuper || 0) > 0 ? `  +${run.earnedSuper}🟣` : ''}</strong></div>
+      ${((run.earnedBoxesStd || 0) + (run.earnedBoxesSuper || 0)) > 0 ? `<div class="result-row crate-res-row"><span>SUPPLY CRATES:</span><strong>${(run.earnedBoxesStd || 0) > 0 ? `+${run.earnedBoxesStd}📦 ` : ''}${(run.earnedBoxesSuper || 0) > 0 ? `+${run.earnedBoxesSuper}🎁` : ''}</strong></div>` : ''}
     `;
-    $('btn-result-again').textContent = victory ? 'NEXT STAGE ▶' : 'RETRY STAGE';
+    if ($('btn-result-crates')) {
+      const totWon = (run.earnedBoxesStd || 0) + (run.earnedBoxesSuper || 0);
+      $('btn-result-crates').style.display = totWon > 0 ? 'inline-flex' : 'none';
+      $('btn-result-crates').textContent = `📦 OPEN SUPPLY CRATES (${totWon} NEW!)`;
+    }
+    $('btn-result-again').textContent = victory ? 'NEXT / REPLAY ▶' : 'RETRY STAGE';
     $('modal-result').classList.add('open');
     updateHeader();
   }

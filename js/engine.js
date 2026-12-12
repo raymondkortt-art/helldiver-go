@@ -29,6 +29,12 @@ window.HD_ENGINE = (() => {
     difficulty: 'cadet',
     gameMode: 'campaign',
     gearLevels: {},
+    slotLevels: { weapon: 0, armor: 0, cape: 0, booster: 0 },
+    gearBag: [],
+    equippedGearUid: { weapon: '', armor: '', cape: '', booster: '' },
+    boxes: { std: 2, super: 0 },
+    pity: { std: 0, super: 0 },
+    totalCratesOpened: 0,
     bestEndlessWave: 0,
     dailyClearedDate: '',
     claimedMissions: [],
@@ -55,6 +61,62 @@ window.HD_ENGINE = (() => {
     merged.claimedMissions = merged.claimedMissions || [];
     merged.samplesRare = merged.samplesRare || 0;
     merged.samplesSuper = merged.samplesSuper || 0;
+    merged.boxes = Object.assign({ std: 0, super: 0 }, merged.boxes || {});
+    merged.pity = Object.assign({ std: 0, super: 0 }, merged.pity || {});
+    merged.totalCratesOpened = merged.totalCratesOpened || 0;
+    merged.slotLevels = Object.assign({ weapon: 0, armor: 0, cape: 0, booster: 0 }, merged.slotLevels || {});
+    merged.equippedGearUid = Object.assign({ weapon: '', armor: '', cape: '', booster: '' }, merged.equippedGearUid || {});
+    if (merged.gearLevels && Object.keys(merged.gearLevels).length > 0 && window.HD_DATA) {
+      const slotMap = { weapon: window.HD_DATA.WEAPONS, armor: window.HD_DATA.ARMORS, cape: window.HD_DATA.CAPES };
+      Object.keys(slotMap).forEach(sl => {
+        (slotMap[sl] || []).forEach(t => {
+          const lv = merged.gearLevels[t.id] || 0;
+          if (lv > (merged.slotLevels[sl] || 0)) merged.slotLevels[sl] = lv;
+        });
+      });
+    }
+    if (!Array.isArray(merged.gearBag) || merged.gearBag.length === 0) {
+      merged.gearBag = [];
+      let seq = 1;
+      const mkUid = (sl) => `g_${sl}_${Date.now().toString(36)}_${seq++}`;
+      const migrateSlot = (sl, unlockedIds, equippedId, list) => {
+        const ids = Array.isArray(unlockedIds) && unlockedIds.length > 0 ? unlockedIds : (list && list[0] ? [list[0].id] : []);
+        ids.forEach((tid, idx) => {
+          const tpl = (list || []).find(x => x.id === tid);
+          if (!tpl) return;
+          const rar = idx === 0 && tpl.costReq === 0 ? 'common' : (tpl.costReq >= 300 ? 'epic' : 'rare');
+          const uid = mkUid(sl);
+          merged.gearBag.push({ uid, slot: sl, templateId: tid, rarity: rar });
+          if (tid === equippedId || !merged.equippedGearUid[sl]) merged.equippedGearUid[sl] = uid;
+        });
+      };
+      if (window.HD_DATA) {
+        migrateSlot('weapon', merged.unlockedWeapons, merged.equippedWeapon, window.HD_DATA.WEAPONS);
+        migrateSlot('armor', merged.unlockedArmors, merged.equippedArmor, window.HD_DATA.ARMORS);
+        migrateSlot('cape', merged.unlockedCapes, merged.equippedCape, window.HD_DATA.CAPES);
+        const bstUid = mkUid('booster');
+        merged.gearBag.push({ uid: bstUid, slot: 'booster', templateId: 'bst_pod', rarity: 'common' });
+        merged.equippedGearUid.booster = bstUid;
+      }
+      if (merged.totalCratesOpened === 0 && merged.boxes.std === 0 && merged.boxes.super === 0) {
+        merged.boxes.std = 2;
+      }
+    } else {
+      ['weapon', 'armor', 'cape', 'booster'].forEach(sl => {
+        const curUid = merged.equippedGearUid[sl];
+        if (!curUid || !merged.gearBag.some(g => g.uid === curUid && g.slot === sl)) {
+          const fallback = merged.gearBag.find(g => g.slot === sl);
+          if (fallback) {
+            merged.equippedGearUid[sl] = fallback.uid;
+          } else if (window.HD_DATA) {
+            const defId = sl === 'weapon' ? 'liberator' : (sl === 'armor' ? 'arm_b01' : (sl === 'cape' ? 'cape_foe' : 'bst_pod'));
+            const uid = `g_${sl}_init_${Math.random().toString(36).slice(2, 7)}`;
+            merged.gearBag.push({ uid, slot: sl, templateId: defId, rarity: 'common' });
+            merged.equippedGearUid[sl] = uid;
+          }
+        }
+      });
+    }
     if (window.HD_DATA && window.HD_DATA.SKILL_TREE) {
       const groups = {};
       window.HD_DATA.SKILL_TREE.forEach(n => {
@@ -217,6 +279,8 @@ window.HD_ENGINE = (() => {
         earnedSamples: run.earnedSamples,
         earnedRare: run.earnedRare || 0,
         earnedSuper: run.earnedSuper || 0,
+        earnedBoxesStd: run.earnedBoxesStd || 0,
+        earnedBoxesSuper: run.earnedBoxesSuper || 0,
         playerTurnCount: run.playerTurnCount || 0,
         combo: run.combo || 0,
         undyingReady: !!run.undyingReady,
@@ -313,6 +377,8 @@ window.HD_ENGINE = (() => {
       run.earnedSamples = snap.earnedSamples || 0;
       run.earnedRare = snap.earnedRare || 0;
       run.earnedSuper = snap.earnedSuper || 0;
+      run.earnedBoxesStd = snap.earnedBoxesStd || 0;
+      run.earnedBoxesSuper = snap.earnedBoxesSuper || 0;
       run.playerTurnCount = snap.playerTurnCount || 0;
       run.combo = snap.combo || 0;
       run.undyingReady = !!snap.undyingReady;
@@ -478,24 +544,102 @@ window.HD_ENGINE = (() => {
     return true;
   }
 
+  function getRarityDef(rarityId) {
+    const list = (window.HD_DATA && window.HD_DATA.RARITIES) || [];
+    return list.find(r => r.id === rarityId) || list[0] || { id: 'common', name: 'COMMON', short: 'C', rank: 0, mult: 1.0, color: '#94a3b8', bg: 'rgba(148,163,184,0.14)', salvageReq: 25, salvageSmp: 1, salvageRare: 0, salvageSuper: 0 };
+  }
+  function getSlotTemplates(slot) {
+    if (!window.HD_DATA) return [];
+    if (slot === 'weapon') return window.HD_DATA.WEAPONS || [];
+    if (slot === 'armor') return window.HD_DATA.ARMORS || [];
+    if (slot === 'cape') return window.HD_DATA.CAPES || [];
+    if (slot === 'booster') return window.HD_DATA.BOOSTERS || [];
+    return [];
+  }
+  function getGearTemplate(slot, templateId) {
+    const list = getSlotTemplates(slot);
+    return list.find(x => x.id === templateId) || list[0];
+  }
+  function getGearItem(uid) {
+    return (save.gearBag || []).find(g => g.uid === uid) || null;
+  }
+  function getEquippedGearItem(slot) {
+    const uid = save.equippedGearUid && save.equippedGearUid[slot];
+    const found = uid ? getGearItem(uid) : null;
+    if (found) return found;
+    return (save.gearBag || []).find(g => g.slot === slot) || null;
+  }
+  function getSlotLevel(slot) {
+    return (save.slotLevels && save.slotLevels[slot]) || 0;
+  }
   function getEquippedSkin() {
     return window.HD_DATA.SKINS.find(x => x.id === save.equippedSkin) || window.HD_DATA.SKINS[0];
   }
   function getEquippedWeapon() {
+    const g = getEquippedGearItem('weapon');
+    if (g) return getGearTemplate('weapon', g.templateId);
     return window.HD_DATA.WEAPONS.find(x => x.id === save.equippedWeapon) || window.HD_DATA.WEAPONS[0];
   }
   function getEquippedArmor() {
+    const g = getEquippedGearItem('armor');
+    if (g) return getGearTemplate('armor', g.templateId);
     return window.HD_DATA.ARMORS.find(x => x.id === save.equippedArmor) || window.HD_DATA.ARMORS[0];
   }
   function getEquippedCape() {
+    const g = getEquippedGearItem('cape');
+    if (g) return getGearTemplate('cape', g.templateId);
     return window.HD_DATA.CAPES.find(x => x.id === save.equippedCape) || window.HD_DATA.CAPES[0];
+  }
+  function getEquippedBooster() {
+    const g = getEquippedGearItem('booster');
+    if (g) return getGearTemplate('booster', g.templateId);
+    return (window.HD_DATA.BOOSTERS && window.HD_DATA.BOOSTERS[0]) || { id: 'bst_pod', name: 'Hellpod Opt.', short: 'HELLPOD', icon: 'orbital', color: '#ffe81f', atkPct: 0.08, startShield: 16 };
+  }
+
+  function getGearPerkBonuses(item) {
+    const b = { atkPct: 0, hpPct: 0, def: 0, spd: 0, crit: 0, critDmg: 0, stratPower: 0, chargePct: 0, ragePct: 0, startShield: 0, startCharge: 0, lootPct: 0, expPct: 0, shred: 0, waveHeal: 0 };
+    if (!item) return b;
+    const rar = getRarityDef(item.rarity);
+    const rk = rar.rank || 0;
+    if (rk < 2) return b;
+    const tid = item.templateId;
+    if (tid === 'liberator') { b.critDmg += rk === 2 ? 0.10 : (rk === 3 ? 0.18 : 0.25); if (rk >= 3) b.atkPct += rk === 3 ? 0.12 : 0.22; if (rk >= 4) b.spd += 15; }
+    else if (tid === 'breaker') { b.shred += rk === 2 ? 0.12 : (rk === 3 ? 0.20 : 0.35); if (rk >= 3) b.atkPct += rk === 3 ? 0.15 : 0.25; }
+    else if (tid === 'scorcher') { b.stratPower += rk === 2 ? 0.15 : (rk === 3 ? 0.25 : 0.40); if (rk >= 3) b.chargePct += rk === 3 ? 0.15 : 0.25; }
+    else if (tid === 'railgun') { b.critDmg += rk === 2 ? 0.15 : (rk === 3 ? 0.28 : 0.45); if (rk >= 2) b.shred += 0.10; if (rk >= 3) b.atkPct += rk === 3 ? 0.12 : 0.20; }
+    else if (tid === 'sickle') { b.spd += rk === 2 ? 15 : (rk === 3 ? 25 : 40); if (rk >= 3) b.crit += rk === 3 ? 0.12 : 0.15; if (rk >= 4) b.atkPct += 0.18; }
+    else if (tid === 'dominator') { b.atkPct += rk === 2 ? 0.14 : (rk === 3 ? 0.22 : 0.34); if (rk >= 3) b.shred += rk === 3 ? 0.20 : 0.35; }
+    else if (tid === 'arm_b01') { b.startShield += rk === 2 ? 15 : (rk === 3 ? 30 : 55); if (rk >= 3) b.hpPct += rk === 3 ? 0.08 : 0.18; }
+    else if (tid === 'arm_hero') { b.startShield += rk === 2 ? 20 : (rk === 3 ? 40 : 70); if (rk >= 3) b.def += rk === 3 ? 4 : 9; }
+    else if (tid === 'arm_heavy') { b.hpPct += rk === 2 ? 0.12 : (rk === 3 ? 0.22 : 0.35); if (rk >= 3) b.def += rk === 3 ? 5 : 10; }
+    else if (tid === 'arm_exo') { b.atkPct += rk === 2 ? 0.08 : (rk === 3 ? 0.15 : 0.25); if (rk >= 3) b.startShield += rk === 3 ? 25 : 50; }
+    else if (tid === 'arm_medic') { b.waveHeal += rk === 2 ? 14 : (rk === 3 ? 28 : 50); if (rk >= 3) b.hpPct += rk === 3 ? 0.15 : 0.25; }
+    else if (tid === 'arm_scout') { b.spd += rk === 2 ? 15 : (rk === 3 ? 28 : 45); if (rk >= 3) b.crit += rk === 3 ? 0.08 : 0.15; }
+    else if (tid === 'cape_foe') { b.lootPct += rk === 2 ? 0.10 : (rk === 3 ? 0.20 : 0.35); if (rk >= 3) b.crit += rk === 3 ? 0.06 : 0.12; }
+    else if (tid === 'cape_creek') { b.critDmg += rk === 2 ? 0.15 : (rk === 3 ? 0.28 : 0.45); if (rk >= 3) b.atkPct += rk === 3 ? 0.08 : 0.16; }
+    else if (tid === 'cape_bast') { b.startShield += rk === 2 ? 22 : (rk === 3 ? 45 : 75); if (rk >= 3) b.hpPct += rk === 3 ? 0.10 : 0.20; }
+    else if (tid === 'cape_tyr') { b.stratPower += rk === 2 ? 0.12 : (rk === 3 ? 0.24 : 0.40); if (rk >= 3) b.atkPct += rk === 3 ? 0.10 : 0.18; }
+    else if (tid === 'cape_bot') { b.stratPower += rk === 2 ? 0.18 : (rk === 3 ? 0.32 : 0.50); if (rk >= 4) b.chargePct += 0.20; }
+    else if (tid === 'cape_eagle') { b.ragePct += rk === 2 ? 0.15 : (rk === 3 ? 0.28 : 0.45); if (rk >= 3) b.spd += rk === 3 ? 15 : 30; }
+    else if (tid === 'bst_pod') { b.startCharge += rk === 2 ? 0.10 : (rk === 3 ? 0.25 : 0.45); if (rk >= 3) b.atkPct += rk === 3 ? 0.10 : 0.18; }
+    else if (tid === 'bst_vit') { b.hpPct += rk === 2 ? 0.12 : (rk === 3 ? 0.24 : 0.38); if (rk >= 3) b.def += rk === 3 ? 5 : 10; }
+    else if (tid === 'bst_stam') { b.spd += rk === 2 ? 16 : (rk === 3 ? 30 : 48); if (rk >= 3) b.expPct += rk === 3 ? 0.15 : 0.25; }
+    else if (tid === 'bst_muscle') { b.atkPct += rk === 2 ? 0.12 : (rk === 3 ? 0.22 : 0.35); if (rk >= 3) b.critDmg += rk === 3 ? 0.20 : 0.35; }
+    else if (tid === 'bst_uav') { b.lootPct += rk === 2 ? 0.18 : (rk === 3 ? 0.35 : 0.55); if (rk >= 3) b.crit += rk === 3 ? 0.08 : 0.15; }
+    else if (tid === 'bst_infuse') { b.ragePct += rk === 2 ? 0.18 : (rk === 3 ? 0.35 : 0.55); if (rk >= 3) b.waveHeal += rk === 3 ? 25 : 45; }
+    return b;
   }
 
   function getLoadoutStats() {
     const sk = getEquippedSkin();
+    const wpItem = getEquippedGearItem('weapon');
+    const arItem = getEquippedGearItem('armor');
+    const cpItem = getEquippedGearItem('cape');
+    const bsItem = getEquippedGearItem('booster');
     const wp = getEquippedWeapon();
     const ar = getEquippedArmor();
     const cp = getEquippedCape();
+    const bs = getEquippedBooster();
 
     const coreRk = getEffectiveSkillRank('core_se');
     const bDmgRk = getEffectiveSkillRank('b_dmg');
@@ -523,41 +667,56 @@ window.HD_ENGINE = (() => {
     const lPts = getBranchRanks('logistics');
     const apexMult = apexRk > 0 ? 1.15 : 1.0;
 
-    const wpMult = 1 + (save.gearLevels[wp.id] || 0) * 0.12;
-    const arMult = 1 + (save.gearLevels[ar.id] || 0) * 0.12;
-    const cpMult = 1 + (save.gearLevels[cp.id] || 0) * 0.12;
-    const dmgMult = (1 + coreRk * 0.08 + bDmgRk * 0.12 + bCdmgRk * 0.08 + bPierceRk * 0.10 + (bPts >= 10 ? 0.12 : 0))
+    const wpRar = getRarityDef(wpItem ? wpItem.rarity : 'common');
+    const arRar = getRarityDef(arItem ? arItem.rarity : 'common');
+    const cpRar = getRarityDef(cpItem ? cpItem.rarity : 'common');
+    const bsRar = getRarityDef(bsItem ? bsItem.rarity : 'common');
+
+    const wpMult = (1 + getSlotLevel('weapon') * 0.12) * wpRar.mult;
+    const arMult = (1 + getSlotLevel('armor') * 0.12) * arRar.mult;
+    const cpMult = (1 + getSlotLevel('cape') * 0.12) * cpRar.mult;
+    const bsMult = (1 + getSlotLevel('booster') * 0.12) * bsRar.mult;
+
+    const perks = [wpItem, arItem, cpItem, bsItem].reduce((acc, it) => {
+      const p = getGearPerkBonuses(it);
+      Object.keys(acc).forEach(k => { acc[k] += p[k]; });
+      return acc;
+    }, { atkPct: 0, hpPct: 0, def: 0, spd: 0, crit: 0, critDmg: 0, stratPower: 0, chargePct: 0, ragePct: 0, startShield: 0, startCharge: 0, lootPct: 0, expPct: 0, shred: 0, waveHeal: 0 });
+
+    const dmgMult = (1 + coreRk * 0.08 + bDmgRk * 0.12 + bCdmgRk * 0.08 + bPierceRk * 0.10 + (bPts >= 10 ? 0.12 : 0) + (bs.atkPct || 0) * bsMult + perks.atkPct)
       * (ar.id === 'arm_exo' ? 1.10 : 1) * apexMult;
     const atk = Math.round((Math.round(wp.atk * wpMult) + sk.bonusAtk) * dmgMult);
-    const maxHp = Math.round((Math.round(ar.hp * arMult) + sk.bonusHp + coreRk * 15 + lHpRk * 25 + (lPts >= 5 ? 20 : 0)) * apexMult);
-    const def = Math.round((Math.round(ar.def * arMult) + lDefRk * 3) * apexMult);
-    const critChance = Math.min(0.90, wp.crit * wpMult + sk.bonusCrit + cp.crit * cpMult + bCritRk * 0.07 + xCyberRk * 0.08);
-    const critMult = 1.75 + bCdmgRk * 0.25 + (bPts >= 5 ? 0.15 : 0);
-    const expMult = sk.expMult * cp.expMult * (1 + lExpRk * 0.15);
-    const stratPower = 1 + oPowerRk * 0.20 + (getEffectiveSkillRank('k_orbital') > 0 ? 0.25 : 0) + (oPts >= 5 ? 0.15 : 0);
-    const chargeMult = (1 + oChargeRk * 0.12) * (wp.id === 'scorcher' ? 1.3 : 1) * sk.rageMult;
-    const rageMult = sk.rageMult * (1 + bRageRk * 0.15);
-    const startShield = (ar.id === 'arm_hero' ? 15 : 0) + (cp.id === 'cape_bast' ? 20 : 0) + lDefRk * 16;
-    const startCharge = oStartRk * 0.25;
-    const lootMult = 1 + lLootRk * 0.25;
+    const hpPctMult = (1 + (bs.hpPct || 0) * bsMult + perks.hpPct) * apexMult;
+    const maxHp = Math.round((Math.round(ar.hp * arMult) + sk.bonusHp + coreRk * 15 + lHpRk * 25 + (lPts >= 5 ? 20 : 0)) * hpPctMult);
+    const def = Math.round((Math.round(ar.def * arMult) + Math.round((bs.def || 0) * bsMult) + lDefRk * 3 + perks.def) * apexMult);
+    const critChance = Math.min(0.92, wp.crit * (1 + getSlotLevel('weapon') * 0.04) * (1 + wpRar.rank * 0.08) + sk.bonusCrit + cp.crit * (1 + getSlotLevel('cape') * 0.06) * (1 + cpRar.rank * 0.12) + (bs.crit || 0) * (1 + bsRar.rank * 0.12) + bCritRk * 0.07 + xCyberRk * 0.08 + perks.crit);
+    const critMult = 1.75 + bCdmgRk * 0.25 + (bPts >= 5 ? 0.15 : 0) + (bs.critDmg || 0) * bsMult + perks.critDmg;
+    const expMult = sk.expMult * cp.expMult * (bs.expMult || 1) * (1 + lExpRk * 0.15 + perks.expPct);
+    const stratPower = 1 + oPowerRk * 0.20 + (getEffectiveSkillRank('k_orbital') > 0 ? 0.25 : 0) + (oPts >= 5 ? 0.15 : 0) + (cp.stratBonus || 0) * cpRar.mult + perks.stratPower;
+    const chargeMult = (1 + oChargeRk * 0.12 + perks.chargePct) * (wp.id === 'scorcher' ? 1.3 : 1) * sk.rageMult;
+    const rageMult = sk.rageMult * (1 + bRageRk * 0.15 + (cp.rageBonus || 0) + (bs.rageBonus || 0) + perks.ragePct);
+    const startShield = Math.round((ar.id === 'arm_hero' ? 18 : 0) * arRar.mult + (cp.id === 'cape_bast' ? 22 : 0) * cpRar.mult + (bs.startShield || 0) * bsMult + lDefRk * 16 + perks.startShield);
+    const startCharge = Math.min(0.95, oStartRk * 0.25 + perks.startCharge);
+    const lootMult = 1 + lLootRk * 0.25 + (bs.lootBonus || 0) * (1 + bsRar.rank * 0.15) + perks.lootPct;
 
-    // Speed system: 100 default for Helldiver (+ skin/talent/hybrid/apex bonuses)
     const skinSpd = sk.id === 'arc' ? 25 : (sk.id === 'pyro' ? 15 : (sk.id === 'medic' ? 10 : 0));
-    const spd = Math.round((100 + skinSpd + bCritRk * 15 + lExpRk * 25 + xAegisRk * 18 + (lPts >= 10 ? 15 : 0)) * apexMult);
+    const gearSpd = Math.round((wp.spdBonus || 0) + (ar.spdBonus || 0) + (cp.spdBonus || 0) + (bs.spdBonus || 0) * (1 + bsRar.rank * 0.15) + perks.spd);
+    const spd = Math.round((100 + skinSpd + gearSpd + bCritRk * 15 + lExpRk * 25 + xAegisRk * 18 + (lPts >= 10 ? 15 : 0)) * apexMult);
 
     const sentryHpMult = 1 + oSentryRk * 0.40;
     const sentryAtkMult = 1 + oSentryRk * 0.30 + oRoverRk * 0.25 + (oPts >= 5 ? 0.15 : 0);
     const sentrySpdBonus = oSentryRk * 25 + oRoverRk * 15;
-    const armorShredBonus = bPierceRk * 0.22 + (bPts >= 10 ? 0.15 : 0);
+    const armorShredBonus = bPierceRk * 0.22 + (bPts >= 10 ? 0.15 : 0) + (wp.id === 'dominator' ? 0.25 : 0) + (bs.shred || 0) + perks.shred;
     const droneAtkMult = 1 + oRoverRk * 0.25 + (oPts >= 5 ? 0.15 : 0);
     const droneSpdBonus = oRoverRk * 15;
     const seafPowerMult = 1 + lSquadRk * 0.30 + (lPts >= 10 ? 0.25 : 0);
     const diveShieldMult = 1 + lSquadRk * 0.25 + (lPts >= 5 ? 0.20 : 0);
+    const waveHeal = Math.round((ar.waveHeal || 0) * arRar.mult + (bs.waveHeal || 0) * bsRar.mult + perks.waveHeal);
 
     return {
       atk, maxHp, def, spd, critChance, critMult, expMult, stratPower, chargeMult, rageMult,
       startShield, startCharge, lootMult, sentryHpMult, sentryAtkMult, sentrySpdBonus,
-      armorShredBonus, droneAtkMult, droneSpdBonus, seafPowerMult, diveShieldMult,
+      armorShredBonus, droneAtkMult, droneSpdBonus, seafPowerMult, diveShieldMult, waveHeal,
       stratCritChance: xCyberRk * 0.25,
       stratShieldGain: xAegisRk * 18,
       startWaveRage: oPts >= 10 ? 25 : 0,
@@ -565,7 +724,8 @@ window.HD_ENGINE = (() => {
       hasOverdrive: getEffectiveSkillRank('k_overdrive') > 0,
       hasOrbitalProto: getEffectiveSkillRank('k_orbital') > 0,
       hasUndying: getEffectiveSkillRank('k_undying') > 0,
-      skin: sk, weapon: wp, armor: ar, cape: cp
+      skin: sk, weapon: wp, armor: ar, cape: cp, booster: bs,
+      equippedItems: { weapon: wpItem, armor: arItem, cape: cpItem, booster: bsItem }
     };
   }
 
@@ -692,6 +852,221 @@ window.HD_ENGINE = (() => {
     const diffSuperBonus = (diff.id === 'helldive' && lv >= 3) ? 2 : 0;
     const sup = (baseSuper > 0 || diffSuperBonus > 0) ? Math.max(1, Math.round((baseSuper + diffSuperBonus) * (diff.id === 'helldive' ? 1.25 : 1))) : 0;
     return { common, rare, super: sup };
+  }
+
+  // ==================== GACHA SUPPLY CRATES & MOBILE EQUIPMENT SYSTEM (v0.9.24) ====================
+  function getStageCrateDrops(stage, diffOpt) {
+    const st = stage || window.HD_DATA.STAGES[0];
+    const diff = diffOpt || getDifficulty();
+    const lv = st.level || 1;
+    let std = lv >= 3 ? 2 : 1;
+    let sup = 0;
+    let supChance = 0;
+    if (diff.id === 'helldive') {
+      std = 2;
+      sup = lv >= 5 ? 2 : 1;
+    } else if (diff.id === 'hard') {
+      std = 2;
+      if (lv >= 3) sup = 1;
+      else supChance = 0.35;
+    } else {
+      if (lv >= 6) sup = 1;
+      else if (lv >= 4) supChance = 0.30;
+    }
+    return { std, super: sup, supChance };
+  }
+
+  function getSlotUpgradeCost(slot) {
+    const lv = getSlotLevel(slot);
+    const req = 75 + lv * 55;
+    if (lv < 4) {
+      return { req, smp: 2 + lv * 2, rare: 0, super: 0, tierHint: 'Common', maxed: false };
+    } else if (lv < 7) {
+      return { req, smp: 6 + (lv - 4) * 2, rare: 2 + (lv - 4) * 2, super: 0, tierHint: 'Rare (Stg 3+/HARD)', maxed: false };
+    } else {
+      return { req, smp: 0, rare: 5 + (lv - 7) * 2, super: 2 + (lv - 7), tierHint: 'Super (Stg 6+/HD)', maxed: lv >= 10 };
+    }
+  }
+
+  function upgradeSlot(slot) {
+    const lv = getSlotLevel(slot);
+    if (lv >= 10) return false;
+    const cost = getSlotUpgradeCost(slot);
+    if (save.req < cost.req || save.samples < cost.smp || (save.samplesRare || 0) < cost.rare || (save.samplesSuper || 0) < cost.super) return false;
+    save.req -= cost.req;
+    save.samples -= cost.smp;
+    save.samplesRare = Math.max(0, (save.samplesRare || 0) - cost.rare);
+    save.samplesSuper = Math.max(0, (save.samplesSuper || 0) - cost.super);
+    save.slotLevels[slot] = lv + 1;
+    persist();
+    return true;
+  }
+
+  function previewLoadoutWithGearUid(uid) {
+    const item = getGearItem(uid);
+    if (!item) return getLoadoutStats();
+    const prevUid = save.equippedGearUid[item.slot];
+    save.equippedGearUid[item.slot] = uid;
+    const st = getLoadoutStats();
+    save.equippedGearUid[item.slot] = prevUid;
+    return st;
+  }
+
+  function equipGearUid(uid) {
+    const item = getGearItem(uid);
+    if (!item) return false;
+    save.equippedGearUid[item.slot] = uid;
+    if (item.slot === 'weapon') save.equippedWeapon = item.templateId;
+    else if (item.slot === 'armor') save.equippedArmor = item.templateId;
+    else if (item.slot === 'cape') save.equippedCape = item.templateId;
+    persist();
+    return true;
+  }
+
+  function autoEquipBest() {
+    let changed = false;
+    ['weapon', 'armor', 'cape', 'booster'].forEach(slot => {
+      const candidates = (save.gearBag || []).filter(g => g.slot === slot);
+      if (candidates.length === 0) return;
+      let bestUid = save.equippedGearUid[slot];
+      let bestCp = getCombatPower();
+      candidates.forEach(g => {
+        const cp = getCombatPower(previewLoadoutWithGearUid(g.uid));
+        if (cp > bestCp) { bestCp = cp; bestUid = g.uid; }
+      });
+      if (bestUid && bestUid !== save.equippedGearUid[slot]) {
+        equipGearUid(bestUid);
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  function getMergeMaterials(uid) {
+    const item = getGearItem(uid);
+    if (!item) return [];
+    const rar = getRarityDef(item.rarity);
+    if (rar.rank >= 4) return [];
+    return (save.gearBag || []).filter(g =>
+      g.uid !== uid &&
+      g.slot === item.slot &&
+      g.rarity === item.rarity &&
+      save.equippedGearUid[g.slot] !== g.uid
+    );
+  }
+
+  function canMergeGear(uid) {
+    return getMergeMaterials(uid).length >= 2;
+  }
+
+  function mergeGear(uid) {
+    const item = getGearItem(uid);
+    if (!item) return null;
+    const rar = getRarityDef(item.rarity);
+    if (rar.rank >= 4) return null;
+    const mats = getMergeMaterials(uid);
+    if (mats.length < 2) return null;
+    const nextRar = window.HD_DATA.RARITIES.find(r => r.rank === rar.rank + 1);
+    if (!nextRar) return null;
+    const consumeUids = [mats[0].uid, mats[1].uid];
+    save.gearBag = save.gearBag.filter(g => !consumeUids.includes(g.uid));
+    item.rarity = nextRar.id;
+    persist();
+    return { item, nextRar };
+  }
+
+  function mergeAllGear() {
+    let count = 0;
+    ['common', 'rare'].forEach(rarId => {
+      ['weapon', 'armor', 'cape', 'booster'].forEach(slot => {
+        let safety = 50;
+        while (safety-- > 0) {
+          const stack = (save.gearBag || []).filter(g => g.slot === slot && g.rarity === rarId);
+          if (stack.length < 3) break;
+          const base = stack.find(g => save.equippedGearUid[slot] === g.uid) || stack[0];
+          const res = mergeGear(base.uid);
+          if (!res) break;
+          count++;
+        }
+      });
+    });
+    return count;
+  }
+
+  function salvageGear(uid) {
+    const item = getGearItem(uid);
+    if (!item) return null;
+    if (save.equippedGearUid[item.slot] === uid) return null;
+    const rar = getRarityDef(item.rarity);
+    save.gearBag = save.gearBag.filter(g => g.uid !== uid);
+    save.req += rar.salvageReq;
+    save.samples += rar.salvageSmp;
+    save.samplesRare = (save.samplesRare || 0) + rar.salvageRare;
+    save.samplesSuper = (save.samplesSuper || 0) + rar.salvageSuper;
+    persist();
+    return { req: rar.salvageReq, smp: rar.salvageSmp, rare: rar.salvageRare, super: rar.salvageSuper };
+  }
+
+  function rollSingleCrateItem(crateType) {
+    const cfg = (window.HD_DATA.CRATES && window.HD_DATA.CRATES[crateType]) || window.HD_DATA.CRATES.std;
+    save.pity[crateType] = (save.pity[crateType] || 0) + 1;
+    let rarityId = 'common';
+    if (save.pity[crateType] >= cfg.pityEvery) {
+      rarityId = cfg.pityMinRarity;
+      save.pity[crateType] = 0;
+    } else {
+      const r = Math.random();
+      let acc = 0;
+      const order = ['mythic', 'legendary', 'epic', 'rare', 'common'];
+      for (let i = 0; i < order.length; i++) {
+        const k = order[i];
+        acc += cfg.rates[k] || 0;
+        if (r <= acc) { rarityId = k; break; }
+      }
+      const minRank = getRarityDef(cfg.pityMinRarity).rank;
+      if (getRarityDef(rarityId).rank >= minRank) save.pity[crateType] = 0;
+    }
+    const slots = ['weapon', 'armor', 'cape', 'booster'];
+    const slot = slots[Math.floor(Math.random() * slots.length)];
+    const pool = getSlotTemplates(slot);
+    const tpl = pool[Math.floor(Math.random() * pool.length)];
+    const hadBefore = (save.gearBag || []).some(g => g.slot === slot && g.templateId === tpl.id && getRarityDef(g.rarity).rank >= getRarityDef(rarityId).rank);
+    const uid = `g_${slot}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const item = { uid, slot, templateId: tpl.id, rarity: rarityId };
+    save.gearBag.push(item);
+    save.totalCratesOpened = (save.totalCratesOpened || 0) + 1;
+    const curCp = getCombatPower();
+    const newCp = getCombatPower(previewLoadoutWithGearUid(uid));
+    return {
+      item,
+      tpl,
+      rarityDef: getRarityDef(rarityId),
+      isNew: !hadBefore,
+      cpDiff: newCp - curCp
+    };
+  }
+
+  function openCrate(crateType, countOpt) {
+    const avail = (save.boxes && save.boxes[crateType]) || 0;
+    const count = Math.min(avail, Math.max(1, countOpt || 1));
+    if (count <= 0) return [];
+    save.boxes[crateType] -= count;
+    const pulls = [];
+    for (let i = 0; i < count; i++) {
+      pulls.push(rollSingleCrateItem(crateType));
+    }
+    pulls.sort((a, b) => b.rarityDef.rank - a.rarityDef.rank);
+    persist();
+    return pulls;
+  }
+
+  function buyCrateWithReq(crateType) {
+    const cfg = window.HD_DATA.CRATES && window.HD_DATA.CRATES[crateType];
+    if (!cfg || save.req < cfg.costReq) return false;
+    save.req -= cfg.costReq;
+    save.boxes[crateType] = (save.boxes[crateType] || 0) + 1;
+    persist();
+    return true;
   }
 
   function getTodayKey() {
@@ -963,10 +1338,13 @@ window.HD_ENGINE = (() => {
       lockedTargetUid: null,
       activeEvent: null,
       stratagems,
+      waveHeal: st.waveHeal || 0,
       earnedReq: 0,
       earnedSamples: 0,
       earnedRare: 0,
       earnedSuper: 0,
+      earnedBoxesStd: 0,
+      earnedBoxesSuper: 0,
       ended: false,
       victory: false,
       feed: [
@@ -1462,12 +1840,16 @@ window.HD_ENGINE = (() => {
     }
 
     const expRes = gainExp(12);
-    const pool = window.HD_DATA.ADVENTURE_EVENTS;
+    const allEvs = window.HD_DATA.ADVENTURE_EVENTS;
+    const rareEvs = allEvs.filter(e => e.isRare);
+    const normalEvs = allEvs.filter(e => !e.isRare);
+    const rareChance = 0.14 + (run.difficulty && run.difficulty.id === 'helldive' ? 0.06 : (run.difficulty && run.difficulty.id === 'hard' ? 0.03 : 0));
+    const pool = (rareEvs.length > 0 && rfn() < rareChance) ? rareEvs : normalEvs;
     const ev = pool[Math.floor(rfn() * pool.length)];
     run.activeEvent = ev;
     run.feed.push({
       day: run.day,
-      type: 'event',
+      type: ev.isRare ? 'victory' : 'event',
       title: ev.title,
       text: `${ev.text} (+${expRes.gained} EXP)`
     });
@@ -1618,6 +2000,57 @@ window.HD_ENGINE = (() => {
       run.phase = 'combat';
       spawnWave(run.waveIdx, bountyWave);
       run.feed.push({ day: run.day, type: 'combat', title: 'ELITE BOUNTY ENGAGED!', text: 'Defeat the Elite Squad for +65 REQ, +4 SMP & massive EXP!' });
+      return { choice: ch, leveled: false, startedCombat: true };
+    } else if (ch.effect === 'rare_crate_vault') {
+      bonusExp = 30;
+      run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+      const gotSuper = Math.random() < 0.35;
+      if (gotSuper) run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
+      run.feed.push({ day: run.day, type: 'victory', title: gotSuper ? 'JACKPOT SUPER VAULT!' : 'SUPPLY CRATE SECURED!', text: gotSuper ? 'Extracted +1📦 Standard Crate & BONUS +1🎁 Super Armory Crate!' : 'Extracted +1📦 Standard Supply Crate!' });
+      const expRes = gainExp(bonusExp);
+      saveRunSnapshot();
+      return { choice: ch, leveled: expRes.leveled || run.pendingLevelUps > 0, jackpot: gotSuper };
+    } else if (ch.effect === 'rare_crate_safe') {
+      bonusExp = 25;
+      run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+      healPlayer(35);
+    } else if (ch.effect === 'rare_crate_grab') {
+      bonusExp = 25;
+      run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+    } else if (ch.effect === 'rare_crate_req') {
+      bonusExp = 25;
+      run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+      run.earnedReq += 35;
+    } else if (ch.effect === 'rare_crate_gamble') {
+      if (Math.random() < 0.65) {
+        bonusExp = 35;
+        run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
+        run.feed.push({ day: run.day, type: 'victory', title: 'SUPER CRATE OVERRIDE SUCCESS!', text: 'Bypassed plasma lock! Secured +1🎁 Super Earth Armory Crate!' });
+        const expRes = gainExp(bonusExp);
+        saveRunSnapshot();
+        return { choice: ch, leveled: expRes.leveled || run.pendingLevelUps > 0, jackpot: true };
+      } else {
+        bonusExp = 25;
+        run.hp = Math.max(1, run.hp - 18);
+        run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+        run.feed.push({ day: run.day, type: 'combat', title: 'PLASMA SURGE (-18 HP)', text: 'Took shock damage, but still grabbed +1📦 Standard Supply Crate!' });
+        const expRes = gainExp(bonusExp);
+        saveRunSnapshot();
+        return { choice: ch, leveled: expRes.leveled || run.pendingLevelUps > 0 };
+      }
+    } else if (ch.effect === 'rare_armory_fight') {
+      const refW = run.stage.waves[Math.min(run.stage.waves.length - 2, Math.max(1, run.waveIdx + 1))];
+      const armoryWave = {
+        name: 'ARMORY POD GUARD',
+        rewardReq: 60,
+        rewardSmp: 3,
+        isBounty: true,
+        guaranteedSuperBox: true,
+        units: refW.units.map(u => ({ ...u, hp: Math.round(u.hp * 1.18), exp: Math.round((u.exp || 30) * 1.5) }))
+      };
+      run.phase = 'combat';
+      spawnWave(run.waveIdx, armoryWave);
+      run.feed.push({ day: run.day, type: 'combat', title: 'ARMORY GUARD ENGAGED!', text: 'Eliminate the guards to claim a guaranteed +1🎁 Super Earth Armory Crate!' });
       return { choice: ch, leveled: false, startedCombat: true };
     }
 
@@ -2146,12 +2579,22 @@ window.HD_ENGINE = (() => {
     const extraSmpTxt = (rareGain > 0 ? ` +${rareGain}🟠` : '') + (superGain > 0 ? ` +${superGain}🟣` : '');
     run.enemies = [];
 
+    if (run.waveHeal > 0) healPlayer(run.waveHeal);
+
     if (run.mode === 'endless') {
       if (run.endlessWave > (save.bestEndlessWave || 0)) {
         save.bestEndlessWave = run.endlessWave;
         persist();
       }
       healPlayer(Math.round(run.maxHp * 0.14));
+      let boxTxt = '';
+      if (run.endlessWave % 10 === 0) {
+        run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
+        boxTxt = ' +1🎁 SUPER CRATE!';
+      } else if (run.endlessWave % 5 === 0) {
+        run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+        boxTxt = ' +1📦 SUPPLY CRATE!';
+      }
       if (run.waveDef.isBoss) {
         run.pendingLevelUps += 1;
       }
@@ -2160,8 +2603,9 @@ window.HD_ENGINE = (() => {
         day: run.day,
         type: 'victory',
         title: `WAVE ${run.endlessWave} CLEARED!`,
-        text: `Earned +${reqGain} REQ & +${smpGain}🟢${extraSmpTxt}.${run.waveDef.isBoss ? ' BOSS BONUS: Free Skill Draft!' : ''}`
+        text: `Earned +${reqGain} REQ & +${smpGain}🟢${extraSmpTxt}.${boxTxt}${run.waveDef.isBoss ? ' BOSS BONUS: Free Skill Draft!' : ''}`
       });
+      saveRunSnapshot();
       return { finished: false, reqGain, smpGain };
     }
 
@@ -2170,16 +2614,27 @@ window.HD_ENGINE = (() => {
       return { finished: true, reqGain, smpGain };
     }
     let eliteBonus = false;
-    if (run.waveDef.isEliteWave && Math.random() < 0.55) {
-      run.pendingLevelUps += 1;
-      eliteBonus = true;
+    let waveBoxTxt = '';
+    if (run.waveDef.guaranteedSuperBox) {
+      run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
+      waveBoxTxt = ' +1🎁 SUPER CRATE!';
+    } else if (run.waveDef.isEliteWave) {
+      if (Math.random() < 0.55) {
+        run.pendingLevelUps += 1;
+        eliteBonus = true;
+      }
+      const boxRate = (run.difficulty && run.difficulty.id !== 'cadet') ? 0.40 : 0.25;
+      if (Math.random() < boxRate) {
+        run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+        waveBoxTxt = ' +1📦 CRATE!';
+      }
     }
     run.phase = 'adventure';
     run.feed.push({
       day: run.day,
       type: 'victory',
       title: `${run.waveDef.name.toUpperCase()} CLEARED!`,
-      text: `Earned +${reqGain} REQ & +${smpGain}🟢${extraSmpTxt}.${eliteBonus ? ' ELITE DROP: Bonus Skill Draft!' : ''}`
+      text: `Earned +${reqGain} REQ & +${smpGain}🟢${extraSmpTxt}.${waveBoxTxt}${eliteBonus ? ' ELITE DROP: Bonus Skill Draft!' : ''}`
     });
     saveRunSnapshot();
     return { finished: false, reqGain, smpGain };
@@ -2192,11 +2647,14 @@ window.HD_ENGINE = (() => {
 
     if (victory) {
       const drops = getStageSampleDrops(run.stage, run.difficulty);
+      const crateDrops = getStageCrateDrops(run.stage, run.difficulty);
       run.earnedReq += Math.round(run.stage.reqReward * run.lootMult);
       run.earnedSamples += drops.common;
       run.earnedRare = (run.earnedRare || 0) + drops.rare;
       run.earnedSuper = (run.earnedSuper || 0) + drops.super;
       if (run.mode === 'daily') {
+        run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 2;
+        run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
         if (save.dailyClearedDate !== run.dailyDate) {
           save.dailyClearedDate = run.dailyDate;
           run.earnedReq += 250;
@@ -2206,6 +2664,10 @@ window.HD_ENGINE = (() => {
           run.dailyFirstClear = true;
         }
       } else if (run.mode === 'campaign') {
+        run.earnedBoxesStd = (run.earnedBoxesStd || 0) + crateDrops.std;
+        let supWon = crateDrops.super;
+        if (crateDrops.supChance > 0 && Math.random() < crateDrops.supChance) supWon += 1;
+        run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + supWon;
         if (!save.clearedStages.includes(run.stage.id)) {
           save.clearedStages.push(run.stage.id);
         }
@@ -2218,6 +2680,9 @@ window.HD_ENGINE = (() => {
     save.samples += run.earnedSamples;
     save.samplesRare = (save.samplesRare || 0) + (run.earnedRare || 0);
     save.samplesSuper = (save.samplesSuper || 0) + (run.earnedSuper || 0);
+    save.boxes = save.boxes || { std: 0, super: 0 };
+    save.boxes.std = (save.boxes.std || 0) + (run.earnedBoxesStd || 0);
+    save.boxes.super = (save.boxes.super || 0) + (run.earnedBoxesSuper || 0);
     clearRunSnapshot();
     persist();
   }
@@ -2226,7 +2691,9 @@ window.HD_ENGINE = (() => {
     getSave, getRun, livingEnemies, getPrimaryTarget, getLockedTarget, setLockedTarget, cycleLockedTarget,
     getSkillRank, getSkillCost, isSkillReqMet, isSkillActive, getEffectiveSkillRank, switchSkillBranch, getTotalSkillRanks, getTotalMaxRanks, getBranchRanks, previewSkillUpgrade, respecSkills, getSpeedInitiatives, canUpgradeSkill, upgradeSkill,
     getActiveSlot, listSaveSlots, switchSaveSlot, resetSaveSlot, exportSaveCode, importSaveCode, hasSavedRun, getSavedRunMeta, resumeSavedRun, clearRunSnapshot, saveRunSnapshot,
-    getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getLoadoutStats, getCombatPower, previewLoadoutWith,
+    getRarityDef, getSlotTemplates, getGearTemplate, getGearItem, getEquippedGearItem, getSlotLevel, getSlotUpgradeCost, upgradeSlot,
+    getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getEquippedBooster, getLoadoutStats, getCombatPower, previewLoadoutWith, previewLoadoutWithGearUid,
+    equipGearUid, autoEquipBest, canMergeGear, mergeGear, mergeAllGear, salvageGear, getStageCrateDrops, openCrate, buyCrateWithReq,
     buyOrEquip, buyOrToggleStratagem,
     setStratMode, toggleSpeed, getDifficulty, setDifficulty, selectStage, isStageUnlocked, isStageCleared,
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,

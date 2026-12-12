@@ -328,7 +328,7 @@ window.HD_DATA = {
   MISSIONS: [
     { id: 'm_s1',     title: 'First Drop',          desc: 'Clear Stage 1 (Crimsica Outskirts)',   reqReward: 120, smpReward: 5,  check: s => (s.clearedStages || []).includes('stage_1') },
     { id: 'm_syn',    title: 'Synergy Architect',   desc: 'Awaken any Build Synergy in a run',    reqReward: 150, smpReward: 6,  check: s => (s.synergiesAwakened || 0) >= 1 },
-    { id: 'm_gear3',  title: 'Master Armorer',      desc: 'Upgrade any Weapon/Armor/Cape to +3',  reqReward: 180, smpReward: 8,  check: s => Object.values(s.gearLevels || {}).some(v => v >= 3) },
+    { id: 'm_gear3',  title: 'Master Armorer',      desc: 'Upgrade any Weapon/Armor/Cape to +3',  reqReward: 180, smpReward: 8,  check: s => Object.values(s.slotLevels || s.gearLevels || {}).some(v => v >= 3) },
     { id: 'm_end10',  title: 'Endless Defender',    desc: 'Reach Wave 10 in Endless Defense',     reqReward: 260, smpReward: 12, check: s => (s.bestEndlessWave || 0) >= 10 },
     { id: 'm_daily',  title: 'Daily Patriot',       desc: 'Complete any Daily Operation',         reqReward: 220, smpReward: 10, check: s => !!s.dailyClearedDate },
     { id: 'm_hdive',  title: 'True Helldiver',      desc: 'Win any Stage on HELLDIVE difficulty', reqReward: 320, smpReward: 15, check: s => (s.helldiveWins || 0) >= 1 },
@@ -420,28 +420,83 @@ window.HD_DATA = {
     }
   ],
 
+  // Mobile-RPG 5-Tier Equipment Rarity System (v0.9.24 Gacha & Merge)
+  RARITIES: [
+    { id: 'common',    name: 'COMMON',    short: 'C',   rank: 0, mult: 1.00, color: '#94a3b8', bg: 'rgba(148,163,184,0.14)', salvageReq: 25,  salvageSmp: 1, salvageRare: 0, salvageSuper: 0, perkLabel: '' },
+    { id: 'rare',      name: 'RARE',      short: 'R',   rank: 1, mult: 1.30, color: '#38bdf8', bg: 'rgba(56,189,248,0.16)',  salvageReq: 55,  salvageSmp: 2, salvageRare: 1, salvageSuper: 0, perkLabel: '' },
+    { id: 'epic',      name: 'EPIC',      short: 'E',   rank: 2, mult: 1.72, color: '#c084fc', bg: 'rgba(192,132,252,0.18)', salvageReq: 110, salvageSmp: 3, salvageRare: 2, salvageSuper: 0, perkLabel: 'EPIC PERK' },
+    { id: 'legendary', name: 'LEGENDARY', short: 'L',   rank: 3, mult: 2.25, color: '#ffe81f', bg: 'rgba(255,232,31,0.20)',  salvageReq: 220, salvageSmp: 0, salvageRare: 5, salvageSuper: 1, perkLabel: 'LEGEND PERK' },
+    { id: 'mythic',    name: 'MYTHIC',    short: 'M',   rank: 4, mult: 3.00, color: '#f43f5e', bg: 'rgba(244,63,94,0.22)',   salvageReq: 400, salvageSmp: 0, salvageRare: 8, salvageSuper: 3, perkLabel: 'MYTHIC PERK' }
+  ],
+
+  // 2 Supply Crate Types (Earned from Stage Clear Replays, Rare Events, Elites & Endless!)
+  CRATES: {
+    std: {
+      id: 'std',
+      name: 'STANDARD SUPPLY CRATE',
+      short: 'STD CRATE',
+      badge: '📦',
+      color: '#38bdf8',
+      costReq: 250,
+      pityEvery: 15,
+      pityMinRarity: 'epic',
+      rates: { common: 0.58, rare: 0.31, epic: 0.095, legendary: 0.015, mythic: 0.0 },
+      rateText: '58% Common · 31% Rare · 9.5% Epic · 1.5% Legendary',
+      desc: 'Dropped by every Stage Clear (repeatable!), Rare Events & Elite Ambushes.'
+    },
+    super: {
+      id: 'super',
+      name: 'SUPER EARTH ARMORY CRATE',
+      short: 'SUPER CRATE',
+      badge: '🎁',
+      color: '#ffe81f',
+      costReq: 600,
+      pityEvery: 20,
+      pityMinRarity: 'legendary',
+      rates: { common: 0.0, rare: 0.44, epic: 0.38, legendary: 0.145, mythic: 0.035 },
+      rateText: '44% Rare · 38% Epic · 14.5% Legendary · 3.5% Mythic',
+      desc: 'Dropped by HARD/HELLDIVE clears, Stage 6+, Daily Op, Endless W10+ & Rare Vaults!'
+    }
+  },
+
   // Equipment Slot 1: Primary Weapons (Drives Helldiver's on-canvas Weapon Art & VFX!)
   WEAPONS: [
-    { id: 'liberator', name: 'AR-23 Liberator', short: 'LIBERATOR', icon: 'rifle',    spriteKey: 'wp_liberator', vfxType: 'liberator', muzzleColor: '#ffe81f', color: '#ffe81f', atk: 24, crit: 0.05, costReq: 0,   bonusText: 'Balanced assault rifle' },
-    { id: 'breaker',   name: 'SG-225 Breaker',  short: 'BREAKER',   icon: 'shotgun',  spriteKey: 'wp_breaker',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#ff8a1e', atk: 32, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range 3-pellet spread' },
-    { id: 'scorcher',  name: 'PLAS-1 Scorcher', short: 'SCORCHER',  icon: 'plasma',   spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#22d3ee', color: '#22d3ee', atk: 39, crit: 0.12, costReq: 220, bonusText: 'Plasma bolts +30% Strat charge' },
-    { id: 'railgun',   name: 'RS-422 Railgun',  short: 'RAILGUN',   icon: 'laserGun', spriteKey: 'wp_railgun',   vfxType: 'railgun',   muzzleColor: '#f43f5e', color: '#f43f5e', atk: 48, crit: 0.18, costReq: 360, bonusText: 'Armor-piercing rail beam + high crit' }
+    { id: 'liberator', name: 'AR-23 Liberator', short: 'LIBERATOR', icon: 'rifle',    spriteKey: 'wp_liberator', vfxType: 'liberator', muzzleColor: '#ffe81f', color: '#ffe81f', atk: 24, crit: 0.06, costReq: 0,   bonusText: 'Balanced assault rifle', epicPerk: '+10% Crit DMG', legPerk: '+12% ATK & +18% Crit DMG', mythicPerk: '+22% ATK, +25% Crit DMG & +15 SPD' },
+    { id: 'breaker',   name: 'SG-225 Breaker',  short: 'BREAKER',   icon: 'shotgun',  spriteKey: 'wp_breaker',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#ff8a1e', atk: 30, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range 3-pellet spread', epicPerk: '+12% Armor Shred', legPerk: '+15% ATK & +20% Armor Shred', mythicPerk: '+25% ATK & +35% Armor Shred' },
+    { id: 'scorcher',  name: 'PLAS-1 Scorcher', short: 'SCORCHER',  icon: 'plasma',   spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#22d3ee', color: '#22d3ee', atk: 34, crit: 0.11, costReq: 220, bonusText: 'Plasma bolts +30% Strat charge', epicPerk: '+15% Strat Power', legPerk: '+25% Strat Power & +15% Charge', mythicPerk: '+40% Strat Power & +25% Charge' },
+    { id: 'railgun',   name: 'RS-422 Railgun',  short: 'RAILGUN',   icon: 'laserGun', spriteKey: 'wp_railgun',   vfxType: 'railgun',   muzzleColor: '#f43f5e', color: '#f43f5e', atk: 39, crit: 0.16, costReq: 360, bonusText: 'Armor-piercing rail beam + high crit', epicPerk: '+15% Crit DMG & Shred', legPerk: '+28% Crit DMG & +12% ATK', mythicPerk: '+45% Crit DMG, +20% ATK & Piercing' },
+    { id: 'sickle',    name: 'LAS-16 Sickle',   short: 'SICKLE',    icon: 'laser',    spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#ffe81f', color: '#38bdf8', atk: 31, crit: 0.14, spdBonus: 18, costReq: 280, bonusText: 'Rapid laser pulse (+18 SPD & high Crit)', epicPerk: '+15 SPD', legPerk: '+25 SPD & +12% Crit', mythicPerk: '+40 SPD, +15% Crit & +18% ATK' },
+    { id: 'dominator', name: 'JAR-5 Dominator', short: 'DOMINATOR', icon: 'rifle',    spriteKey: 'wp_railgun',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#f59e0b', atk: 42, crit: 0.10, costReq: 340, bonusText: 'Jet-propelled heavy shells (+25% Shred)', epicPerk: '+14% ATK', legPerk: '+22% ATK & +20% Shred', mythicPerk: '+34% ATK & +35% Armor Shred' }
   ],
 
   // Equipment Slot 2: Tactical Armor
   ARMORS: [
-    { id: 'arm_b01',   name: 'B-01 Plate',      short: 'B-01',   icon: 'shield', color: '#ffe81f', hp: 110, def: 2, costReq: 0,   bonusText: 'Standard Super Earth plating' },
-    { id: 'arm_hero',  name: 'DP-40 Hero',      short: 'DP-40',  icon: 'shield', color: '#22d3ee', hp: 145, def: 4, costReq: 120, bonusText: '+15 starting Shield per fight' },
-    { id: 'arm_heavy', name: 'FS-23 Fortress',  short: 'FS-23',  icon: 'shield', color: '#34d399', hp: 195, def: 7, costReq: 240, bonusText: 'Heavy blast-resistant armor' },
-    { id: 'arm_exo',   name: 'SA-32 Exo-Suit',  short: 'SA-32',  icon: 'shield', color: '#ff8a1e', hp: 240, def: 9, costReq: 380, bonusText: '+10% ATK & heavy plating' }
+    { id: 'arm_b01',   name: 'B-01 Plate',      short: 'B-01',      icon: 'shield', color: '#ffe81f', hp: 115, def: 3, costReq: 0,   bonusText: 'Standard Super Earth plating', epicPerk: '+15 Shield/fight', legPerk: '+30 Shield & +8% HP', mythicPerk: '+55 Shield & +18% Max HP' },
+    { id: 'arm_hero',  name: 'DP-40 Hero',      short: 'DP-40',     icon: 'shield', color: '#22d3ee', hp: 145, def: 5, costReq: 120, bonusText: '+18 starting Shield per fight', epicPerk: '+20 Shield/fight', legPerk: '+40 Shield & +10% DEF', mythicPerk: '+70 Shield & +20% All DR' },
+    { id: 'arm_heavy', name: 'FS-23 Fortress',  short: 'FS-23',     icon: 'shield', color: '#34d399', hp: 190, def: 7, costReq: 240, bonusText: 'Heavy blast-resistant armor', epicPerk: '+12% Max HP', legPerk: '+22% Max HP & +5 DEF', mythicPerk: '+35% Max HP & +10 DEF' },
+    { id: 'arm_exo',   name: 'SA-32 Exo-Suit',  short: 'SA-32',     icon: 'shield', color: '#ff8a1e', hp: 215, def: 8, costReq: 380, bonusText: '+10% ATK & heavy plating', epicPerk: '+8% ATK', legPerk: '+15% ATK & +25 Shield', mythicPerk: '+25% ATK & +50 Shield' },
+    { id: 'arm_medic', name: 'CM-09 Bonesnap',  short: 'BONESNAP',  icon: 'stim',   color: '#34d399', hp: 170, def: 5, waveHeal: 18, costReq: 260, bonusText: 'Heals +18 HP after every wave', epicPerk: '+14 Wave Heal', legPerk: '+28 Wave Heal & +15% HP', mythicPerk: '+50 Wave Heal & +25% HP' },
+    { id: 'arm_scout', name: 'SC-30 Trailblz',  short: 'TRAILBLZ',  icon: 'charge', color: '#38bdf8', hp: 135, def: 4, spdBonus: 20, costReq: 250, bonusText: 'Recon stealth weave (+20 SPD)', epicPerk: '+15 SPD', legPerk: '+28 SPD & +8% Crit', mythicPerk: '+45 SPD & +15% Crit' }
   ],
 
   // Equipment Slot 3: Capes / Relics
   CAPES: [
-    { id: 'cape_foe',  name: 'Foesmasher',      short: 'FOESMASH', icon: 'skull',  color: '#ffe81f', crit: 0.04, expMult: 1.05, costReq: 0,   bonusText: '+4% Crit & +5% EXP' },
-    { id: 'cape_creek',name: 'Fallen Hero',     short: 'CREEK',    icon: 'sword',  color: '#f87171', crit: 0.10, expMult: 1.12, costReq: 130, bonusText: '+10% Crit & +12% EXP' },
-    { id: 'cape_bast', name: 'Bastion Cape',    short: 'BASTION',  icon: 'shield', color: '#22d3ee', crit: 0.06, expMult: 1.18, costReq: 230, bonusText: '+20 Shield/fight & +18% EXP' },
-    { id: 'cape_tyr',  name: 'Tyrant Hunter',   short: 'TYRANT',   icon: 'orbital',color: '#ff8a1e', crit: 0.15, expMult: 1.25, costReq: 350, bonusText: '+15% Crit & +25% EXP' }
+    { id: 'cape_foe',  name: 'Foesmasher',      short: 'FOESMASH', icon: 'skull',  color: '#ffe81f', crit: 0.04, expMult: 1.05, costReq: 0,   bonusText: '+4% Crit & +5% EXP', epicPerk: '+10% Loot', legPerk: '+20% Loot & +6% Crit', mythicPerk: '+35% Loot & +12% Crit' },
+    { id: 'cape_creek',name: 'Fallen Hero',     short: 'CREEK',    icon: 'sword',  color: '#f87171', crit: 0.09, expMult: 1.12, costReq: 130, bonusText: '+9% Crit & +12% EXP', epicPerk: '+15% Crit DMG', legPerk: '+28% Crit DMG & +8% ATK', mythicPerk: '+45% Crit DMG & +16% ATK' },
+    { id: 'cape_bast', name: 'Bastion Cape',    short: 'BASTION',  icon: 'shield', color: '#22d3ee', crit: 0.06, expMult: 1.16, costReq: 230, bonusText: '+22 Shield/fight & +16% EXP', epicPerk: '+22 Shield/fight', legPerk: '+45 Shield & +10% HP', mythicPerk: '+75 Shield & +20% HP' },
+    { id: 'cape_tyr',  name: 'Tyrant Hunter',   short: 'TYRANT',   icon: 'orbital',color: '#ff8a1e', crit: 0.13, expMult: 1.22, costReq: 350, bonusText: '+13% Crit & +22% EXP', epicPerk: '+12% Strat Power', legPerk: '+24% Strat Power & +10% ATK', mythicPerk: '+40% Strat Power & +18% ATK' },
+    { id: 'cape_bot',  name: 'Botslayer',       short: 'BOTSLAY',  icon: 'laser',  color: '#c084fc', crit: 0.08, expMult: 1.15, stratBonus: 0.15, costReq: 260, bonusText: '+15% Strat Power & +8% Crit', epicPerk: '+18% Strat Power', legPerk: '+32% Strat Power', mythicPerk: '+50% Strat Power & +20% Charge' },
+    { id: 'cape_eagle',name: "Eagle's Fury",    short: 'EAGLE',    icon: 'fire',   color: '#ffe81f', crit: 0.07, expMult: 1.14, spdBonus: 14, rageBonus: 0.15, costReq: 270, bonusText: '+14 SPD & +15% Rage Gain', epicPerk: '+15% Rage Gain', legPerk: '+28% Rage & +15 SPD', mythicPerk: '+45% Rage & +30 SPD' }
+  ],
+
+  // Equipment Slot 4: Super Destroyer Boosters (4th Mobile-RPG Gear Slot!)
+  BOOSTERS: [
+    { id: 'bst_pod',    name: 'Hellpod Space Opt.', short: 'HELLPOD',  icon: 'orbital', color: '#ffe81f', atkPct: 0.08, startShield: 16, costReq: 0,   bonusText: '+8% ATK & +16 Starting Shield', epicPerk: '+10% Start Charge', legPerk: '+25% Start Charge & +10% ATK', mythicPerk: '+45% Start Charge & +18% ATK' },
+    { id: 'bst_vit',    name: 'Vitality Booster',   short: 'VITALITY', icon: 'shield',  color: '#34d399', hpPct: 0.14,  def: 3,          costReq: 150, bonusText: '+14% Max HP & +3 DEF', epicPerk: '+12% Max HP', legPerk: '+24% Max HP & +5 DEF', mythicPerk: '+38% Max HP & +10 DEF' },
+    { id: 'bst_stam',   name: 'Stamina Booster',    short: 'STAMINA',  icon: 'charge',  color: '#22d3ee', spdBonus: 20, expMult: 1.12,   costReq: 180, bonusText: '+20 SPD & +12% EXP Gain', epicPerk: '+16 SPD', legPerk: '+30 SPD & +15% EXP', mythicPerk: '+48 SPD & +25% EXP' },
+    { id: 'bst_muscle', name: 'Muscle Enhance',     short: 'MUSCLE',   icon: 'sword',   color: '#ff8a1e', critDmg: 0.18, shred: 0.15,    costReq: 220, bonusText: '+18% Crit DMG & +15% Shred', epicPerk: '+12% ATK', legPerk: '+22% ATK & +20% Crit DMG', mythicPerk: '+35% ATK & +35% Crit DMG' },
+    { id: 'bst_uav',    name: 'UAV Recon Booster',  short: 'UAV',      icon: 'crit',    color: '#c084fc', crit: 0.08,   lootBonus: 0.18, costReq: 200, bonusText: '+8% Crit & +18% REQ/Sample Loot', epicPerk: '+18% Loot', legPerk: '+35% Loot & +8% Crit', mythicPerk: '+55% Loot & +15% Crit' },
+    { id: 'bst_infuse', name: 'Exp. Infusion',      short: 'INFUSION', icon: 'stim',    color: '#f43f5e', rageBonus: 0.20, waveHeal: 16, costReq: 260, bonusText: '+20% Rage Gain & +16 Wave Heal', epicPerk: '+18% Rage', legPerk: '+35% Rage & +25 Wave Heal', mythicPerk: '+55% Rage & +45 Wave Heal' }
   ],
 
   // 4-Slot Stratagems (Includes 4 Distinct Tactical Sentry Types!)
@@ -668,6 +723,36 @@ window.HD_DATA = {
       choices: [
         { label: 'LINK GUARD DOG!',  desc: 'Deploy/Overcharge Hovering Guard Dog Rover!', effect: 'deploy_rover' },
         { label: 'STRIP POWER CELL', desc: '+55 REQ, +3 SMP & +30 EXP', effect: 'drone_salvage' }
+      ]
+    },
+    {
+      id: 'rare_vault',
+      isRare: true,
+      title: '★ RARE: SUPER EARTH VAULT',
+      text: 'A golden armored Armory Bunker opens ahead! Sealed Equipment Supply Crates gleam inside.',
+      choices: [
+        { label: 'CRACK VAULT (BOX!)', desc: '+1📦 Standard Crate (35% bonus +1🎁 Super Crate!)', effect: 'rare_crate_vault' },
+        { label: 'SECURE & HEAL',      desc: '+1📦 Standard Crate & Heal +35 HP', effect: 'rare_crate_safe' }
+      ]
+    },
+    {
+      id: 'rare_armory_pod',
+      isRare: true,
+      title: '★ RARE: ORBITAL ARMORY POD',
+      text: 'A high-priority Super Earth Gear Pod crashed nearby, surrounded by an Elite patrol!',
+      choices: [
+        { label: 'AMBUSH FOR 🎁 SUPER!', desc: 'Fight Elite Guard → Guaranteed +1🎁 Super Crate & +60 REQ!', effect: 'rare_armory_fight' },
+        { label: 'SNATCH SIDE CRATE',    desc: '+1📦 Standard Crate & +25 EXP (No Fight)', effect: 'rare_crate_grab' }
+      ]
+    },
+    {
+      id: 'rare_hellpod_cache',
+      isRare: true,
+      title: '★ RARE: CLASSIFIED CACHE',
+      text: 'An encrypted Super Destroyer gear crate is pulsing with unstable plasma locks.',
+      choices: [
+        { label: 'OVERRIDE LOCK (65%)', desc: '65% +1🎁 Super Crate | 35% -18 HP & +1📦 Crate', effect: 'rare_crate_gamble' },
+        { label: 'EXTRACT SAFELY',      desc: '+1📦 Standard Crate & +35 REQ', effect: 'rare_crate_req' }
       ]
     }
   ],

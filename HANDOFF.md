@@ -1,13 +1,17 @@
-# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.23`)
+# Helldiver Go! (Helldiver_Dice) — Handoff v0.9.24
 
-## Current Version
-- **Version**: `v0.9.23` (True Auto-Updating Offline-First PWA + Authentic 3-Tier Sample Economy: Common 🟢 / Rare 🟠 / Super 🟣)
-- **Live URL**: `https://raymondkortt-art.github.io/helldiver-go/`
+## Current State
+- **Version**: `v0.9.24` (Live on GitHub Pages: `https://raymondkortt-art.github.io/helldiver-go/`)
+- **Core Stack**: Offline-First PWA (`sw.js` Network-First for HTML/JS/CSS/JSON + Cache-First for WebP/PNG art, auto-reload on update).
 
-## What Changed in `v0.9.23`
-1. **True Auto-Updating Offline-First PWA (`sw.js` + `index.html`)**:
-   - Switched `sw.js` (`helldiver-go-v0.9.23`) to **Network-First (`cache: 'no-store'`) with Instant Cache Fallback** for HTML/JS/CSS/JSON so online launches ALWAYS pull the latest code immediately while keeping Cache-First for all WebP/PNG art assets in Airplane Mode.
-   - Added `updateViaCache: 'none'`, automatic `reg.update()` on foreground resume (`visibilitychange`), automatic 1-time reload on `controllerchange`, visible `v0.9.23` badge, and a 1-tap `UPDATE` button inside Save Slots.
-2. **3-Tier Helldivers Sample System (Common 🟢 / Rare 🟠 / Super 🟣)**:
-   - **Drops**: 🟢 Common everywhere; 🟠 Rare in **Stage 3+ / HARD+ / Endless W6+ / Daily Op**; 🟣 Super in **Stage 6+ / Stage 3+ HELLDIVE / Endless W12+ / Daily Op**.
-   - **Gates**: Gear `+1..+4` uses Common, `+5..+7` requires Rare, `+8..+10` requires Super; Talent Tier 3/3.5 requires Rare, Tier 4 Keystones & Tier 5 Supreme Apex require Rare + Super (`RESPEC` refunds 100% of REQ, Rare & Super!).
+## What's New in v0.9.24 (Mobile-RPG Gacha Equipment & Supply Crates)
+1. **Supply Crate Gacha System (`📦 Standard` & `🎁 Super Earth Armory`)**:
+   - **Repeatable Stage Clear Farming**: Clearing or replaying any stage awards Supply Crates (higher stages & HARD/HELLDIVE drop `🎁 Super Crates`).
+   - **3 Rare In-Run Events** (`★ RARE: SUPER EARTH VAULT`, `★ RARE: ORBITAL ARMORY POD`, `★ RARE: CLASSIFIED CACHE`), plus Elite Ambush drop chances, Endless Wave 5/10 milestones, Daily Op drops, and optional REQ exchange.
+   - **Pity System**: Guaranteed Epic+ every 15 pulls on Standard Crate; guaranteed Legendary/Mythic every 20 pulls on Super Crate.
+   - **1x / 10x Open & Reveal Modal (`#modal-gacha`)** with staggered rarity cards, `NEW` badges, `+CP` indicators, and 1-tap `⚡ EQUIP BEST`.
+2. **Modern Mobile-RPG Equipment System**:
+   - **5 Rarity Tiers**: `COMMON` → `RARE` → `EPIC` → `LEGENDARY` → `MYTHIC` (with unique Epic/Legendary/Mythic Passive Perks!).
+   - **4 Equipment Slots**: `WEAPON` (6), `ARMOR` (6), `CAPE` (6), and new **`BOOSTER` (6)**.
+   - **Slot Enhancement (`+1..+10`)**: Levels stay on the slot when swapping gear, gated by 3-Tier Samples (`🟢 Common`, `🟠 Rare`, `🟣 Super`).
+   - **3→1 Merge (`⬆ MERGE` / `MERGE ALL`)** + **Salvage** into REQ & Samples + **Auto-Equip Best**.
