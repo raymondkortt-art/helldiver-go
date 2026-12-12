@@ -9,6 +9,8 @@ window.HD_ENGINE = (() => {
   const DEFAULT_SAVE = {
     req: 160,
     samples: 8,
+    samplesRare: 0,
+    samplesSuper: 0,
     clearedStages: [],
     selectedStage: 'stage_1',
     unlockedSkins: ['b01'],
@@ -51,6 +53,8 @@ window.HD_ENGINE = (() => {
     merged.activeBranches = merged.activeBranches || {};
     merged.gearLevels = merged.gearLevels || {};
     merged.claimedMissions = merged.claimedMissions || [];
+    merged.samplesRare = merged.samplesRare || 0;
+    merged.samplesSuper = merged.samplesSuper || 0;
     if (window.HD_DATA && window.HD_DATA.SKILL_TREE) {
       const groups = {};
       window.HD_DATA.SKILL_TREE.forEach(n => {
@@ -211,6 +215,8 @@ window.HD_ENGINE = (() => {
         stratCharges: run.stratagems.map(sl => ({ id: sl.def.id, charge: sl.charge })),
         earnedReq: run.earnedReq,
         earnedSamples: run.earnedSamples,
+        earnedRare: run.earnedRare || 0,
+        earnedSuper: run.earnedSuper || 0,
         playerTurnCount: run.playerTurnCount || 0,
         combo: run.combo || 0,
         undyingReady: !!run.undyingReady,
@@ -305,6 +311,8 @@ window.HD_ENGINE = (() => {
       }
       run.earnedReq = snap.earnedReq || 0;
       run.earnedSamples = snap.earnedSamples || 0;
+      run.earnedRare = snap.earnedRare || 0;
+      run.earnedSuper = snap.earnedSuper || 0;
       run.playerTurnCount = snap.playerTurnCount || 0;
       run.combo = snap.combo || 0;
       run.undyingReady = !!snap.undyingReady;
@@ -398,16 +406,34 @@ window.HD_ENGINE = (() => {
     return true;
   }
 
+  function getSkillSampleCost(node) {
+    if (!node) return { rare: 0, super: 0 };
+    const t = node.tier || 0;
+    if (t >= 5) return { rare: 6, super: 4 };
+    if (t >= 4) return { rare: 4, super: 2 };
+    if (t >= 3) return { rare: 2, super: 0 };
+    return { rare: 0, super: 0 };
+  }
+
   function respecSkills() {
     let refund = 0;
+    let refundRare = 0;
+    let refundSuper = 0;
     window.HD_DATA.SKILL_TREE.forEach(n => {
       const r = getSkillRank(n.id);
-      for (let i = 0; i < r; i++) refund += n.costReq + i * n.costStep;
+      const sc = getSkillSampleCost(n);
+      for (let i = 0; i < r; i++) {
+        refund += n.costReq + i * n.costStep;
+        refundRare += sc.rare;
+        refundSuper += sc.super;
+      }
     });
-    if (refund <= 0) return 0;
+    if (refund <= 0 && refundRare <= 0 && refundSuper <= 0) return 0;
     save.skills = {};
     save.activeBranches = {};
     save.req += refund;
+    save.samplesRare = (save.samplesRare || 0) + refundRare;
+    save.samplesSuper = (save.samplesSuper || 0) + refundSuper;
     persist();
     return refund;
   }
@@ -425,8 +451,15 @@ window.HD_ENGINE = (() => {
       return { ok: false, reason: 'Req: ' + names.join(' / ') };
     }
     const cost = getSkillCost(node);
-    if (save.req < cost) return { ok: false, reason: 'Need ' + cost + ' REQ' };
-    return { ok: true, cost };
+    const sc = getSkillSampleCost(node);
+    const parts = [cost + 'R'];
+    if (sc.rare > 0) parts.push(sc.rare + '🟠');
+    if (sc.super > 0) parts.push(sc.super + '🟣');
+    const costLabel = parts.join(' ');
+    if (save.req < cost) return { ok: false, cost, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + cost + ' REQ' };
+    if ((save.samplesRare || 0) < sc.rare) return { ok: false, cost, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + sc.rare + ' Rare (Stg 3+/HARD)' };
+    if ((save.samplesSuper || 0) < sc.super) return { ok: false, cost, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + sc.super + ' Super (Stg 6+/HD)' };
+    return { ok: true, cost, rare: sc.rare, super: sc.super, costLabel };
   }
 
   function upgradeSkill(id) {
@@ -434,6 +467,8 @@ window.HD_ENGINE = (() => {
     if (!c.ok) return false;
     const node = window.HD_DATA.SKILL_TREE.find(n => n.id === id);
     save.req -= c.cost;
+    save.samplesRare = Math.max(0, (save.samplesRare || 0) - (c.rare || 0));
+    save.samplesSuper = Math.max(0, (save.samplesSuper || 0) - (c.super || 0));
     save.skills[id] = getSkillRank(id) + 1;
     if (node && node.choiceGroup) {
       if (!save.activeBranches) save.activeBranches = {};
@@ -622,18 +657,41 @@ window.HD_ENGINE = (() => {
   function getGearLevel(id) { return (save.gearLevels && save.gearLevels[id]) || 0; }
   function getGearUpgradeCost(id) {
     const lv = getGearLevel(id);
-    return { req: 75 + lv * 55, smp: 2 + lv * 2, maxed: lv >= 10 };
+    const req = 75 + lv * 55;
+    if (lv < 4) {
+      return { req, smp: 2 + lv * 2, rare: 0, super: 0, tierHint: 'Common', maxed: false };
+    } else if (lv < 7) {
+      return { req, smp: 6 + (lv - 4) * 2, rare: 2 + (lv - 4) * 2, super: 0, tierHint: 'Rare (Stg 3+/HARD)', maxed: false };
+    } else {
+      return { req, smp: 0, rare: 5 + (lv - 7) * 2, super: 2 + (lv - 7), tierHint: 'Super (Stg 6+/HD)', maxed: lv >= 10 };
+    }
   }
   function upgradeGear(id) {
     const lv = getGearLevel(id);
     if (lv >= 10) return false;
     const cost = getGearUpgradeCost(id);
-    if (save.req < cost.req || save.samples < cost.smp) return false;
+    if (save.req < cost.req || save.samples < cost.smp || (save.samplesRare || 0) < cost.rare || (save.samplesSuper || 0) < cost.super) return false;
     save.req -= cost.req;
     save.samples -= cost.smp;
+    save.samplesRare = Math.max(0, (save.samplesRare || 0) - cost.rare);
+    save.samplesSuper = Math.max(0, (save.samplesSuper || 0) - cost.super);
     save.gearLevels[id] = lv + 1;
     persist();
     return true;
+  }
+
+  function getStageSampleDrops(stage, diffOpt) {
+    const st = stage || window.HD_DATA.STAGES[0];
+    const diff = diffOpt || getDifficulty();
+    const lv = st.level || 1;
+    const common = Math.round(st.sampleReward * diff.lootMult);
+    const baseRare = [0, 0, 3, 5, 7, 9, 12, 16][Math.min(7, lv - 1)] || 0;
+    const diffRareBonus = diff.id === 'helldive' ? 4 : (diff.id === 'hard' ? 2 : 0);
+    const rare = (baseRare > 0 || diffRareBonus > 0) ? Math.max(1, Math.round((baseRare + diffRareBonus) * (diff.id === 'cadet' ? 1 : 1.15))) : 0;
+    const baseSuper = [0, 0, 0, 0, 0, 2, 4, 6][Math.min(7, lv - 1)] || 0;
+    const diffSuperBonus = (diff.id === 'helldive' && lv >= 3) ? 2 : 0;
+    const sup = (baseSuper > 0 || diffSuperBonus > 0) ? Math.max(1, Math.round((baseSuper + diffSuperBonus) * (diff.id === 'helldive' ? 1.25 : 1))) : 0;
+    return { common, rare, super: sup };
   }
 
   function getTodayKey() {
@@ -907,6 +965,8 @@ window.HD_ENGINE = (() => {
       stratagems,
       earnedReq: 0,
       earnedSamples: 0,
+      earnedRare: 0,
+      earnedSuper: 0,
       ended: false,
       victory: false,
       feed: [
@@ -2066,8 +2126,24 @@ window.HD_ENGINE = (() => {
     run.turnQueue = [];
     const reqGain = Math.round(run.waveDef.rewardReq * run.lootMult);
     const smpGain = Math.max(1, Math.round(run.waveDef.rewardSmp * run.lootMult));
+    let rareGain = 0;
+    let superGain = 0;
+    if (run.mode === 'endless') {
+      if (run.endlessWave >= 6) rareGain = run.waveDef.isBoss ? 3 : 1;
+      if (run.endlessWave >= 12) superGain = run.waveDef.isBoss ? 2 : 1;
+    } else {
+      const lv = run.stage.level || 1;
+      const diffId = run.difficulty ? run.difficulty.id : 'cadet';
+      if (run.waveDef.isEliteWave || run.waveDef.isBoss || run.waveDef.isBounty) {
+        if (lv >= 3 || diffId === 'hard' || diffId === 'helldive') rareGain = run.waveDef.isBoss ? 2 : 1;
+        if (lv >= 6 || (lv >= 3 && diffId === 'helldive')) superGain = run.waveDef.isBoss ? 2 : 1;
+      }
+    }
     run.earnedReq += reqGain;
     run.earnedSamples += smpGain;
+    run.earnedRare = (run.earnedRare || 0) + rareGain;
+    run.earnedSuper = (run.earnedSuper || 0) + superGain;
+    const extraSmpTxt = (rareGain > 0 ? ` +${rareGain}🟠` : '') + (superGain > 0 ? ` +${superGain}🟣` : '');
     run.enemies = [];
 
     if (run.mode === 'endless') {
@@ -2084,7 +2160,7 @@ window.HD_ENGINE = (() => {
         day: run.day,
         type: 'victory',
         title: `WAVE ${run.endlessWave} CLEARED!`,
-        text: `Earned +${reqGain} REQ & +${smpGain} SMP.${run.waveDef.isBoss ? ' BOSS BONUS: Free Skill Draft!' : ''}`
+        text: `Earned +${reqGain} REQ & +${smpGain}🟢${extraSmpTxt}.${run.waveDef.isBoss ? ' BOSS BONUS: Free Skill Draft!' : ''}`
       });
       return { finished: false, reqGain, smpGain };
     }
@@ -2103,7 +2179,7 @@ window.HD_ENGINE = (() => {
       day: run.day,
       type: 'victory',
       title: `${run.waveDef.name.toUpperCase()} CLEARED!`,
-      text: `Earned +${reqGain} REQ & +${smpGain} SMP.${eliteBonus ? ' ELITE DROP: Bonus Skill Draft!' : ''}`
+      text: `Earned +${reqGain} REQ & +${smpGain}🟢${extraSmpTxt}.${eliteBonus ? ' ELITE DROP: Bonus Skill Draft!' : ''}`
     });
     saveRunSnapshot();
     return { finished: false, reqGain, smpGain };
@@ -2115,13 +2191,18 @@ window.HD_ENGINE = (() => {
     run.victory = victory;
 
     if (victory) {
+      const drops = getStageSampleDrops(run.stage, run.difficulty);
       run.earnedReq += Math.round(run.stage.reqReward * run.lootMult);
-      run.earnedSamples += Math.round(run.stage.sampleReward * run.lootMult);
+      run.earnedSamples += drops.common;
+      run.earnedRare = (run.earnedRare || 0) + drops.rare;
+      run.earnedSuper = (run.earnedSuper || 0) + drops.super;
       if (run.mode === 'daily') {
         if (save.dailyClearedDate !== run.dailyDate) {
           save.dailyClearedDate = run.dailyDate;
           run.earnedReq += 250;
           run.earnedSamples += 15;
+          run.earnedRare = (run.earnedRare || 0) + 4;
+          run.earnedSuper = (run.earnedSuper || 0) + 2;
           run.dailyFirstClear = true;
         }
       } else if (run.mode === 'campaign') {
@@ -2135,6 +2216,8 @@ window.HD_ENGINE = (() => {
     }
     save.req += run.earnedReq;
     save.samples += run.earnedSamples;
+    save.samplesRare = (save.samplesRare || 0) + (run.earnedRare || 0);
+    save.samplesSuper = (save.samplesSuper || 0) + (run.earnedSuper || 0);
     clearRunSnapshot();
     persist();
   }
@@ -2146,7 +2229,7 @@ window.HD_ENGINE = (() => {
     getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getLoadoutStats, getCombatPower, previewLoadoutWith,
     buyOrEquip, buyOrToggleStratagem,
     setStratMode, toggleSpeed, getDifficulty, setDifficulty, selectStage, isStageUnlocked, isStageCleared,
-    getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
+    getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
     startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist

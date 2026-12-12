@@ -1,5 +1,5 @@
-// Helldiver Go! v0.9.20 — Offline-First Service Worker
-const CACHE_NAME = 'helldiver-go-v0.9.22';
+// Helldiver Go! v0.9.23 — Auto-Updating Offline-First Service Worker
+const CACHE_NAME = 'helldiver-go-v0.9.23';
 
 const PRECACHE_URLS = [
   './',
@@ -69,32 +69,57 @@ self.addEventListener('activate', event => {
   );
 });
 
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Offline-first: serve from cache immediately, silently refresh in background
+  const isCodeOrDoc =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.json');
+
+  // NETWORK-FIRST for HTML/JS/CSS/JSON -> Auto-updates immediately when online, instant cache fallback when offline!
+  if (isCodeOrDoc) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then(res => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(req, clone));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req, { ignoreSearch: true }).then(cached =>
+            cached || (req.mode === 'navigate' ? caches.match('./index.html') : new Response('Offline', { status: 503 }))
+          )
+        )
+    );
+    return;
+  }
+
+  // CACHE-FIRST for heavy immutable WebP/PNG art assets
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
-      const networkFetch = fetch(req).then(res => {
+      if (cached) return cached;
+      return fetch(req).then(res => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(req, clone));
         }
         return res;
-      }).catch(() => null);
-
-      if (cached) {
-        event.waitUntil(networkFetch);
-        return cached;
-      }
-      return networkFetch.then(res => {
-        if (res) return res;
-        if (req.mode === 'navigate') return caches.match('./index.html');
-        return new Response('Offline', { status: 503, statusText: 'Offline' });
-      });
+      }).catch(() => new Response('Offline', { status: 503 }));
     })
   );
 });

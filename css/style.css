@@ -3883,3 +3883,57 @@ html, body {
   color: #94a3b8;
   border-color: #334155;
 }
+
+/* ==========================================================================
+   v0.9.23 — 3-TIER SAMPLE SYSTEM (COMMON / RARE / SUPER) & AUTO-UPDATE BAR
+   ========================================================================== */
+.curr-smp-tri {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  font-size: 10px;
+}
+.smp-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.smp-dot.c { background: #34d399; box-shadow: 0 0 5px rgba(52, 211, 153, 0.7); }
+.smp-dot.r { background: #fb923c; box-shadow: 0 0 5px rgba(251, 146, 60, 0.7); margin-left: 3px; }
+.smp-dot.s { background: #c084fc; box-shadow: 0 0 5px rgba(192, 132, 252, 0.75); margin-left: 3px; }
+
+.reward-chip.smp-rare {
+  color: #fdba74;
+  background: rgba(251, 146, 60, 0.14);
+  border-color: rgba(251, 146, 60, 0.48);
+}
+.reward-chip.smp-super {
+  color: #e9d5ff;
+  background: rgba(192, 132, 252, 0.16);
+  border-color: rgba(192, 132, 252, 0.55);
+}
+.reward-chip.smp-lock {
+  color: #64748b;
+  background: rgba(15, 23, 36, 0.7);
+  border-color: #243349;
+  font-size: 8px;
+}
+
+.offline-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.offline-bar-row .offline-status-pill {
+  flex: 1;
+  margin-top: 0;
+}
+.update-check-btn {
+  padding: 4px 8px !important;
+  font-size: 8.5px !important;
+  white-space: nowrap;
+}

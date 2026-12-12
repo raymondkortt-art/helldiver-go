@@ -17,7 +17,7 @@ window.HD_UI = (() => {
   function mountStaticIcons() {
     $('hdr-skull').innerHTML = ico('skull', '#ffe81f', 17);
     $('ico-req').innerHTML = ico('req', '#ffe81f', 13);
-    $('ico-smp').innerHTML = ico('sample', '#34d399', 13);
+    if ($('ico-smp')) $('ico-smp').innerHTML = ico('sample', '#34d399', 13);
     if ($('ico-missions')) $('ico-missions').innerHTML = ico('star', '#ffe81f', 14);
     if ($('btn-saves')) $('btn-saves').innerHTML = SAVE_SVG;
     $('btn-abort').innerHTML = ico('home', '#ffffff', 14);
@@ -132,6 +132,29 @@ window.HD_UI = (() => {
         switchScreen('battle');
         if (r.pendingLevelUps > 0) checkLevelUpModal();
         else if (r.phase === 'combat') scheduleAutoCombatStep();
+      });
+    }
+    if ($('btn-check-update')) {
+      $('btn-check-update').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        const el = $('offline-status-pill');
+        if (!navigator.onLine) {
+          if (el) el.textContent = (window.HD_APP_VERSION || 'v0.9.23') + ' · OFFLINE (CONNECT TO UPDATE)';
+          return;
+        }
+        if (el) el.textContent = 'CHECKING FOR UPDATE...';
+        const reg = window.__HD_SW_REG;
+        if (reg && reg.update) {
+          reg.update().then(() => {
+            if (reg.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            } else {
+              if (el) el.textContent = (window.HD_APP_VERSION || 'v0.9.23') + ' · LATEST VERSION ✓';
+            }
+          }).catch(() => window.location.reload());
+        } else {
+          window.location.reload();
+        }
       });
     }
     const syncOfflinePill = () => {
@@ -315,8 +338,10 @@ window.HD_UI = (() => {
   function updateHeader() {
     const s = window.HD_ENGINE.getSave();
     $('hdr-req').textContent = s.req;
-    $('hdr-smp').textContent = s.samples;
-    if ($('hdr-slot-pill')) $('hdr-slot-pill').textContent = `SLOT ${window.HD_ENGINE.getActiveSlot()}`;
+    $('hdr-smp').textContent = s.samples || 0;
+    if ($('hdr-smp-rare')) $('hdr-smp-rare').textContent = s.samplesRare || 0;
+    if ($('hdr-smp-super')) $('hdr-smp-super').textContent = s.samplesSuper || 0;
+    if ($('hdr-slot-pill')) $('hdr-slot-pill').textContent = `SLOT ${window.HD_ENGINE.getActiveSlot()} · ${window.HD_APP_VERSION || 'v0.9.23'}`;
     if ($('btn-missions')) $('btn-missions').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
     if ($('missions-dot')) $('missions-dot').style.display = window.HD_ENGINE.hasClaimableMissions() ? 'block' : 'none';
     if ($('btn-saves')) $('btn-saves').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
@@ -471,7 +496,9 @@ window.HD_UI = (() => {
       $('chapter-lib').textContent = 'BOSS EVERY 3 WAVES • INFINITE SCALING & LOOT';
       $('chapter-reward').innerHTML = `
         <span class="reward-chip req">${ico('req', '#ffe81f', 11)} ∞ REQ</span>
-        <span class="reward-chip smp">${ico('sample', '#34d399', 11)} ∞ SMP</span>
+        <span class="reward-chip smp">🟢 W1+</span>
+        <span class="reward-chip smp-rare">🟠 W6+</span>
+        <span class="reward-chip smp-super">🟣 W12+</span>
       `;
     } else if (gMode === 'daily') {
       const daily = window.HD_ENGINE.getDailyInfo();
@@ -482,9 +509,12 @@ window.HD_UI = (() => {
       $('chapter-stars').textContent = daily.cleared ? 'CLEARED ★' : 'MUTATOR';
       $('chapter-name').textContent = daily.mutator.name;
       $('chapter-lib').textContent = `${daily.stage.name.toUpperCase()} • ${daily.mutator.desc}`;
+      const dDrops = window.HD_ENGINE.getStageSampleDrops(daily.stage, window.HD_DATA.DIFFICULTIES[0]);
       $('chapter-reward').innerHTML = `
-        <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${daily.stage.reqReward + (daily.cleared ? 0 : daily.bonusReq)} REQ</span>
-        <span class="reward-chip smp">${ico('sample', '#34d399', 11)} +${daily.stage.sampleReward + (daily.cleared ? 0 : daily.bonusSmp)} SMP</span>
+        <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${daily.stage.reqReward + (daily.cleared ? 0 : daily.bonusReq)}</span>
+        <span class="reward-chip smp">🟢 +${dDrops.common + (daily.cleared ? 0 : daily.bonusSmp)}</span>
+        <span class="reward-chip smp-rare">🟠 +${dDrops.rare + (daily.cleared ? 0 : 4)}</span>
+        <span class="reward-chip smp-super">🟣 +${dDrops.super + (daily.cleared ? 0 : 2)}</span>
       `;
     } else {
       $('chapter-card').className = 'mission-plate' + (!unlocked ? ' locked' : '');
@@ -498,9 +528,12 @@ window.HD_UI = (() => {
         : `CLEAR STAGE ${st.level - 1} TO UNLOCK`;
       const diff = window.HD_ENGINE.getDifficulty();
       document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === diff.id));
+      const drops = window.HD_ENGINE.getStageSampleDrops(st, diff);
       $('chapter-reward').innerHTML = `
-        <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${Math.round(st.reqReward * diff.lootMult)} REQ</span>
-        <span class="reward-chip smp">${ico('sample', '#34d399', 11)} +${Math.round(st.sampleReward * diff.lootMult)} SMP</span>
+        <span class="reward-chip req">${ico('req', '#ffe81f', 11)} +${Math.round(st.reqReward * diff.lootMult)}</span>
+        <span class="reward-chip smp">🟢 +${drops.common}</span>
+        ${drops.rare > 0 ? `<span class="reward-chip smp-rare">🟠 +${drops.rare}</span>` : `<span class="reward-chip smp-lock" title="Switch to HARD or Stage 3+ for Rare Samples">🟠 STG 3+/HARD</span>`}
+        ${drops.super > 0 ? `<span class="reward-chip smp-super">🟣 +${drops.super}</span>` : `<span class="reward-chip smp-lock" title="Switch to Stage 6+ or Stage 3+ HELLDIVE for Super Samples">🟣 STG 6+/HD</span>`}
       `;
     }
 
@@ -637,9 +670,10 @@ window.HD_UI = (() => {
     const canEnh = owned && ['weapons', 'armors', 'capes'].includes(armoryTab);
     const gLv = canEnh ? window.HD_ENGINE.getGearLevel(sel.id) : 0;
     const gCost = canEnh ? window.HD_ENGINE.getGearUpgradeCost(sel.id) : null;
-    const canAffordEnh = canEnh && !gCost.maxed && s.req >= gCost.req && s.samples >= gCost.smp;
+    const canAffordEnh = canEnh && !gCost.maxed && s.req >= gCost.req && (s.samples || 0) >= gCost.smp && (s.samplesRare || 0) >= (gCost.rare || 0) && (s.samplesSuper || 0) >= (gCost.super || 0);
+    const enhParts = gCost ? [gCost.req + 'R', gCost.smp > 0 ? gCost.smp + '🟢' : '', gCost.rare > 0 ? gCost.rare + '🟠' : '', gCost.super > 0 ? gCost.super + '🟣' : ''].filter(Boolean).join(' ') : '';
     const enhBtnHtml = canEnh
-      ? `<button id="btn-armory-enh" class="hw-btn sm enh-btn" ${canAffordEnh ? '' : 'disabled'}>${gCost.maxed ? 'MAX +10' : `UP +${gLv + 1} (${gCost.req}R/${gCost.smp}S)`}</button>`
+      ? `<button id="btn-armory-enh" class="hw-btn sm enh-btn" ${canAffordEnh ? '' : 'disabled'} title="${gCost.tierHint || ''}">${gCost.maxed ? 'MAX +10' : `UP +${gLv + 1} (${enhParts})`}</button>`
       : '';
 
     $('armory-inspector').innerHTML = `
@@ -855,7 +889,7 @@ window.HD_UI = (() => {
       <div class="insp-actions">
         ${canSwitch ? '<button id="btn-skill-switch" class="hw-btn sm switch-btn">SWITCH ACTIVE</button>' : ''}
         <button id="btn-skill-buy" class="hw-btn sm ${rank >= node.maxRank ? 'success' : ''}" ${check.ok ? '' : 'disabled'}>
-          ${check.ok ? 'UPGRADE ' + check.cost : check.reason}
+          ${check.ok ? 'UPGRADE ' + (check.costLabel || check.cost) : check.reason}
         </button>
       </div>
     `;
@@ -1406,7 +1440,7 @@ window.HD_UI = (() => {
       <div class="result-row"><span>SKIN USED:</span><strong>${run.skin.name}</strong></div>
       <div class="result-row"><span>RUN LEVEL:</span><strong>LV.${run.level}</strong></div>
       <div class="result-row"><span>REQ EARNED:</span><strong>+${run.earnedReq} REQ</strong></div>
-      <div class="result-row"><span>SAMPLES EARNED:</span><strong>+${run.earnedSamples} SMP</strong></div>
+      <div class="result-row"><span>SAMPLES EARNED:</span><strong>+${run.earnedSamples}🟢${(run.earnedRare || 0) > 0 ? `  +${run.earnedRare}🟠` : ''}${(run.earnedSuper || 0) > 0 ? `  +${run.earnedSuper}🟣` : ''}</strong></div>
     `;
     $('btn-result-again').textContent = victory ? 'NEXT STAGE ▶' : 'RETRY STAGE';
     $('modal-result').classList.add('open');

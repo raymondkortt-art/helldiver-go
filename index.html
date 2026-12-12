@@ -27,7 +27,11 @@
       </div>
       <div class="currency-bar">
         <div class="curr-well curr-req" title="Requisition Slips"><span id="ico-req"></span><span id="hdr-req">0</span></div>
-        <div class="curr-well curr-smp" title="Samples"><span id="ico-smp"></span><span id="hdr-smp">0</span></div>
+        <div class="curr-well curr-smp-tri" title="Samples: Common / Rare / Super">
+          <span class="smp-dot c" title="Common Samples"></span><span id="hdr-smp">0</span>
+          <span class="smp-dot r" title="Rare Samples (Stage 3+ / HARD)"></span><span id="hdr-smp-rare">0</span>
+          <span class="smp-dot s" title="Super Samples (Stage 6+ / HELLDIVE)"></span><span id="hdr-smp-super">0</span>
+        </div>
         <button id="btn-missions" class="hw-icon-btn missions-btn" title="Career Missions & Bounties"><span id="ico-missions"></span><span id="missions-dot" class="notif-dot" style="display:none;"></span></button>
         <button id="btn-saves" class="hw-icon-btn" title="Save Slots & Backup"></button>
         <button id="btn-mute" class="hw-icon-btn" title="Toggle Audio"></button>
@@ -322,7 +326,10 @@
             <button id="btn-saves-close" class="hw-icon-btn" title="Close">✕</button>
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
-          <div id="offline-status-pill" class="offline-status-pill">OFFLINE READY · LOCAL STORAGE ACTIVE</div>
+          <div class="offline-bar-row">
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.23 · OFFLINE READY</div>
+            <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
+          </div>
           <div id="save-slots-list" class="save-slots-list"></div>
           <div class="save-transfer-box">
             <div class="save-transfer-label">BACKUP / TRANSFER CODE</div>
@@ -349,12 +356,36 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
+      window.HD_APP_VERSION = 'v0.9.23';
+      var reloading = false;
+      function triggerReloadOnce() {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      }
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.addEventListener('controllerchange', triggerReloadOnce);
         window.addEventListener('load', function() {
-          navigator.serviceWorker.register('./sw.js').then(function() {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg) {
+            window.__HD_SW_REG = reg;
             window.__HD_SW_READY = true;
+            reg.update().catch(function() {});
+            document.addEventListener('visibilitychange', function() {
+              if (document.visibilityState === 'visible' && navigator.onLine) {
+                reg.update().catch(function() {});
+              }
+            });
+            reg.addEventListener('updatefound', function() {
+              var nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', function() {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  nw.postMessage({ type: 'SKIP_WAITING' });
+                }
+              });
+            });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = navigator.onLine ? 'OFFLINE CACHE READY ✓ (PLAYABLE IN AIRPLANE MODE)' : 'OFFLINE MODE ACTIVE ✓ (RUNNING FROM LOCAL CACHE)';
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.23 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.23 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }
