@@ -759,6 +759,9 @@ window.HD_ENGINE = (() => {
       startShield: st.startShield + (mut ? (mut.shieldBonus || 0) : 0),
       lootMult: st.lootMult * diff.lootMult,
       combo: 0,
+      acidStacks: 0,
+      diveCd: 0,
+      bracing: false,
       draftRerolls: 1,
       awakenedSynergies: [],
 
@@ -1016,6 +1019,141 @@ window.HD_ENGINE = (() => {
     return q;
   }
 
+  function triggerDiveBrace() {
+    if (!run || run.ended || run.phase !== 'combat' || (run.diveCd || 0) > 0) return null;
+    run.diveCd = 3;
+    run.bracing = true;
+    const purged = run.acidStacks || 0;
+    run.acidStacks = 0;
+    const shGain = 25 + Math.round(run.maxHp * 0.08);
+    run.shield += shGain;
+    saveRunSnapshot();
+    return {
+      vfx: 'shield',
+      text: purged > 0 ? `DIVE! +${shGain} SHD · ACID PURGED` : `DIVE BRACE! +${shGain} SHD`,
+      shGain,
+      purged
+    };
+  }
+
+  function assignEnemyTraits(en, stLv) {
+    const sp = en.sprite || '';
+    const isBot = sp.startsWith('bot_') || sp === 'boss_strider';
+    const isBug = !isBot;
+    en.armor = 0;
+    en.armorBroken = false;
+    en.maxShield = 0;
+    en.shield = 0;
+    en.canCloak = false;
+    en.cloaked = false;
+    en.corrosive = false;
+    en.regenPct = 0;
+    en.canEnrage = false;
+    en.enraged = false;
+    en.charging = false;
+    en.stunned = false;
+    en.turnCount = 0;
+
+    // 1. Heavy Armor Plating (Heavies, Hulks, Bosses, Elites on Stage 2+)
+    if (sp === 'bug_heavy' || sp === 'bot_heavy' || sp === 'bot_med' || sp === 'boss_titan' || sp === 'boss_strider' || (en.isElite && stLv >= 2)) {
+      if (stLv >= 2 || en.isBoss || en.isElite) {
+        en.armor = (en.isBoss || en.isElite) ? 0.40 : 0.32;
+      }
+    }
+    // 2. Energy Aegis Shield (Automatons Elites/Bosses & Stage 3+ Hulks)
+    if (isBot && (en.isBoss || en.isElite || (stLv >= 3 && (sp === 'bot_heavy' || sp === 'bot_med')))) {
+      const sh = Math.round(en.maxHp * (en.isBoss ? 0.28 : 0.24));
+      en.maxShield = sh;
+      en.shield = sh;
+    }
+    // 3. Optical Cloak (Hunters & Elite Stalkers on Stage 2+)
+    if (sp === 'bug_hunter' && (stLv >= 2 || en.isElite)) {
+      en.canCloak = true;
+    }
+    // 4. Acid Corrosion (Bile Guards & Bile Titans)
+    if (isBug && (sp === 'bug_heavy' || sp === 'boss_titan' || en.isElite)) {
+      en.corrosive = true;
+    }
+    // 5. Auto-Repair (Stage 3+ Automaton Heavies & Bosses — halted by Burn!)
+    if (isBot && stLv >= 3 && (sp === 'bot_heavy' || sp === 'boss_strider' || en.isElite)) {
+      en.regenPct = 0.05;
+    }
+    // 6. Boss Enrage (<40% HP)
+    if (en.isBoss) {
+      en.canEnrage = true;
+    }
+    return en;
+  }
+
+  function damageEnemy(target, rawDmg, opts, events) {
+    if (!target || target.hp <= 0) return { dmg: 0, evaded: false };
+    const o = opts || {};
+
+    // Optical Cloak Evasion (AoE & Guard Dog Rover True-Strike bypass & REVEAL!)
+    if (target.cloaked) {
+      if (o.aoe || o.trueStrike) {
+        target.cloaked = false;
+        if (events) events.push({ type: 'tactical', vfx: 'rail', text: 'CLOAK REVEALED!', targets: [target] });
+      } else if (Math.random() < 0.50) {
+        if (events) events.push({ type: 'tactical', vfx: 'evade', text: 'EVADED!', targets: [target] });
+        return { dmg: 0, evaded: true };
+      }
+    }
+
+    // Interrupt Telegraphed Super Charge!
+    if (target.charging && o.canInterrupt) {
+      target.charging = false;
+      target.stunned = true;
+      if (events) events.push({ type: 'tactical', vfx: 'rail', text: 'INTERRUPTED! STUN!', targets: [target] });
+      run.feed.push({ day: run.day, type: 'upgrade', title: 'SUPER ATTACK INTERRUPTED!', text: `Staggered ${target.name} and canceled its charged attack!` });
+    }
+
+    // Shatter Heavy Armor with Explosive / Beam Stratagems!
+    if (target.armor > 0 && !target.armorBroken && o.breaksArmor) {
+      target.armorBroken = true;
+      if (events) events.push({ type: 'tactical', vfx: 'orbital', text: 'ARMOR BROKEN!', targets: [target] });
+    }
+
+    let dmg = Math.max(1, Math.round(rawDmg));
+
+    // Energy Aegis Shield absorbs first (Rapid/Multi-Hit deals 2x Shield Shred!)
+    if (target.shield > 0) {
+      const shMult = o.multiHit ? 2.0 : 1.0;
+      const shHit = Math.round(dmg * shMult);
+      const absorbed = Math.min(target.shield, shHit);
+      target.shield -= absorbed;
+      const leftover = Math.max(0, Math.round((shHit - absorbed) / shMult));
+      if (target.shield <= 0) {
+        target.shield = 0;
+        target.stunned = true;
+        if (events) events.push({ type: 'tactical', vfx: 'rail', text: 'SHIELD SHATTERED!', targets: [target] });
+      }
+      dmg = leftover;
+      if (dmg <= 0) {
+        target.hurtFrames = 8;
+        return { dmg: absorbed, shielded: true };
+      }
+    }
+
+    // Heavy Armor Plating damage reduction (bypassed by Pierce / Broken Armor)
+    if (target.armor > 0 && !target.armorBroken && !o.pierce) {
+      dmg = Math.max(2, Math.round(dmg * (1 - target.armor)));
+    }
+
+    target.hp = Math.max(0, target.hp - dmg);
+    target.hurtFrames = 10;
+
+    // Boss Enrage trigger (<40% HP)
+    if (target.canEnrage && !target.enraged && target.hp > 0 && (target.hp / Math.max(1, target.maxHp)) < 0.40) {
+      target.enraged = true;
+      target.spd = Math.round((target.spd || 50) * 1.25);
+      target.atk = Math.round(target.atk * 1.20);
+      if (events) events.push({ type: 'tactical', vfx: 'bomb500', text: 'BOSS ENRAGED!', targets: [target] });
+      run.feed.push({ day: run.day, type: 'combat', title: `${target.name.toUpperCase()} ENRAGED!`, text: `+25% SPD & +20% ATK! Finish it fast!` });
+    }
+    return { dmg, evaded: false };
+  }
+
   function spawnWave(idx, customWaveOpt) {
     const w = customWaveOpt || run.stage.waves[idx];
     const diff = run.difficulty || getDifficulty();
@@ -1023,6 +1161,9 @@ window.HD_ENGINE = (() => {
     run.waveDef = w;
     run.combatTurn = 'player';
     run.combo = 0;
+    run.acidStacks = 0;
+    run.bracing = false;
+    run.diveCd = 0;
     run.sentry = null;
     const bonusWaveShield = (run.runSkills.sk_thorns || 0) * 12 + (hasSynergy('syn_immortal') ? 12 : 0);
     run.shield = Math.max(run.shield, run.startShield) + bonusWaveShield;
@@ -1047,7 +1188,7 @@ window.HD_ENGINE = (() => {
         hurtFrames: 0,
         lungeFrames: 0
       };
-    });
+    }).map(en => assignEnemyTraits(en, run.mode === 'endless' ? Math.max(2, Math.ceil(run.endlessWave / 2)) : run.stage.level));
     buildRoundQueue();
   }
 
@@ -1349,8 +1490,47 @@ window.HD_ENGINE = (() => {
     // ===== A. ENEMY UNIT ACTION (ordered by Speed!) =====
     if (act.kind === 'enemy') {
       const e = act.enemy;
+      e.turnCount = (e.turnCount || 0) + 1;
+
+      // 1. Stunned (from Shield Shatter or Super Interrupt!)
+      if (e.stunned) {
+        e.stunned = false;
+        events.push({ type: 'tactical', vfx: 'rail', text: 'STUNNED!', targets: [e] });
+        return { waveCleared: false, defeated: false, turn: 'enemy', actor: act, events };
+      }
+
+      // 2. Auto-Repair (Halted completely if Burning!)
+      if (e.regenPct > 0 && e.hp < e.maxHp) {
+        if (e.burn > 0) {
+          events.push({ type: 'tactical', vfx: 'evade', text: 'REPAIR HALTED!', targets: [e] });
+        } else {
+          const rep = Math.max(8, Math.round(e.maxHp * e.regenPct));
+          e.hp = Math.min(e.maxHp, e.hp + rep);
+          events.push({ type: 'tactical', vfx: 'heal', text: `REPAIR +${rep}`, targets: [e] });
+        }
+      }
+
+      // 3. Telegraphed Super Charge (Bosses & Elites charge every 3rd turn — Interrupt or DIVE!)
+      if ((e.isBoss || e.isElite) && !e.charging && e.turnCount % 3 === 2) {
+        e.charging = true;
+        events.push({ type: 'tactical', vfx: 'bomb500', text: '⚠ CHARGING SUPER!', targets: [e] });
+        run.feed.push({ day: run.day, type: 'combat', title: `⚠ ${e.name.toUpperCase()} CHARGING!`, text: 'Hit with a Stratagem/Crit/Rover to INTERRUPT, or tap DIVE BRACE!' });
+        return { waveCleared: false, defeated: false, turn: 'enemy', actor: act, events };
+      }
+
+      // 4. Optical Cloak on Hunters/Stalkers
+      if (e.canCloak && e.turnCount % 2 === 0 && !e.cloaked) {
+        e.cloaked = true;
+        events.push({ type: 'tactical', vfx: 'evade', text: 'OPTICAL CLOAK!', targets: [e] });
+      }
+
+      const wasSuper = !!e.charging;
+      if (wasSuper) e.charging = false;
       e.lungeFrames = 14;
-      const rawDmg = Math.max(4, Math.round((e.atk - run.def) * (0.92 + Math.random() * 0.16)));
+      const effDef = Math.max(0, run.def - (run.acidStacks || 0) * 3);
+      const superMult = wasSuper ? 2.1 : 1.0;
+      const braceMult = run.bracing ? 0.50 : 1.0;
+      const rawDmg = Math.max(4, Math.round((e.atk * superMult - effDef) * braceMult * (0.92 + Math.random() * 0.16)));
 
       // If Gatling Sentry is deployed on the frontline, enemies target it first!
       if (run.sentry && run.sentry.hp > 0) {
@@ -1406,6 +1586,18 @@ window.HD_ENGINE = (() => {
         absorbed,
         attackers: [{ enemy: e, name: e.name, sprite: e.sprite, dmg: rawDmg, isBoss: !!e.isBoss }]
       });
+      if (e.corrosive && hpLost > 0) {
+        run.acidStacks = Math.min(3, (run.acidStacks || 0) + 1);
+      }
+      if (run.bracing) {
+        run.bracing = false;
+        if (e.hp > 0) {
+          const bCounter = Math.round(getEffectiveRunAtk() * 1.05);
+          const bRes = damageEnemy(e, bCounter, { pierce: true, trueStrike: true, canInterrupt: true }, events);
+          run.combo = (run.combo || 0) + 1;
+          events.push({ type: 'playerFire', dmg: bRes.dmg, isCrit: true, target: e });
+        }
+      }
 
       if (run.hp <= 0 && run.undyingReady) {
         run.undyingReady = false;
@@ -1444,10 +1636,11 @@ window.HD_ENGINE = (() => {
       const target = livingEnemies()[0];
       if (target) {
         const dmg = Math.round(run.guardDog.atk * (0.95 + Math.random() * 0.14));
-        const burnAdd = Math.round((6 + run.guardDog.level * 4) * run.skin.burnBonus);
-        target.hp = Math.max(0, target.hp - dmg);
-        target.burn += burnAdd;
-        target.hurtFrames = 10;
+        const res = damageEnemy(target, dmg, { pierce: true, multiHit: true, trueStrike: true, canInterrupt: true }, events);
+        if (target.shield <= 0) {
+          const burnAdd = Math.round((6 + run.guardDog.level * 4) * run.skin.burnBonus);
+          target.burn += burnAdd;
+        }
         run.guardDog.fireFrames = 10;
         run.combo = (run.combo || 0) + 1;
         events.push({ type: 'guardDogFire', dmg, target });
@@ -1478,8 +1671,7 @@ window.HD_ENGINE = (() => {
       const target = livingEnemies()[0];
       if (target) {
         const dmg = Math.round(run.sentry.atk * (0.94 + Math.random() * 0.14));
-        target.hp = Math.max(0, target.hp - dmg);
-        target.hurtFrames = 10;
+        damageEnemy(target, dmg, { multiHit: true }, events);
         run.sentry.fireFrames = 10;
         events.push({ type: 'sentryFire', dmg, target });
       }
@@ -1491,23 +1683,27 @@ window.HD_ENGINE = (() => {
     }
 
     // ===== C. HELLDIVER ACTION =====
+    if ((run.diveCd || 0) > 0) run.diveCd -= 1;
     if (run.skin.regenPerTurn > 0) healPlayer(run.skin.regenPerTurn);
     const curAtk = getEffectiveRunAtk();
+    const wpPierces = run.weapon && (run.weapon.id === 'railgun' || run.weapon.id === 'scorcher');
 
-    // 1. Primary Weapon Shot (+ Double Tap + Democracy Execute + Crit Storm + Combo!)
+    // 1. Primary Weapon Shot (+ Double Tap + Democracy Execute + Armor Pierce + Interrupt on Crit!)
     const doubleLv = run.runSkills.sk_double || 0;
     const shots = (doubleLv > 0 && Math.random() < Math.min(0.85, doubleLv * 0.30)) ? 2 : 1;
     for (let s = 0; s < shots; s++) {
       const target = livingEnemies()[0];
       if (!target) break;
-      const isCrit = Math.random() < run.critChance;
+      const canCrit = target.shield <= 0;
+      const isCrit = canCrit && (Math.random() < run.critChance);
       const execMult = ((run.runSkills.sk_exec || 0) > 0 && (target.hp / Math.max(1, target.maxHp)) < 0.45)
         ? (1 + 0.65 * run.runSkills.sk_exec) : 1;
-      const dmg = Math.round(curAtk * execMult * (isCrit ? (run.critMult || 1.75) : 1.0) * (0.94 + Math.random() * 0.12));
-      target.hp = Math.max(0, target.hp - dmg);
-      target.hurtFrames = 10;
-      run.combo = (run.combo || 0) + 1;
-      events.push({ type: 'playerFire', dmg, isCrit, target });
+      const raw = Math.round(curAtk * execMult * (isCrit ? (run.critMult || 1.75) : 1.0) * (0.94 + Math.random() * 0.12));
+      const hitRes = damageEnemy(target, raw, { pierce: wpPierces, multiHit: shots > 1, canInterrupt: isCrit }, events);
+      if (!hitRes.evaded) {
+        run.combo = (run.combo || 0) + 1;
+        events.push({ type: 'playerFire', dmg: hitRes.dmg, isCrit, target });
+      }
       if ((run.runSkills.sk_vamp || 0) > 0) healPlayer(run.runSkills.sk_vamp * 8);
       if (isCrit && (run.runSkills.sk_crit_storm || 0) > 0 && livingEnemies().length > 0) {
         const zt = livingEnemies()[Math.floor(Math.random() * livingEnemies().length)];
@@ -1694,20 +1890,21 @@ window.HD_ENGINE = (() => {
       }
       return { id: slot.def.id, vfx: 'sentryDeploy', text, targets: [], waveCleared: false, expRes: { gained: 0, leveled: false } };
     } else if (slot.def.type === 'heal') {
-      run.hp = Math.min(run.maxHp, run.hp + pwr);
+      healPlayer(pwr);
+      run.acidStacks = 0;
       text = `+${pwr} HP`;
     } else if (slot.def.type === 'shield') {
       run.shield += pwr;
+      run.acidStacks = 0;
       text = `+${pwr} SHD`;
     } else if (slot.def.type === 'aoe') {
       targets = livingEnemies();
-      targets.forEach(e => { e.hp = Math.max(0, e.hp - pwr); e.hurtFrames = 12; });
+      targets.forEach(e => damageEnemy(e, pwr, { pierce: true, aoe: true, breaksArmor: true, canInterrupt: true }, null));
       text = `${slot.def.short} -${pwr}`;
     } else {
       const t = livingEnemies()[0];
       if (t) {
-        t.hp = Math.max(0, t.hp - pwr);
-        t.hurtFrames = 12;
+        damageEnemy(t, pwr, { pierce: true, trueStrike: true, breaksArmor: true, canInterrupt: true }, null);
         targets = [t];
       }
       text = `${slot.def.short} -${pwr}`;
@@ -1805,7 +2002,7 @@ window.HD_ENGINE = (() => {
     setStratMode, toggleSpeed, getDifficulty, setDifficulty, selectStage, isStageUnlocked, isStageCleared,
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
-    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem,
+    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist
   };
 })();

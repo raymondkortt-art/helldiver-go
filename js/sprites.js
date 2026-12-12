@@ -676,12 +676,43 @@ window.HD_SPRITES = (() => {
         ctx.ellipse(eCx, eBottom + 2, eW * 0.34, 8, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // Pulsing Crimson Aura when CHARGING SUPER ATTACK!
+        if (e.charging) {
+          const pulse = 0.55 + Math.sin(tick * 0.32) * 0.35;
+          ctx.save();
+          ctx.strokeStyle = `rgba(239, 68, 68, ${pulse})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(eCx, eBottom - eH * 0.45, eW * 0.48, eH * 0.48, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         if (eImg && eImg.complete && eImg.naturalWidth > 0) {
+          ctx.save();
+          if (e.cloaked) ctx.globalAlpha = 0.40;
           drawSquashSprite(eImg, eCx, eBottom - eHop, eW, eH, eSx, eSy, e.hurtFrames > 0 && e.hurtFrames % 2 === 0);
+          ctx.restore();
         }
         if (e.hurtFrames > 0) e.hurtFrames--;
 
+        // Energy Aegis Shield translucent dome
+        if (e.shield > 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(eCx, eBottom - eH * 0.48, eW * 0.46, eH * 0.50, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
         const bw = e.isBoss ? 104 : 68;
+        if (e.maxShield > 0 && e.shield > 0) {
+          drawRoundedBar(Math.round(eCx - bw / 2), eBottom + 2, bw, 6, e.shield / Math.max(1, e.maxShield), '#22d3ee');
+        }
         drawRoundedBar(Math.round(eCx - bw / 2), eBottom + 10, bw, 9, e.hp / Math.max(1, e.maxHp), e.isBoss ? '#ffe81f' : '#ef4444');
         ctx.font = '900 12px "Arial Black", "Impact", sans-serif';
         ctx.textAlign = 'center';
@@ -692,12 +723,20 @@ window.HD_SPRITES = (() => {
         ctx.fillStyle = '#ffffff';
         ctx.fillText(eTxt, eCx, eBottom + 32);
 
-        if (e.burn > 0) {
-          ctx.font = '900 11px "Arial Black", sans-serif';
-          ctx.strokeText('GAS ' + e.burn, eCx, eBottom - eH - 6);
-          ctx.fillStyle = '#34d399';
-          ctx.fillText('GAS ' + e.burn, eCx, eBottom - eH - 6);
-        }
+        const tags = [];
+        if (e.charging) tags.push({ txt: '⚠ CHARGING!', col: '#ef4444' });
+        else if (e.stunned) tags.push({ txt: 'STUNNED', col: '#ffe81f' });
+        else if (e.cloaked) tags.push({ txt: 'CLOAKED', col: '#c084fc' });
+        else if (e.enraged) tags.push({ txt: 'ENRAGED!', col: '#fb923c' });
+        else if (e.armor > 0 && !e.armorBroken) tags.push({ txt: 'ARMOR', col: '#cbd5e1' });
+        if (e.burn > 0) tags.push({ txt: 'BURN ' + e.burn, col: '#34d399' });
+        tags.forEach((tg, ti) => {
+          ctx.font = '900 10px "Arial Black", sans-serif';
+          const ty = eBottom - eH - 6 - ti * 13;
+          ctx.strokeText(tg.txt, eCx, ty);
+          ctx.fillStyle = tg.col;
+          ctx.fillText(tg.txt, eCx, ty);
+        });
       });
     }
 
@@ -722,7 +761,9 @@ window.HD_SPRITES = (() => {
         ctx.lineWidth = 3 * a;
         ctx.stroke();
         ctx.restore();
-        return;
+        fx.frames--;
+        if (fx.frames <= 0) effects.splice(i, 1);
+        continue;
       }
       if (fx.type === 'sentryBullets') {
         const prog = 1 - t;

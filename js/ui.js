@@ -216,6 +216,15 @@ window.HD_UI = (() => {
     });
 
     $('btn-next-day').addEventListener('click', handleNextDay);
+    if ($('btn-dive-brace')) {
+      $('btn-dive-brace').addEventListener('click', () => {
+        const res = window.HD_ENGINE.triggerDiveBrace();
+        if (!res) return;
+        window.HD_AUDIO.playHeal();
+        window.HD_SPRITES.triggerStratagemVfx('shield', res.text, []);
+        renderBattle();
+      });
+    }
 
     $('btn-result-hub').addEventListener('click', () => {
       window.HD_AUDIO.playClick();
@@ -880,6 +889,10 @@ window.HD_UI = (() => {
         if (ev.destroyed) window.HD_AUDIO.playExplosion();
         else window.HD_AUDIO.playEnemyHit();
         window.HD_SPRITES.triggerSentryHit(ev.dmg, ev.destroyed, ev.attackers);
+      } else if (ev.type === 'tactical') {
+        if (ev.vfx === 'rail' || ev.vfx === 'orbital') window.HD_AUDIO.playLaser();
+        else if (ev.vfx === 'bomb500') window.HD_AUDIO.playExplosion();
+        window.HD_SPRITES.triggerStratagemVfx(ev.vfx || 'rail', ev.text, ev.targets || []);
       } else if (ev.type === 'enemyHit') {
         window.HD_AUDIO.playEnemyHit();
         window.HD_SPRITES.triggerEnemyAttack(ev.dmg, ev.absorbed, ev.attackers);
@@ -1037,12 +1050,27 @@ window.HD_UI = (() => {
         $('combo-badge').style.display = 'none';
       }
     }
+    const trBar = $('enemy-traits-bar');
+    if (trBar) {
+      if (inCombat && alive.length > 0) {
+        const pills = [];
+        if (alive.some(e => e.charging)) pills.push('<span class="et-pill charge">⚠ CHARGING · INTERRUPT/DIVE!</span>');
+        if (alive.some(e => e.shield > 0)) pills.push('<span class="et-pill shield">SHIELD (2× RAPID)</span>');
+        if (alive.some(e => e.armor > 0 && !e.armorBroken)) pills.push('<span class="et-pill armor">ARMOR (PIERCE/BOMB)</span>');
+        if (alive.some(e => e.cloaked)) pills.push('<span class="et-pill cloak">CLOAK (AOE/ROVER)</span>');
+        if (alive.some(e => e.regenPct > 0)) pills.push('<span class="et-pill regen">REPAIR (BURN STOPS)</span>');
+        trBar.style.display = pills.length ? 'flex' : 'none';
+        trBar.innerHTML = pills.slice(0, 3).join('');
+      } else {
+        trBar.style.display = 'none';
+      }
+    }
     if ($('battle-stat-ribbon')) {
       const shTxt = run.shield > 0 ? `<em class="bs-sh">+${run.shield}</em>` : '';
       $('battle-stat-ribbon').innerHTML = `
         <div class="bs-item hp"><span class="bs-k">HP</span><strong class="bs-v">${run.hp}/${run.maxHp}${shTxt}</strong></div>
         <div class="bs-item atk"><span class="bs-k">ATK</span><strong class="bs-v">${effAtk}</strong></div>
-        <div class="bs-item def"><span class="bs-k">DEF</span><strong class="bs-v">${run.def}</strong></div>
+        <div class="bs-item def"><span class="bs-k">DEF</span><strong class="bs-v">${Math.max(0, run.def - (run.acidStacks || 0) * 3)}${(run.acidStacks || 0) > 0 ? `<em class="bs-acid">☠${run.acidStacks}</em>` : ''}</strong></div>
         <div class="bs-item spd"><span class="bs-k">SPD</span><strong class="bs-v">${effSpd}</strong></div>
       `;
     }
@@ -1126,6 +1154,14 @@ window.HD_UI = (() => {
       stratWrap.style.display = 'flex';
       $('combat-skill-name').textContent = `${run.skin.skillName} (${Math.round((run.rage / run.rageMax) * 100)}%)`;
       $('combat-rage-fill').style.width = `${Math.min(100, Math.round((run.rage / run.rageMax) * 100))}%`;
+      const diveBtn = $('btn-dive-brace');
+      if (diveBtn) {
+        const cd = run.diveCd || 0;
+        const urgent = alive.some(e => e.charging);
+        diveBtn.disabled = cd > 0;
+        diveBtn.className = 'dive-btn' + (run.bracing ? ' bracing' : (cd === 0 ? (urgent ? ' urgent' : ' ready') : ' cd'));
+        diveBtn.textContent = run.bracing ? 'BRACED!' : (cd === 0 ? (urgent ? '⚠ DIVE!' : '🛡 DIVE') : `DIVE (${cd})`);
+      }
 
       const sGrid = $('strat-grid');
       sGrid.innerHTML = '';
