@@ -229,6 +229,32 @@ window.HD_SPRITES = (() => {
     addFloatText(pt.x, pt.y - 34, `SNT -${dmg}`, '#ffe81f', false);
   }
 
+  function triggerGuardDogFire(dmg, target) {
+    const pt = targetXY(target);
+    const sx = HERO_X - 24, sy = HERO_Y - 122;
+    effects.push({ type: 'dogLaser', sx, sy, tx: pt.x, ty: pt.y, frames: 12, maxFrames: 12 });
+    spawnParticles(pt.x, pt.y, '#22d3ee', 10, 4.8, 5);
+    addFloatText(pt.x, pt.y - 38, `ROVER -${dmg}`, '#22d3ee', false);
+  }
+
+  function triggerSeafFire(dmg, count, target) {
+    const pt = targetXY(target);
+    const sx = HERO_X - 58, sy = HERO_Y - 38;
+    effects.push({ type: 'sentryBullets', sx, sy, tx: pt.x, ty: pt.y, frames: 9, maxFrames: 9 });
+    spawnParticles(pt.x, pt.y, '#60a5fa', 7 + count * 2, 4.2, 4.5);
+    addFloatText(pt.x, pt.y - 26, `SEAF -${dmg}`, '#93c5fd', false);
+  }
+
+  function triggerSeafHit(dmg, wiped, attackers) {
+    (attackers || []).forEach(a => {
+      const pt = targetXY(a.enemy);
+      const isBot = (a.sprite || '').startsWith('bot_') || a.sprite === 'boss_strider';
+      effects.push({ type: 'enemyShot', sx: pt.x - 18, sy: pt.y - 10, tx: HERO_X - 66, ty: HERO_Y - 32, isBot, frames: 11, maxFrames: 11 });
+    });
+    spawnParticles(HERO_X - 66, HERO_Y - 32, wiped ? '#ef4444' : '#60a5fa', wiped ? 16 : 9, 5, 5.5);
+    addFloatText(HERO_X - 66, HERO_Y - 68, wiped ? 'SEAF KIA!' : `-${dmg}`, wiped ? '#ef4444' : '#93c5fd', wiped);
+  }
+
   function triggerSentryHit(dmg, destroyed, attackers) {
     shakeFrames = destroyed ? 14 : 8;
     (attackers || []).forEach(a => {
@@ -418,6 +444,98 @@ window.HD_SPRITES = (() => {
     ctx.fillStyle = state.shield > 0 ? '#67e8f9' : '#ffffff';
     ctx.fillText(heroHpStr, HERO_X, HERO_Y + 36);
 
+    // 2.3 Draw Hovering Guard Dog Rover above Helldiver's shoulder
+    if (state && state.guardDog) {
+      const gd = state.guardDog;
+      if (gd.fireFrames > 0) gd.fireFrames--;
+      const gx = HERO_X - 28;
+      const gy = HERO_Y - 122 + Math.sin(tick * 0.14) * 5;
+      ctx.save();
+      ctx.translate(gx, gy);
+      // Thruster glow
+      ctx.fillStyle = `rgba(34, 211, 238, ${0.45 + Math.sin(tick * 0.4) * 0.2})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 14, 9, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Drone chassis
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#07090e';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-16, -9, 32, 18, 8);
+      ctx.fill();
+      ctx.stroke();
+      // Gold top stripe + cyan laser eye
+      ctx.fillStyle = '#ffe81f';
+      ctx.fillRect(-10, -7, 20, 4);
+      ctx.fillStyle = gd.fireFrames > 0 ? '#ffffff' : '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(10, 1, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.font = '900 9px "Arial Black", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#07090e';
+      ctx.lineWidth = 2.8;
+      const gLbl = `ROVER L${gd.level}`;
+      ctx.strokeText(gLbl, gx, gy - 14);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillText(gLbl, gx, gy - 14);
+    }
+
+    // 2.4 Draw Rescued SEAF Soldier Squad marching behind Helldiver
+    if (state && state.seafSquad && state.seafSquad.hp > 0) {
+      const sq = state.seafSquad;
+      if (sq.fireFrames > 0) sq.fireFrames--;
+      if (sq.hurtFrames > 0) sq.hurtFrames--;
+      const cnt = Math.min(3, Math.max(1, sq.count));
+      for (let i = 0; i < cnt; i++) {
+        const fx = HERO_X - 66 - i * 24;
+        const fHop = marchFrames > 0 ? Math.abs(Math.sin(tick * 0.35 + i)) * 6 : 0;
+        const fy = HERO_Y - 2 - fHop;
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.beginPath();
+        ctx.ellipse(fx, HERO_Y + 2, 12, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(fx, fy);
+        // Body (SEAF Blue/Slate armor)
+        ctx.fillStyle = (sq.hurtFrames > 0 && sq.hurtFrames % 2 === 0) ? '#ffffff' : '#3b82f6';
+        ctx.strokeStyle = '#07090e';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(-9, -30, 18, 22, 5);
+        ctx.fill();
+        ctx.stroke();
+        // Helmet
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.arc(0, -37, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Visor
+        ctx.fillStyle = '#93c5fd';
+        ctx.fillRect(1, -40, 8, 5);
+        // Rifle
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(4, -22, 16, 4.5);
+        ctx.strokeRect(4, -22, 16, 4.5);
+        if (sq.fireFrames > 5) drawStarburst(22, -20, 8, 3, 5, '#ffe81f', '#07090e');
+        ctx.restore();
+      }
+      const barCx = HERO_X - 66 - (cnt - 1) * 12;
+      drawRoundedBar(barCx - 24, HERO_Y + 10, 48, 6, sq.hp / Math.max(1, sq.maxHp), '#60a5fa');
+      ctx.font = '900 9px "Arial Black", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#07090e';
+      ctx.lineWidth = 2.8;
+      ctx.strokeText(`SEAF×${cnt}`, barCx, HERO_Y + 27);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillText(`SEAF×${cnt}`, barCx, HERO_Y + 27);
+    }
+
     // 2.5 Draw Deployed Gatling Sentry Unit (Stationary! Scrolls off-left when Helldiver marches away)
     let activeSnt = (state && state.sentry && state.sentry.hp > 0) ? state.sentry : null;
     let departing = false;
@@ -590,6 +708,22 @@ window.HD_SPRITES = (() => {
       const fx = effects[i];
       const t = fx.frames / fx.maxFrames;
 
+      if (fx.type === 'dogLaser') {
+        const a = fx.frames / fx.maxFrames;
+        ctx.save();
+        ctx.strokeStyle = `rgba(34, 211, 238, ${a * 0.55})`;
+        ctx.lineWidth = 9 * a;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(fx.sx, fx.sy);
+        ctx.lineTo(fx.tx, fx.ty);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${a})`;
+        ctx.lineWidth = 3 * a;
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
       if (fx.type === 'sentryBullets') {
         const prog = 1 - t;
         const bx = fx.sx + prog * (fx.tx - fx.sx);
@@ -759,6 +893,6 @@ window.HD_SPRITES = (() => {
   return {
     init, render, triggerMarch,
     triggerPlayerFire, triggerDieSkillVfx, triggerBurnTick,
-    triggerStratagemVfx, triggerEnemyAttack, triggerSentryFire, triggerSentryHit
+    triggerStratagemVfx, triggerEnemyAttack, triggerSentryFire, triggerSentryHit, triggerGuardDogFire, triggerSeafFire, triggerSeafHit
   };
 })();

@@ -3524,3 +3524,29 @@ html, body {
   background: rgba(34, 211, 238, 0.14);
   border-color: rgba(34, 211, 238, 0.55);
 }
+
+/* ==========================================================================
+   v0.9.15 — ELITE PINS, GUARD DOG & SEAF TURN CHIPS
+   ========================================================================== */
+.day-pin.elite {
+  width: 10px;
+  height: 10px;
+  background: #a855f7;
+  border-color: #f3e8ff;
+  box-shadow: 0 0 7px rgba(168, 85, 247, 0.85);
+}
+.day-next-hint.elite {
+  color: #e9d5ff;
+  border-color: rgba(168, 85, 247, 0.65);
+  background: rgba(88, 28, 135, 0.45);
+}
+.to-chip.kind-guardDog {
+  background: #083344;
+  color: #22d3ee;
+  border-color: #22d3ee;
+}
+.to-chip.kind-seaf {
+  background: #172554;
+  color: #93c5fd;
+  border-color: #3b82f6;
+}

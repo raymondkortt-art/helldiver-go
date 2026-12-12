@@ -6,12 +6,15 @@ window.HD_DATA = {
     {
       id: 'stage_1',
       level: 1,
+      stageHpMult: 1.0,
+      stageAtkMult: 1.0,
       name: 'Crimsica Outskirts',
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
       bgKey: 'bg_crimsica',
-      days: 10,
-      combatDays: { 2: 0, 4: 1, 6: 2, 8: 3, 10: 4 },
+      days: 30,
+      combatDays: { 5: 0, 11: 1, 17: 2, 23: 3, 30: 4 },
+      eliteDays: [14, 26],
       reqReward: 120,
       sampleReward: 5,
       unlockReq: null,
@@ -40,12 +43,15 @@ window.HD_DATA = {
     {
       id: 'stage_2',
       level: 2,
+      stageHpMult: 1.55,
+      stageAtkMult: 1.35,
       name: 'Malevelon Creek',
       faction: 'AUTOMATONS',
       factionColor: '#f87171',
       bgKey: 'bg_malevelon',
-      days: 12,
-      combatDays: { 2: 0, 5: 1, 7: 2, 9: 3, 12: 4 },
+      days: 40,
+      combatDays: { 6: 0, 13: 1, 20: 2, 28: 3, 40: 4 },
+      eliteDays: [16, 25, 34],
       reqReward: 185,
       sampleReward: 8,
       unlockReq: 'stage_1',
@@ -75,12 +81,15 @@ window.HD_DATA = {
     {
       id: 'stage_3',
       level: 3,
+      stageHpMult: 1.75,
+      stageAtkMult: 1.48,
       name: 'Hellmire Caldera',
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
       bgKey: 'bg_hellmire',
-      days: 14,
-      combatDays: { 2: 0, 5: 1, 8: 2, 11: 3, 14: 4 },
+      days: 45,
+      combatDays: { 7: 0, 15: 1, 23: 2, 33: 3, 45: 4 },
+      eliteDays: [11, 28, 39],
       reqReward: 260,
       sampleReward: 12,
       unlockReq: 'stage_2',
@@ -109,12 +118,15 @@ window.HD_DATA = {
     {
       id: 'stage_4',
       level: 4,
+      stageHpMult: 1.95,
+      stageAtkMult: 1.60,
       name: 'Cyberstan Citadel',
       faction: 'AUTOMATONS',
       factionColor: '#ef4444',
       bgKey: 'bg_malevelon',
-      days: 15,
-      combatDays: { 3: 0, 6: 1, 9: 2, 12: 3, 15: 4 },
+      days: 50,
+      combatDays: { 8: 0, 16: 1, 25: 2, 36: 3, 50: 4 },
+      eliteDays: [12, 30, 43],
       reqReward: 360,
       sampleReward: 16,
       unlockReq: 'stage_3',
@@ -143,12 +155,15 @@ window.HD_DATA = {
     {
       id: 'stage_5',
       level: 5,
+      stageHpMult: 2.10,
+      stageAtkMult: 1.70,
       name: 'Meridia Supercolony',
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
       bgKey: 'bg_hellmire',
-      days: 16,
-      combatDays: { 3: 0, 6: 1, 9: 2, 13: 3, 16: 4 },
+      days: 55,
+      combatDays: { 8: 0, 18: 1, 28: 2, 40: 3, 55: 4 },
+      eliteDays: [14, 34, 48],
       reqReward: 480,
       sampleReward: 22,
       unlockReq: 'stage_4',
@@ -178,12 +193,15 @@ window.HD_DATA = {
     {
       id: 'stage_6',
       level: 6,
+      stageHpMult: 2.25,
+      stageAtkMult: 1.80,
       name: 'Vernen Wells Foundry',
       faction: 'AUTOMATONS',
       factionColor: '#f87171',
       bgKey: 'bg_malevelon',
-      days: 16,
-      combatDays: { 3: 0, 6: 1, 10: 2, 13: 3, 16: 4 },
+      days: 60,
+      combatDays: { 9: 0, 20: 1, 32: 2, 46: 3, 60: 4 },
+      eliteDays: [15, 38, 53],
       reqReward: 620,
       sampleReward: 28,
       unlockReq: 'stage_5',
@@ -212,12 +230,15 @@ window.HD_DATA = {
     {
       id: 'stage_7',
       level: 7,
+      stageHpMult: 2.40,
+      stageAtkMult: 1.90,
       name: 'Oshaune Spore Abyss',
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
       bgKey: 'bg_crimsica',
-      days: 18,
-      combatDays: { 3: 0, 7: 1, 11: 2, 15: 3, 18: 4 },
+      days: 70,
+      combatDays: { 10: 0, 23: 1, 37: 2, 52: 3, 70: 4 },
+      eliteDays: [18, 44, 62],
       reqReward: 780,
       sampleReward: 34,
       unlockReq: 'stage_6',
@@ -246,12 +267,15 @@ window.HD_DATA = {
     {
       id: 'stage_8',
       level: 8,
+      stageHpMult: 2.60,
+      stageAtkMult: 2.05,
       name: 'Super Earth Final Stand',
       faction: 'INVASION',
       factionColor: '#ffe81f',
       bgKey: 'bg_hellmire',
-      days: 20,
-      combatDays: { 4: 0, 8: 1, 12: 2, 16: 3, 20: 4 },
+      days: 80,
+      combatDays: { 12: 0, 26: 1, 42: 2, 60: 3, 80: 4 },
+      eliteDays: [20, 34, 52, 70],
       reqReward: 1050,
       sampleReward: 48,
       unlockReq: 'stage_7',
@@ -415,7 +439,33 @@ window.HD_DATA = {
     { id: 'shield',    name: 'Shield Generator',  short: 'SHIELD',   icon: 'shield',  color: '#22d3ee', maxCharge: 90,  power: 45,  type: 'shield', vfx: 'shield',  costReq: 0 },
     { id: 'laser',     name: 'Orbital Laser',     short: 'LASER',    icon: 'laser',   color: '#ff8a1e', maxCharge: 120, power: 92,  type: 'aoe',    vfx: 'laser',   costReq: 160 },
     { id: 'rail',      name: 'Orbital Railcannon',short: 'RAILCAN',  icon: 'rail',    color: '#22d3ee', maxCharge: 115, power: 140, type: 'single', vfx: 'rail',    costReq: 200 },
-    { id: 'stim',      name: 'Resupply Stims',    short: 'STIMS',    icon: 'stim',    color: '#34d399', maxCharge: 95,  power: 55,  type: 'heal',   vfx: 'heal',    costReq: 140 }
+    { id: 'stim',      name: 'Resupply Stims',    short: 'STIMS',    icon: 'stim',    color: '#34d399', maxCharge: 95,  power: 55,  type: 'heal',   vfx: 'heal',    costReq: 140 },
+    { id: 'dog_rover', name: 'Guard Dog Rover',   short: 'ROVER',    icon: 'charge',  color: '#22d3ee', maxCharge: 95,  power: 58,  type: 'guardDog', vfx: 'laser', costReq: 180 }
+  ],
+
+  // Named ELITE Ambush Templates (Spawned on Purple Elite Days!)
+  ELITE_UNITS: {
+    TERMINIDS: [
+      { name: 'ELITE STALKER',       sprite: 'bug_hunter', spd: 145, hp: 310, atk: 24, exp: 75, isElite: true },
+      { name: 'ELITE BROOD CHARGER', sprite: 'bug_heavy',  spd: 75,  hp: 440, atk: 28, exp: 88, isElite: true }
+    ],
+    AUTOMATONS: [
+      { name: 'ELITE DEVASTATOR',    sprite: 'bot_med',    spd: 85,  hp: 360, atk: 26, exp: 80, isElite: true },
+      { name: 'ELITE HULK BRUISER',  sprite: 'bot_heavy',  spd: 55,  hp: 490, atk: 31, exp: 95, isElite: true }
+    ],
+    INVASION: [
+      { name: 'ELITE CYBER-STALKER', sprite: 'bug_hunter', spd: 150, hp: 460, atk: 34, exp: 110, isElite: true },
+      { name: 'ELITE HULK REAPER',   sprite: 'bot_heavy',  spd: 65,  hp: 560, atk: 38, exp: 125, isElite: true }
+    ]
+  },
+
+  // Fast Capybara Go!-style Patrol Days (for crisp 30~80 day pacing)
+  PATROL_LOGS: [
+    { title: 'CLEAR SECTOR MARCH',   text: 'Advancing steadily toward the objective. Found spare ammo.', req: 14, exp: 16, hp: 10 },
+    { title: 'ABANDONED SUPPLY CRATE',text: 'Prized open a Super Earth logistics pod in the dust.',      req: 20, exp: 15, smp: 1 },
+    { title: 'ORBITAL RECON SWEEP',  text: 'Super Destroyer scanned ahead and boosted shields.',         exp: 22, shield: 14 },
+    { title: 'FIELD RATION BREAK',   text: 'Quick Liber-Tea break restored stamina for the march.',      exp: 16, hp: 18 },
+    { title: 'SALVAGED DATA CORE',   text: 'Recovered encrypted telemetry from a downed recon drone.',   req: 18, exp: 26 }
   ],
 
   // Difficulty Multipliers (Massive Replayability & Farming!)
@@ -566,6 +616,42 @@ window.HD_DATA = {
       choices: [
         { label: 'HUNT ELITE!', desc: 'Instant Bonus Fight: +65 REQ, +4 SMP & +80 EXP!', effect: 'elite_hunt' },
         { label: 'FLANK AROUND', desc: '+25 EXP & +15% ATK', effect: 'flank_atk' }
+      ]
+    },
+    {
+      id: 'seaf_bunker',
+      title: 'BESIEGED SEAF BUNKER',
+      text: 'A pinned-down SEAF Trooper fires flares from a damaged pillbox: "Helldiver! Requesting extraction!"',
+      choices: [
+        { label: 'RESCUE SEAF TROOPER', desc: 'SEAF Soldier joins your squad! (+20 EXP)', effect: 'recruit_seaf' },
+        { label: 'SHARE AMMO & MOVE',   desc: '+30 EXP & +25 REQ', effect: 'seaf_ammo' }
+      ]
+    },
+    {
+      id: 'seaf_crash',
+      title: 'DOWNED PELICAN SURVIVOR',
+      text: 'A bruised SEAF Veteran crawls from a smoking dropship holding an assault rifle.',
+      choices: [
+        { label: 'RECRUIT INTO SQUAD', desc: 'SEAF Trooper joins & +15 Shield! (+20 EXP)', effect: 'recruit_seaf_shield' },
+        { label: 'SALVAGE PELICAN',    desc: '+40 REQ, +2 SMP & +25 EXP', effect: 'loot_big' }
+      ]
+    },
+    {
+      id: 'seaf_outpost',
+      title: 'SEAF RECON OUTPOST',
+      text: 'Two loyal SEAF Soldiers salute as you pass their trench line.',
+      choices: [
+        { label: 'LEAD THEM FORWARD!', desc: 'Recruit SEAF Trooper & Heal Squad +30 HP!', effect: 'recruit_seaf_heal' },
+        { label: 'TAKE INTEL MAPS',    desc: '+50 EXP & +14% ATK', effect: 'exp_atk' }
+      ]
+    },
+    {
+      id: 'downed_drone',
+      title: 'DOWNED GUARD DOG POD',
+      text: 'An intact AX/LAS-5 "Guard Dog" Rover hovers weakly beside a crashed hellpod.',
+      choices: [
+        { label: 'LINK GUARD DOG!',  desc: 'Deploy/Overcharge Hovering Guard Dog Rover!', effect: 'deploy_rover' },
+        { label: 'STRIP POWER CELL', desc: '+55 REQ, +3 SMP & +30 EXP', effect: 'drone_salvage' }
       ]
     }
   ],

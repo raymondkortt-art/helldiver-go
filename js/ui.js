@@ -864,6 +864,15 @@ window.HD_UI = (() => {
         playStratagemEffect(ev.res);
       } else if (ev.type === 'burn') {
         window.HD_SPRITES.triggerBurnTick(ev.burnEvents);
+      } else if (ev.type === 'guardDogFire') {
+        window.HD_AUDIO.playLaser();
+        window.HD_SPRITES.triggerGuardDogFire(ev.dmg, ev.target);
+      } else if (ev.type === 'seafFire') {
+        window.HD_AUDIO.playShoot(false);
+        window.HD_SPRITES.triggerSeafFire(ev.dmg, ev.count, ev.target);
+      } else if (ev.type === 'seafHit') {
+        window.HD_AUDIO.playEnemyHit();
+        window.HD_SPRITES.triggerSeafHit(ev.dmg, ev.wiped, ev.attackers);
       } else if (ev.type === 'sentryFire') {
         window.HD_AUDIO.playShoot(false);
         window.HD_SPRITES.triggerSentryFire(ev.dmg, ev.target);
@@ -979,11 +988,16 @@ window.HD_UI = (() => {
       const pctDay = Math.min(100, Math.round((run.day / Math.max(1, run.maxDays)) * 100));
       if ($('day-track-fill')) $('day-track-fill').style.width = pctDay + '%';
       const cDays = Object.keys(run.stage.combatDays || {}).map(Number).sort((a, b) => a - b);
+      const eDays = (run.stage.eliteDays || []).slice().sort((a, b) => a - b);
       const nextCombatDay = cDays.find(d => d > run.day);
+      const nextEliteDay = eDays.find(d => d > run.day);
       if ($('day-next-hint')) {
         if (inCombat) {
-          $('day-next-hint').textContent = run.waveDef && run.waveDef.isBoss ? 'BOSS ENGAGEMENT!' : 'COMBAT ACTIVE';
+          $('day-next-hint').textContent = run.waveDef && run.waveDef.isBoss ? 'BOSS ENGAGEMENT!' : (run.waveDef && run.waveDef.isEliteWave ? '★ ELITE AMBUSH!' : 'COMBAT ACTIVE');
           $('day-next-hint').className = 'day-next-hint combat';
+        } else if (nextEliteDay && (!nextCombatDay || nextEliteDay < nextCombatDay)) {
+          $('day-next-hint').textContent = `★ ELITE: DAY ${nextEliteDay}`;
+          $('day-next-hint').className = 'day-next-hint elite';
         } else if (nextCombatDay === run.maxDays) {
           $('day-next-hint').textContent = `BOSS ON DAY ${nextCombatDay}`;
           $('day-next-hint').className = 'day-next-hint boss';
@@ -996,13 +1010,20 @@ window.HD_UI = (() => {
         }
       }
       if ($('day-milestones')) {
-        $('day-milestones').innerHTML = cDays.map(d => {
+        const cPins = cDays.map(d => {
           const leftPct = Math.min(100, Math.max(4, Math.round((d / run.maxDays) * 100)));
           const isBoss = d === run.maxDays;
           const done = run.day > d || (run.day === d && !inCombat);
           const cur = run.day === d && inCombat;
           return `<span class="day-pin ${isBoss ? 'boss' : 'combat'}${done ? ' done' : ''}${cur ? ' current' : ''}" style="left:${leftPct}%" title="Day ${d}${isBoss ? ' Boss' : ' Combat'}"></span>`;
-        }).join('');
+        });
+        const ePins = eDays.map(d => {
+          const leftPct = Math.min(100, Math.max(4, Math.round((d / run.maxDays) * 100)));
+          const done = run.day > d || (run.day === d && !inCombat);
+          const cur = run.day === d && inCombat;
+          return `<span class="day-pin elite${done ? ' done' : ''}${cur ? ' current' : ''}" style="left:${leftPct}%" title="Day ${d} Elite Ambush"></span>`;
+        });
+        $('day-milestones').innerHTML = cPins.concat(ePins).join('');
       }
     }
     const effAtk = window.HD_ENGINE.getEffectiveRunAtk();

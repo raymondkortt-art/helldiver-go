@@ -204,6 +204,8 @@ window.HD_ENGINE = (() => {
         waveDef: run.waveDef,
         enemies: run.enemies,
         sentry: run.sentry,
+        seafSquad: run.seafSquad,
+        guardDog: run.guardDog,
         activeEventId: run.activeEvent ? run.activeEvent.id : '',
         stratCharges: run.stratagems.map(sl => ({ id: sl.def.id, charge: sl.charge })),
         earnedReq: run.earnedReq,
@@ -288,6 +290,8 @@ window.HD_ENGINE = (() => {
       run.waveDef = snap.waveDef || null;
       run.enemies = Array.isArray(snap.enemies) ? snap.enemies : [];
       run.sentry = snap.sentry || null;
+      run.seafSquad = snap.seafSquad || null;
+      run.guardDog = snap.guardDog || null;
       run.activeEvent = snap.activeEventId
         ? (window.HD_DATA.ADVENTURE_EVENTS.find(e => e.id === snap.activeEventId) || null)
         : null;
@@ -739,6 +743,8 @@ window.HD_ENGINE = (() => {
       sentryAtkMult: st.sentryAtkMult,
       sentrySpdBonus: st.sentrySpdBonus,
       sentry: null,
+      seafSquad: null,
+      guardDog: null,
       turnQueue: [],
       critChance: st.critChance,
       critMult: st.critMult,
@@ -918,6 +924,59 @@ window.HD_ENGINE = (() => {
     return out;
   }
 
+  function recruitSeafSoldier(bonusHeal) {
+    if (!run) return null;
+    const baseHp = Math.round(65 + run.stage.level * 22);
+    const baseAtk = Math.round(Math.max(12, run.baseAtk * 0.42));
+    if (!run.seafSquad || run.seafSquad.hp <= 0) {
+      run.seafSquad = { count: 1, maxHp: baseHp, hp: baseHp, atk: baseAtk, spd: 95, hurtFrames: 0, fireFrames: 0 };
+    } else if (run.seafSquad.count < 3) {
+      run.seafSquad.count += 1;
+      run.seafSquad.maxHp += baseHp;
+      run.seafSquad.hp = Math.min(run.seafSquad.maxHp, run.seafSquad.hp + baseHp + (bonusHeal || 0));
+    } else {
+      run.seafSquad.atk = Math.round(run.seafSquad.atk * 1.25);
+      run.seafSquad.hp = run.seafSquad.maxHp;
+    }
+    return run.seafSquad;
+  }
+
+  function deployOrOverchargeGuardDog(pwrOpt) {
+    if (!run) return null;
+    const baseAtk = Math.round(Math.max(16, run.baseAtk * 0.62) + (pwrOpt || 40) * 0.25);
+    if (!run.guardDog) {
+      run.guardDog = { level: 1, atk: baseAtk, spd: 140, fireFrames: 0 };
+      if (run.phase === 'combat') buildRoundQueue();
+      return { upgraded: false, dog: run.guardDog };
+    }
+    run.guardDog.level += 1;
+    run.guardDog.atk = Math.round(run.guardDog.atk * 1.28);
+    run.guardDog.spd = Math.min(250, run.guardDog.spd + 15);
+    if (run.phase === 'combat') buildRoundQueue();
+    return { upgraded: true, dog: run.guardDog };
+  }
+
+  function buildEliteWave() {
+    const fac = run.stage.faction || 'TERMINIDS';
+    const pool = (window.HD_DATA.ELITE_UNITS && window.HD_DATA.ELITE_UNITS[fac]) || window.HD_DATA.ELITE_UNITS.TERMINIDS;
+    const rfn = run.rng || Math.random;
+    const tpl = pool[Math.floor(rfn() * pool.length)];
+    const lvScale = 1 + (run.stage.level - 1) * 0.42;
+    const escortPool = run.stage.waves[Math.min(2, run.stage.waves.length - 1)].units;
+    const esc = escortPool[0];
+    return {
+      name: `★ ${tpl.name}`,
+      rewardReq: Math.round(52 + run.stage.level * 24),
+      rewardSmp: Math.max(3, 2 + run.stage.level),
+      isBounty: true,
+      isEliteWave: true,
+      units: [
+        { ...tpl, hp: Math.round(tpl.hp * lvScale), atk: Math.round(tpl.atk * (1 + (run.stage.level - 1) * 0.28)), exp: Math.round(tpl.exp * (1 + (run.stage.level - 1) * 0.22)), isElite: true },
+        { ...esc, hp: Math.round(esc.hp * 0.85), atk: Math.round(esc.atk * 0.9) }
+      ]
+    };
+  }
+
   function buildRoundQueue() {
     if (!run) return [];
     const q = [];
@@ -926,10 +985,22 @@ window.HD_ENGINE = (() => {
     getSpeedInitiatives(effSpd).forEach((init, idx) => {
       q.push({ kind: 'player', label: idx === 0 ? 'HD' : `HD×${idx + 1}`, spd: effSpd, initiative: init, isExtraMove: idx > 0, prio: 3 });
     });
-    // 2. Deployed Sentry unit actions (if alive)
+    // 2. Hovering Guard Dog Rover actions (untargetable shoulder drone!)
+    if (run.guardDog) {
+      getSpeedInitiatives(run.guardDog.spd).forEach((init, idx) => {
+        q.push({ kind: 'guardDog', label: idx === 0 ? 'DOG' : `DOG×${idx + 1}`, spd: run.guardDog.spd, initiative: init, prio: 2.5 });
+      });
+    }
+    // 2b. Deployed Sentry unit actions (if alive)
     if (run.sentry && run.sentry.hp > 0) {
       getSpeedInitiatives(run.sentry.spd).forEach((init, idx) => {
         q.push({ kind: 'sentry', label: idx === 0 ? 'SNT' : `SNT×${idx + 1}`, spd: run.sentry.spd, initiative: init, prio: 2 });
+      });
+    }
+    // 2c. Rescued SEAF Squad actions (marches with you!)
+    if (run.seafSquad && run.seafSquad.hp > 0) {
+      getSpeedInitiatives(run.seafSquad.spd).forEach((init, idx) => {
+        q.push({ kind: 'seaf', label: idx === 0 ? `SEAF×${run.seafSquad.count}` : `SEAF+`, spd: run.seafSquad.spd, initiative: init, prio: 1.8 });
       });
     }
     // 3. Living enemy actions
@@ -955,9 +1026,11 @@ window.HD_ENGINE = (() => {
     run.sentry = null;
     const bonusWaveShield = (run.runSkills.sk_thorns || 0) * 12 + (hasSynergy('syn_immortal') ? 12 : 0);
     run.shield = Math.max(run.shield, run.startShield) + bonusWaveShield;
+    const stHpM = (run.mode === 'endless') ? 1 : (run.stage.stageHpMult || 1);
+    const stAtkM = (run.mode === 'endless') ? 1 : (run.stage.stageAtkMult || 1);
     run.enemies = w.units.map((u, i) => {
-      const mHp = Math.round(u.hp * diff.hpMult);
-      const mAtk = Math.round(u.atk * diff.atkMult);
+      const mHp = Math.round(u.hp * diff.hpMult * stHpM);
+      const mAtk = Math.round(u.atk * diff.atkMult * stAtkM);
       return {
         uid: (customWaveOpt ? 900 : idx * 10) + i,
         name: u.name,
@@ -968,6 +1041,7 @@ window.HD_ENGINE = (() => {
         spd: u.spd || 70,
         exp: u.exp || 24,
         isBoss: !!u.isBoss,
+        isElite: !!u.isElite,
         burn: 0,
         laneX: 330 + i * 55,
         hurtFrames: 0,
@@ -1027,10 +1101,46 @@ window.HD_ENGINE = (() => {
       return { kind: 'combat', day: run.day, isBoss };
     }
 
-    // Exploration EXP + Field Event
-    const expRes = gainExp(10);
+    // Check Dedicated Purple ELITE Ambush Days!
+    if (Array.isArray(run.stage.eliteDays) && run.stage.eliteDays.includes(run.day)) {
+      run.phase = 'combat';
+      const ew = buildEliteWave();
+      spawnWave(run.waveIdx, ew);
+      run.feed.push({
+        day: run.day,
+        type: 'combat',
+        title: `ELITE AMBUSH: ${ew.name}`,
+        text: `High-threat Elite unit detected! Defeat for massive REQ, Samples & 55% Bonus Skill Draft!`
+      });
+      saveRunSnapshot();
+      return { kind: 'combat', day: run.day, isElite: true };
+    }
+
+    // 30~80 Day Pacing: 58% Rich 2-Choice Field Event | 42% Fast Patrol Discovery
+    const rfn = run.rng || Math.random;
+    const patrols = window.HD_DATA.PATROL_LOGS || [];
+    if (patrols.length > 0 && run.day > 1 && rfn() < 0.42) {
+      const pt = patrols[Math.floor(rfn() * patrols.length)];
+      if (pt.req) run.earnedReq += pt.req;
+      if (pt.smp) run.earnedSamples += pt.smp;
+      if (pt.hp) healPlayer(pt.hp);
+      if (pt.shield) run.shield += pt.shield;
+      const expRes = gainExp(pt.exp || 16);
+      const tags = [
+        pt.req ? `+${pt.req} REQ` : '',
+        pt.smp ? `+${pt.smp} SMP` : '',
+        pt.hp ? `+${pt.hp} HP` : '',
+        pt.shield ? `+${pt.shield} SHD` : '',
+        `+${expRes.gained} EXP`
+      ].filter(Boolean).join(' · ');
+      run.feed.push({ day: run.day, type: 'supply', title: pt.title, text: `${pt.text} (${tags})` });
+      saveRunSnapshot();
+      return { kind: 'patrol', day: run.day, leveled: expRes.leveled };
+    }
+
+    const expRes = gainExp(12);
     const pool = window.HD_DATA.ADVENTURE_EVENTS;
-    const ev = pool[Math.floor(Math.random() * pool.length)];
+    const ev = pool[Math.floor(rfn() * pool.length)];
     run.activeEvent = ev;
     run.feed.push({
       day: run.day,
@@ -1038,6 +1148,7 @@ window.HD_ENGINE = (() => {
       title: ev.title,
       text: `${ev.text} (+${expRes.gained} EXP)`
     });
+    saveRunSnapshot();
     return { kind: 'event', day: run.day, event: ev, leveled: expRes.leveled };
   }
 
@@ -1147,6 +1258,31 @@ window.HD_ENGINE = (() => {
     } else if (ch.effect === 'flank_atk') {
       bonusExp = 25;
       run.atkMult += 0.15;
+    } else if (ch.effect === 'recruit_seaf') {
+      bonusExp = 20;
+      const sq = recruitSeafSoldier(0);
+      run.feed.push({ day: run.day, type: 'victory', title: 'SEAF TROOPER JOINED!', text: `SEAF Squad now ${sq.count} Trooper${sq.count > 1 ? 's' : ''} (${sq.hp} HP, ${sq.atk * sq.count} ATK) marching with you!` });
+    } else if (ch.effect === 'recruit_seaf_shield') {
+      bonusExp = 20;
+      const sq = recruitSeafSoldier(0);
+      run.shield += 15;
+      run.feed.push({ day: run.day, type: 'victory', title: 'SEAF VETERAN JOINED!', text: `SEAF Squad now ${sq.count} Trooper${sq.count > 1 ? 's' : ''} +15 Shield!` });
+    } else if (ch.effect === 'recruit_seaf_heal') {
+      bonusExp = 20;
+      const sq = recruitSeafSoldier(30);
+      healPlayer(30);
+      run.feed.push({ day: run.day, type: 'victory', title: 'SEAF REINFORCED!', text: `SEAF Squad now ${sq.count} Trooper${sq.count > 1 ? 's' : ''} & +30 HP restored!` });
+    } else if (ch.effect === 'seaf_ammo') {
+      bonusExp = 30;
+      run.earnedReq += 25;
+    } else if (ch.effect === 'deploy_rover') {
+      bonusExp = 22;
+      const gd = deployOrOverchargeGuardDog(45);
+      run.feed.push({ day: run.day, type: 'victory', title: gd.upgraded ? `GUARD DOG OVERCHARGED LV.${gd.dog.level}!` : 'GUARD DOG ROVER ONLINE!', text: `Hovering Laser Drone (${gd.dog.atk} ATK, SPD ${gd.dog.spd}) locked onto your shoulder!` });
+    } else if (ch.effect === 'drone_salvage') {
+      bonusExp = 30;
+      run.earnedReq += 55;
+      run.earnedSamples += 3;
     } else if (ch.effect === 'elite_hunt') {
       const refW = run.stage.waves[Math.min(run.stage.waves.length - 2, Math.max(1, run.waveIdx + 1))];
       const bountyWave = {
@@ -1197,7 +1333,9 @@ window.HD_ENGINE = (() => {
       const cand = run.turnQueue.shift();
       if (!cand) break;
       if (cand.kind === 'player') { act = cand; break; }
+      if (cand.kind === 'guardDog' && run.guardDog) { act = cand; break; }
       if (cand.kind === 'sentry' && run.sentry && run.sentry.hp > 0) { act = cand; break; }
+      if (cand.kind === 'seaf' && run.seafSquad && run.seafSquad.hp > 0) { act = cand; break; }
       if (cand.kind === 'enemy') {
         const en = run.enemies.find(x => x.uid === cand.uid && x.hp > 0);
         if (en) { act = { ...cand, enemy: en }; break; }
@@ -1229,6 +1367,25 @@ window.HD_ENGINE = (() => {
         if (destroyed) {
           run.sentry = null;
           run.feed.push({ day: run.day, type: 'combat', title: 'SENTRY DESTROYED', text: `${e.name} demolished the Gatling Sentry!` });
+        }
+        return { waveCleared: false, defeated: false, turn: 'enemy', actor: act, events };
+      }
+
+      if (run.seafSquad && run.seafSquad.hp > 0 && Math.random() < 0.30) {
+        const sfDmg = Math.max(5, Math.round(e.atk * 0.85));
+        run.seafSquad.hp = Math.max(0, run.seafSquad.hp - sfDmg);
+        run.seafSquad.hurtFrames = 10;
+        const wiped = run.seafSquad.hp <= 0;
+        if (!wiped && run.seafSquad.count > 1) {
+          const per = run.seafSquad.maxHp / run.seafSquad.count;
+          if (run.seafSquad.hp <= per * (run.seafSquad.count - 1)) {
+            run.seafSquad.count = Math.max(1, run.seafSquad.count - 1);
+          }
+        }
+        events.push({ type: 'seafHit', dmg: sfDmg, wiped, attackers: [{ enemy: e, name: e.name, sprite: e.sprite, dmg: sfDmg, isBoss: !!e.isBoss }] });
+        if (wiped) {
+          run.seafSquad = null;
+          run.feed.push({ day: run.day, type: 'combat', title: 'SEAF SQUAD FALLEN', text: `${e.name} overwhelmed your SEAF Troopers!` });
         }
         return { waveCleared: false, defeated: false, turn: 'enemy', actor: act, events };
       }
@@ -1280,6 +1437,40 @@ window.HD_ENGINE = (() => {
         return { waveCleared: true, defeated: false, turn: 'enemy', actor: act, events, expRes: cExp };
       }
       return { waveCleared: false, defeated: false, turn: 'enemy', actor: act, events, expRes: cExp };
+    }
+
+    // ===== B0. HOVERING GUARD DOG ROVER ACTION (SPD 140+ LASER DRONE) =====
+    if (act.kind === 'guardDog' && run.guardDog) {
+      const target = livingEnemies()[0];
+      if (target) {
+        const dmg = Math.round(run.guardDog.atk * (0.95 + Math.random() * 0.14));
+        const burnAdd = Math.round((6 + run.guardDog.level * 4) * run.skin.burnBonus);
+        target.hp = Math.max(0, target.hp - dmg);
+        target.burn += burnAdd;
+        target.hurtFrames = 10;
+        run.guardDog.fireFrames = 10;
+        run.combo = (run.combo || 0) + 1;
+        events.push({ type: 'guardDogFire', dmg, target });
+      }
+      const expRes = awardDeadEnemyExp(deadSet);
+      if (livingEnemies().length === 0) return { waveCleared: true, turn: 'guardDog', actor: act, events, expRes };
+      return { waveCleared: false, defeated: false, turn: 'guardDog', actor: act, events, expRes };
+    }
+
+    // ===== B1. RESCUED SEAF SQUAD ACTION =====
+    if (act.kind === 'seaf' && run.seafSquad && run.seafSquad.hp > 0) {
+      const target = livingEnemies()[0];
+      if (target) {
+        const dmg = Math.round(run.seafSquad.atk * run.seafSquad.count * (0.92 + Math.random() * 0.16));
+        target.hp = Math.max(0, target.hp - dmg);
+        target.hurtFrames = 9;
+        run.seafSquad.fireFrames = 10;
+        run.combo = (run.combo || 0) + 1;
+        events.push({ type: 'seafFire', dmg, count: run.seafSquad.count, target });
+      }
+      const expRes = awardDeadEnemyExp(deadSet);
+      if (livingEnemies().length === 0) return { waveCleared: true, turn: 'seaf', actor: act, events, expRes };
+      return { waveCleared: false, defeated: false, turn: 'seaf', actor: act, events, expRes };
     }
 
     // ===== B. DEPLOYED GATLING SENTRY UNIT ACTION =====
@@ -1469,7 +1660,21 @@ window.HD_ENGINE = (() => {
     let targets = [];
     let text = '';
 
-    if (slot.def.type === 'sentry') {
+    if (slot.def.type === 'guardDog') {
+      const gd = deployOrOverchargeGuardDog(pwr);
+      if (gd.upgraded && livingEnemies().length > 0) {
+        targets = livingEnemies();
+        const sweep = Math.round(gd.dog.atk * 1.15);
+        targets.forEach(e => { e.hp = Math.max(0, e.hp - sweep); e.burn += 8; e.hurtFrames = 11; });
+        text = `ROVER LV.${gd.dog.level} -${sweep}!`;
+      } else {
+        text = `GUARD DOG ONLINE!`;
+        run.feed.push({ day: run.day, type: 'upgrade', title: 'GUARD DOG ROVER DEPLOYED', text: `Hovering shoulder drone active: ${gd.dog.atk} ATK, SPD ${gd.dog.spd} Laser!` });
+      }
+      const expRes = deadSetOpt ? { gained: 0, leveled: false } : awardDeadEnemyExp(deadSet);
+      const waveCleared = !deadSetOpt && livingEnemies().length === 0;
+      return { id: slot.def.id, vfx: 'laser', text, targets, waveCleared, expRes };
+    } else if (slot.def.type === 'sentry') {
       const sHp = Math.round((85 + run.maxHp * 0.25) * (run.sentryHpMult || 1));
       const sAtk = Math.round((Math.round(run.baseAtk * 0.75) + Math.round(pwr * 0.30)) * (run.sentryAtkMult || 1));
       const sSpd = 120 + (run.sentrySpdBonus || 0);
@@ -1545,12 +1750,17 @@ window.HD_ENGINE = (() => {
       finishRun(true);
       return { finished: true, reqGain, smpGain };
     }
+    let eliteBonus = false;
+    if (run.waveDef.isEliteWave && Math.random() < 0.55) {
+      run.pendingLevelUps += 1;
+      eliteBonus = true;
+    }
     run.phase = 'adventure';
     run.feed.push({
       day: run.day,
       type: 'victory',
       title: `${run.waveDef.name.toUpperCase()} CLEARED!`,
-      text: `Earned +${reqGain} REQ & +${smpGain} SMP.`
+      text: `Earned +${reqGain} REQ & +${smpGain} SMP.${eliteBonus ? ' ELITE DROP: Bonus Skill Draft!' : ''}`
     });
     saveRunSnapshot();
     return { finished: false, reqGain, smpGain };
