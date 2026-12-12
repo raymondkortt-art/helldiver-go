@@ -4298,3 +4298,437 @@ html, body {
 .gacha-card-name { font-size: 11px; font-weight: 900; color: #f8fafc; }
 .gacha-card-meta { font-size: 9px; color: #cbd5e1; margin-top: 2px; }
 .gacha-cp-up { color: #34d399; font-weight: 900; }
+
+
+/* ==================== v0.9.25 BULLETPROOF MOBILE VIEWPORT + RETENTION UI ==================== */
+html, body {
+  height: 100vh;
+  height: 100dvh;
+}
+#app-shell {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 920px;
+}
+#bottom-nav {
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+
+/* Guaranteed-Visible Hub Layout on ALL iPhone/Android Viewports (568px–932px) */
+#screen-hub {
+  min-height: 0;
+  overflow: hidden;
+}
+#screen-hub .hub-inner {
+  height: 100%;
+  min-height: 0;
+  padding: 6px 10px 8px;
+  gap: 5px;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+.hub-top-cluster {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 100%;
+}
+.hub-brand-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hub-logo {
+  max-height: 28px !important;
+  width: auto !important;
+  max-width: 112px !important;
+}
+.streak-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  color: #fff;
+  background: linear-gradient(180deg, #ff6b1a 0%, #c2410c 100%);
+  border: 1.5px solid #fed7aa;
+  box-shadow: 0 2px 6px rgba(255, 107, 26, 0.45);
+  white-space: nowrap;
+}
+.hub-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.hub-act-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1.5px solid #385072;
+  background: linear-gradient(180deg, #1d2b40 0%, #101826 100%);
+  color: #f8fafc;
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.35px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink);
+  white-space: nowrap;
+}
+.hub-act-btn.patrol { border-color: #22d3ee; color: #67e8f9; }
+.hub-act-btn.checkin { border-color: #ffe81f; color: #ffe81f; }
+.hub-act-btn:active { transform: translateY(1px); }
+.hub-act-btn .notif-dot {
+  top: -3px;
+  right: -3px;
+}
+
+#mode-bar, .planet-selector, #diff-bar {
+  flex-shrink: 0;
+}
+.mission-plate {
+  padding: 6px 10px !important;
+}
+.mission-name {
+  font-size: 13.5px !important;
+  margin: 1px 0 2px !important;
+}
+.lib-text {
+  font-size: 9px !important;
+}
+.mission-rewards {
+  margin-top: 4px !important;
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: center;
+}
+.mission-rewards::-webkit-scrollbar { display: none; }
+.reward-chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 2px 6px !important;
+  font-size: 9.5px !important;
+}
+
+/* Fluid Hero Stage that shrinks cleanly on short phones so DROP IN is NEVER clipped */
+.hub-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden;
+  padding: 2px 0;
+  gap: 4px !important;
+  position: relative;
+}
+.hub-hero-sprite {
+  max-height: clamp(58px, 15dvh, 114px) !important;
+  width: auto;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hub-hero-sprite.salute-hop {
+  transform: translateY(-10px) scale(1.06);
+}
+.hero-quip-bubble {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(10, 15, 24, 0.94);
+  border: 1.5px solid var(--se-gold);
+  color: var(--se-gold);
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  z-index: 6;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+.skin-ability-pill {
+  padding: 2px 9px !important;
+  font-size: 8.5px !important;
+}
+.hub-loadout-dock {
+  gap: 4px !important;
+}
+
+/* Pinned Hub Footer — DROP IN Button 100% ALWAYS VISIBLE */
+.hub-footer {
+  flex-shrink: 0 !important;
+  margin-top: auto;
+  gap: 5px !important;
+  padding-top: 2px;
+}
+.ship-stat-strip {
+  gap: 5px !important;
+}
+.stat-pill {
+  flex-direction: row !important;
+  gap: 4px;
+  padding: 4px 5px !important;
+  border-radius: 8px !important;
+}
+.stat-pill .sp-k {
+  font-size: 8px !important;
+}
+.stat-pill .sp-v {
+  font-size: 11.5px !important;
+  margin-top: 0 !important;
+}
+@keyframes deployPulse {
+  0%, 100% { box-shadow: 0 4px 0 #785500, 0 0 14px rgba(255, 232, 31, 0.38); }
+  50% { box-shadow: 0 4px 0 #785500, 0 0 24px rgba(255, 232, 31, 0.72); }
+}
+.arcade-cta.deploy-cta {
+  min-height: 46px !important;
+  font-size: 15px !important;
+  flex-shrink: 0;
+  animation: deployPulse 2.1s ease-in-out infinite;
+}
+.arcade-cta.deploy-cta.locked-jump {
+  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%) !important;
+  color: #fff !important;
+  font-size: 12.5px !important;
+  letter-spacing: 0.7px !important;
+  animation: none;
+  box-shadow: 0 4px 0 #7c2d12 !important;
+}
+.resume-run-cta {
+  min-height: 32px !important;
+  padding: 5px 10px !important;
+  font-size: 10.5px !important;
+  flex-shrink: 0;
+}
+
+/* Battle Screen Responsive Guarantee + AUTO-MARCH Row */
+.next-day-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;
+}
+.next-day-row .next-day-cta {
+  flex: 1;
+}
+.auto-march-btn {
+  flex-shrink: 0;
+  min-width: 78px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #25344a 0%, #141e2e 100%);
+  color: #cbd5e1;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: all 0.14s ease;
+}
+.auto-march-btn.active {
+  background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+  color: #06131f;
+  border-color: #082f49;
+  box-shadow: 0 3px 0 #082f49, 0 0 14px rgba(34, 211, 238, 0.55);
+}
+.auto-march-btn:active { transform: translateY(2px); }
+
+@media (max-height: 740px) {
+  .capy-stage-wrap {
+    height: clamp(132px, 24dvh, 185px) !important;
+    min-height: 130px !important;
+  }
+  .hub-logo { max-height: 24px !important; }
+  .mission-plate { padding: 5px 8px !important; }
+  .diff-btn, .mode-pill { padding: 4px 6px !important; font-size: 9.5px !important; }
+  .arcade-cta.deploy-cta { min-height: 42px !important; font-size: 14px !important; }
+}
+
+/* Patrol Modal */
+.patrol-timer-box {
+  background: #0c1320;
+  border: 1.5px solid #2b3f5e;
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+.patrol-timer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.patrol-elapsed {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: #22d3ee;
+}
+.patrol-tier {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: var(--se-gold);
+  background: rgba(255, 232, 31, 0.12);
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 232, 31, 0.35);
+}
+.patrol-bar-bg {
+  height: 9px;
+  background: #172234;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #2a3c56;
+}
+.patrol-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #22d3ee, #34d399);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+.patrol-loot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.patrol-loot-card {
+  background: #121c2d;
+  border: 1.5px solid #2c405c;
+  border-radius: 9px;
+  padding: 7px 5px;
+  text-align: center;
+}
+.patrol-loot-val {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: #f8fafc;
+}
+.patrol-loot-lbl {
+  font-size: 9px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+.quick-patrol-btn {
+  width: 100%;
+  margin-top: 6px;
+  border-color: #22d3ee !important;
+  color: #67e8f9 !important;
+}
+
+/* 7-Day Check-In Modal */
+.checkin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.checkin-card {
+  background: linear-gradient(180deg, #172336 0%, #0e1624 100%);
+  border: 1.5px solid #2d405c;
+  border-radius: 10px;
+  padding: 7px 5px;
+  text-align: center;
+  position: relative;
+}
+.checkin-card.day7 {
+  grid-column: span 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: linear-gradient(90deg, #2a1d08 0%, #1c2438 60%, #2a1d08 100%);
+  border-color: var(--se-gold);
+}
+.checkin-card.today {
+  border-color: var(--se-gold);
+  box-shadow: 0 0 12px rgba(255, 232, 31, 0.38);
+}
+.checkin-card.claimed {
+  opacity: 0.52;
+  border-color: #34d399;
+}
+.checkin-day {
+  font-family: var(--font-display);
+  font-size: 9px;
+  color: #94a3b8;
+}
+.checkin-ico {
+  font-size: 20px;
+  margin: 2px 0;
+}
+.checkin-lbl {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  color: #f8fafc;
+}
+.checkin-done-tag {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  color: #34d399;
+}
+
+/* Orbital Drop Roulette Modal */
+.roulette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.roulette-slot {
+  background: linear-gradient(180deg, #182539 0%, #0d1522 100%);
+  border: 2px solid #2f4362;
+  border-radius: 11px;
+  padding: 10px 5px;
+  text-align: center;
+  transition: transform 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease;
+}
+.roulette-slot.lit {
+  border-color: var(--se-gold);
+  background: linear-gradient(180deg, #3a2e0b 0%, #1b1707 100%);
+  box-shadow: 0 0 16px rgba(255, 232, 31, 0.65);
+  transform: scale(1.05);
+}
+.roulette-slot.won {
+  border-color: #34d399;
+  background: linear-gradient(180deg, #0b3a2c 0%, #071e18 100%);
+  box-shadow: 0 0 20px rgba(52, 211, 153, 0.75);
+  transform: scale(1.06);
+}
+.roul-ico { font-size: 22px; }
+.roul-lbl {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  color: #f8fafc;
+  margin-top: 4px;
+}
+.roul-tier {
+  font-family: var(--font-display);
+  font-size: 8px;
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+}
+.roulette-result-banner {
+  background: linear-gradient(90deg, rgba(255, 232, 31, 0.14), rgba(52, 211, 153, 0.18), rgba(255, 232, 31, 0.14));
+  border: 1.5px solid var(--se-gold);
+  border-radius: 9px;
+  padding: 8px 10px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: var(--se-gold);
+  margin-bottom: 10px;
+}

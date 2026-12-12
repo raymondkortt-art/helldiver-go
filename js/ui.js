@@ -11,6 +11,9 @@ window.HD_UI = (() => {
   let activeSkillWing = 'all';
   let rafId = null;
   let combatTimer = null;
+  let autoMarchTimer = null;
+  let rouletteSpinning = false;
+  let quipTimer = null;
 
   function $(id) { return document.getElementById(id); }
   function ico(name, color, size) { return window.HD_ICONS.get(name, color, size); }
@@ -241,11 +244,126 @@ window.HD_UI = (() => {
       if (mode === 'campaign') {
         const s = window.HD_ENGINE.getSave();
         const st = window.HD_DATA.STAGES.find(p => p.id === s.selectedStage) || window.HD_DATA.STAGES[0];
-        if (!window.HD_ENGINE.isStageUnlocked(st)) return;
+        if (!window.HD_ENGINE.isStageUnlocked(st)) {
+          const best = window.HD_ENGINE.getHighestUnlockedStage();
+          if (best) {
+            window.HD_AUDIO.playClick();
+            window.HD_ENGINE.selectStage(best.id);
+            renderHub();
+          }
+          return;
+        }
       }
       window.HD_AUDIO.playReady();
       startStage();
     });
+
+    // Hero Tap Salute & Quip
+    if ($('hub-hero-img')) {
+      $('hub-hero-img').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        const img = $('hub-hero-img');
+        const bub = $('hero-quip-bubble');
+        img.classList.remove('salute-hop');
+        void img.offsetWidth;
+        img.classList.add('salute-hop');
+        setTimeout(() => img.classList.remove('salute-hop'), 220);
+        if (bub && window.HD_DATA.HERO_QUIPS) {
+          const quips = window.HD_DATA.HERO_QUIPS;
+          bub.textContent = quips[Math.floor(Math.random() * quips.length)];
+          bub.style.display = 'block';
+          if (quipTimer) clearTimeout(quipTimer);
+          quipTimer = setTimeout(() => { bub.style.display = 'none'; }, 1650);
+        }
+      });
+    }
+
+    // Patrol Modal Bindings
+    if ($('btn-patrol')) {
+      $('btn-patrol').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        renderPatrolModal();
+        $('modal-patrol').classList.add('open');
+      });
+    }
+    if ($('btn-patrol-close')) {
+      $('btn-patrol-close').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-patrol').classList.remove('open');
+      });
+    }
+    if ($('btn-patrol-claim')) {
+      $('btn-patrol-claim').addEventListener('click', () => {
+        const r = window.HD_ENGINE.claimPatrol();
+        if (!r) return;
+        window.HD_AUDIO.playVictory();
+        updateHeader();
+        renderHub();
+        renderPatrolModal();
+      });
+    }
+    if ($('btn-patrol-quick')) {
+      $('btn-patrol-quick').addEventListener('click', () => {
+        const r = window.HD_ENGINE.claimQuickPatrol();
+        if (!r) return;
+        window.HD_AUDIO.playVictory();
+        updateHeader();
+        renderHub();
+        renderPatrolModal();
+      });
+    }
+
+    // 7-Day Check-In Modal Bindings
+    if ($('btn-checkin')) {
+      $('btn-checkin').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        renderCheckinModal();
+        $('modal-checkin').classList.add('open');
+      });
+    }
+    if ($('btn-checkin-close')) {
+      $('btn-checkin-close').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-checkin').classList.remove('open');
+      });
+    }
+    if ($('btn-checkin-claim')) {
+      $('btn-checkin-claim').addEventListener('click', () => {
+        const rw = window.HD_ENGINE.claimCheckin();
+        if (!rw) return;
+        window.HD_AUDIO.playVictory();
+        updateHeader();
+        renderHub();
+        renderCheckinModal();
+      });
+    }
+
+    // Auto-March Toggle Binding
+    if ($('btn-auto-march')) {
+      $('btn-auto-march').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        const on = window.HD_ENGINE.toggleAutoMarch();
+        renderBattle();
+        if (on) scheduleAutoMarchIfReady();
+        else stopAutoMarch();
+      });
+    }
+
+    // Orbital Roulette Modal Bindings
+    if ($('btn-roulette-spin')) {
+      $('btn-roulette-spin').addEventListener('click', () => {
+        if (rouletteSpinning) return;
+        startRouletteSpin();
+      });
+    }
+    if ($('btn-roulette-done')) {
+      $('btn-roulette-done').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-roulette').classList.remove('open');
+        renderBattle();
+        if (!checkLevelUpModal()) scheduleAutoMarchIfReady();
+      });
+    }
 
     document.querySelectorAll('.mode-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -383,6 +501,25 @@ window.HD_UI = (() => {
     if (!rafId) rafId = requestAnimationFrame(frame);
   }
 
+  function stopAutoMarch() {
+    if (autoMarchTimer) { clearTimeout(autoMarchTimer); autoMarchTimer = null; }
+  }
+  function scheduleAutoMarchIfReady() {
+    stopAutoMarch();
+    const s = window.HD_ENGINE.getSave();
+    const run = window.HD_ENGINE.getRun();
+    if (!s || !s.autoMarch || !run || run.ended || run.phase !== 'adventure' || run.activeEvent || run.pendingLevelUps > 0 || run.pendingRoulette) return;
+    if (document.querySelector('.modal-backdrop.open')) return;
+    const delay = s.speed === 3 ? 260 : (s.speed === 2 ? 420 : 640);
+    autoMarchTimer = setTimeout(() => {
+      autoMarchTimer = null;
+      const r2 = window.HD_ENGINE.getRun();
+      const s2 = window.HD_ENGINE.getSave();
+      if (!s2.autoMarch || !r2 || r2.ended || r2.phase !== 'adventure' || r2.activeEvent || r2.pendingLevelUps > 0 || r2.pendingRoulette) return;
+      if (document.querySelector('.modal-backdrop.open')) return;
+      handleNextDay();
+    }, delay);
+  }
   function stopCombatLoop() {
     if (combatTimer) {
       clearTimeout(combatTimer);
@@ -439,6 +576,110 @@ window.HD_UI = (() => {
     if ($('modal-saves')) $('modal-saves').classList.remove('open');
     if ($('modal-missions')) $('modal-missions').classList.remove('open');
     if ($('modal-gacha')) $('modal-gacha').classList.remove('open');
+  }
+
+  function renderPatrolModal() {
+    const st = window.HD_ENGINE.getPatrolStatus();
+    const h = Math.floor(st.mins / 60);
+    const m = st.mins % 60;
+    if ($('patrol-elapsed-lbl')) $('patrol-elapsed-lbl').textContent = `${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m / 12h 00m`;
+    if ($('patrol-tier-lbl')) $('patrol-tier-lbl').textContent = `SECTOR TIER ${st.rewards.tier}`;
+    if ($('patrol-bar-fill')) $('patrol-bar-fill').style.width = `${st.pct}%`;
+    const r = st.rewards;
+    const cards = [
+      { v: `+${r.req}`, l: '⚡ REQ' },
+      { v: `+${r.common}`, l: '🟢 COMMON' },
+      { v: r.stdBox > 0 ? `+${r.stdBox}` : (st.mins < 120 ? `${120 - st.mins}m` : '+0'), l: '📦 CRATE' }
+    ];
+    if (r.rare > 0) cards.push({ v: `+${r.rare}`, l: '🟠 RARE' });
+    if (r.superSmp > 0) cards.push({ v: `+${r.superSmp}`, l: '🟣 SUPER' });
+    if ($('patrol-loot-grid')) {
+      $('patrol-loot-grid').innerHTML = cards.map(c => `<div class="patrol-loot-card"><div class="patrol-loot-val">${c.v}</div><div class="patrol-loot-lbl">${c.l}</div></div>`).join('');
+    }
+    if ($('btn-patrol-claim')) {
+      $('btn-patrol-claim').disabled = !st.canClaim;
+      $('btn-patrol-claim').textContent = st.canClaim ? 'CLAIM PATROL LOOT' : 'PATROLLING... (5M MIN)';
+    }
+    if ($('btn-patrol-quick')) {
+      $('btn-patrol-quick').disabled = !st.quickAvailable;
+      $('btn-patrol-quick').textContent = st.quickAvailable
+        ? `⚡ QUICK PATROL (+2H: ⚡${st.quickRewards.req} · 🟢${st.quickRewards.common} · 📦1)`
+        : '✓ QUICK PATROL CLAIMED TODAY';
+    }
+  }
+
+  function renderCheckinModal() {
+    const st = window.HD_ENGINE.getCheckinStatus();
+    if ($('checkin-grid')) {
+      $('checkin-grid').innerHTML = st.rewards.map((rw, idx) => {
+        const isClaimed = idx < st.streak;
+        const isToday = st.canClaim && idx === st.nextDayIdx;
+        const cls = 'checkin-card' + (idx === 6 ? ' day7' : '') + (isClaimed ? ' claimed' : '') + (isToday ? ' today' : '');
+        if (idx === 6) {
+          return `<div class="${cls}"><div><div class="checkin-day">DAY 7 · GRAND DROP</div><div class="checkin-lbl">${rw.label}</div></div><div class="checkin-ico">${rw.icon}</div>${isClaimed ? '<span class="checkin-done-tag">✓</span>' : ''}</div>`;
+        }
+        return `<div class="${cls}"><div class="checkin-day">DAY ${rw.day}</div><div class="checkin-ico">${rw.icon}</div><div class="checkin-lbl">${rw.label}</div>${isClaimed ? '<span class="checkin-done-tag">✓</span>' : ''}</div>`;
+      }).join('');
+    }
+    if ($('btn-checkin-claim')) {
+      $('btn-checkin-claim').disabled = !st.canClaim;
+      $('btn-checkin-claim').textContent = st.canClaim ? `CLAIM DAY ${st.nextDayIdx + 1} DROP!` : '✓ CHECKED IN TODAY';
+    }
+  }
+
+  function openRouletteModal() {
+    stopAutoMarch();
+    rouletteSpinning = false;
+    const prizes = window.HD_DATA.ROULETTE_PRIZES || [];
+    if ($('roulette-grid')) {
+      $('roulette-grid').innerHTML = prizes.map((p, i) => `
+        <div class="roulette-slot" data-ridx="${i}">
+          <div class="roul-ico">${p.icon}</div>
+          <div class="roul-lbl">${p.short}</div>
+          <div class="roul-tier" style="color:${p.color}">${p.tier}</div>
+        </div>
+      `).join('');
+    }
+    if ($('roulette-result-banner')) $('roulette-result-banner').style.display = 'none';
+    if ($('btn-roulette-spin')) { $('btn-roulette-spin').style.display = 'inline-flex'; $('btn-roulette-spin').disabled = false; }
+    if ($('btn-roulette-done')) $('btn-roulette-done').style.display = 'none';
+    $('modal-roulette').classList.add('open');
+  }
+
+  function startRouletteSpin() {
+    const res = window.HD_ENGINE.spinOrbitalRoulette();
+    if (!res) return;
+    rouletteSpinning = true;
+    if ($('btn-roulette-spin')) $('btn-roulette-spin').disabled = true;
+    const slots = Array.from(document.querySelectorAll('#roulette-grid .roulette-slot'));
+    const totalSteps = 18 + res.index;
+    let step = 0;
+    function tick() {
+      slots.forEach(el => el.classList.remove('lit', 'won'));
+      const cur = step % slots.length;
+      if (slots[cur]) slots[cur].classList.add('lit');
+      window.HD_AUDIO.playClick();
+      if (step >= totalSteps) {
+        if (slots[res.index]) {
+          slots[res.index].classList.remove('lit');
+          slots[res.index].classList.add('won');
+        }
+        window.HD_AUDIO.playVictory();
+        if ($('roulette-result-banner')) {
+          $('roulette-result-banner').textContent = `${res.prize.icon} ${res.prize.label} — ${res.prize.desc}`;
+          $('roulette-result-banner').style.display = 'block';
+        }
+        if ($('btn-roulette-spin')) $('btn-roulette-spin').style.display = 'none';
+        if ($('btn-roulette-done')) $('btn-roulette-done').style.display = 'inline-flex';
+        rouletteSpinning = false;
+        renderBattle();
+        return;
+      }
+      step += 1;
+      const delay = step > totalSteps - 5 ? 160 + (step - (totalSteps - 5)) * 45 : 65;
+      setTimeout(tick, delay);
+    }
+    tick();
   }
 
   function renderMissionsModal() {
@@ -630,7 +871,30 @@ window.HD_UI = (() => {
       <div class="stat-pill"><span class="sp-k">DEF</span><strong class="sp-v">${loadout.def}</strong></div>
       <div class="stat-pill"><span class="sp-k">SPD</span><strong class="sp-v sp-spd">${loadout.spd}</strong></div>
     `;
-    $('btn-deploy').disabled = (gMode === 'campaign' && !unlocked);
+    const depBtn = $('btn-deploy');
+    if (gMode === 'campaign' && !unlocked) {
+      const best = window.HD_ENGINE.getHighestUnlockedStage();
+      depBtn.disabled = false;
+      depBtn.classList.add('locked-jump');
+      depBtn.innerHTML = `🔒 STAGE ${st.level} LOCKED · TAP FOR STAGE ${best ? best.level : 1} ▶`;
+    } else {
+      depBtn.disabled = false;
+      depBtn.classList.remove('locked-jump');
+      depBtn.innerHTML = ico('orbital', '#0a0c10', 19) + ` <span>${gMode === 'endless' ? 'DROP ∞ ENDLESS' : (gMode === 'daily' ? 'DROP DAILY OP' : 'DROP IN')}</span>`;
+    }
+    const pSt = window.HD_ENGINE.getPatrolStatus();
+    if ($('patrol-dot')) $('patrol-dot').style.display = (pSt.canClaim || pSt.quickAvailable) ? 'block' : 'none';
+    const cSt = window.HD_ENGINE.getCheckinStatus();
+    if ($('checkin-dot')) $('checkin-dot').style.display = cSt.canClaim ? 'block' : 'none';
+    if ($('hub-streak-pill')) {
+      const ws = s.winStreak || 0;
+      if (ws > 0) {
+        $('hub-streak-pill').style.display = 'inline-flex';
+        $('hub-streak-pill').textContent = `🔥×${ws} (+${Math.min(5, ws)*5}%)`;
+      } else {
+        $('hub-streak-pill').style.display = 'none';
+      }
+    }
     const resBtn = $('btn-resume-run');
     if (resBtn) {
       const meta = window.HD_ENGINE.getSavedRunMeta();
@@ -1349,14 +1613,22 @@ window.HD_UI = (() => {
         scheduleAutoCombatStep();
       }
     } else {
-      if (res && res.kind === 'event') {
+      if (res && res.kind === 'roulette') {
+        if (window.HD_AUDIO.playSupplyDrop) window.HD_AUDIO.playSupplyDrop();
+        openRouletteModal();
+        return;
+      } else if (res && res.kind === 'event') {
+        stopAutoMarch();
         if (window.HD_AUDIO.playSupplyDrop) window.HD_AUDIO.playSupplyDrop();
         if (window.HD_SPRITES.triggerSupplyDrop) window.HD_SPRITES.triggerSupplyDrop('event', res.event ? res.event.title : 'SUPPLY POD');
       } else if (res && res.kind === 'patrol') {
         if (window.HD_SPRITES.triggerEventOutcome) window.HD_SPRITES.triggerEventOutcome('loot', 'PATROL LOOT!');
       }
       if (res && res.leveled) {
+        stopAutoMarch();
         checkLevelUpModal();
+      } else if (res && res.kind === 'patrol') {
+        scheduleAutoMarchIfReady();
       }
     }
   }
@@ -1479,7 +1751,7 @@ window.HD_UI = (() => {
       return;
     }
     window.HD_AUDIO.playReady();
-    checkLevelUpModal();
+    if (!checkLevelUpModal()) scheduleAutoMarchIfReady();
   }
 
   function renderBattle() {
@@ -1678,6 +1950,12 @@ window.HD_UI = (() => {
     // Combat Stratagems vs Adventure Choices / Next Day Button
     const chBox = $('adv-choices');
     const stratWrap = $('combat-strat-wrap');
+    const amBtn = $('btn-auto-march');
+    if (amBtn) {
+      amBtn.style.display = (!inCombat && !run.activeEvent) ? 'inline-flex' : 'none';
+      amBtn.classList.toggle('active', !!s.autoMarch);
+      amBtn.textContent = s.autoMarch ? '⏸ AUTO' : '⏩ AUTO';
+    }
     const nextBtn = $('btn-next-day');
 
     if (inCombat) {

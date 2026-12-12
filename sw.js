@@ -1,5 +1,5 @@
-// Helldiver Go! v0.9.24 — Auto-Updating Offline-First Service Worker
-const CACHE_NAME = 'helldiver-go-v0.9.24';
+// Helldiver Go! v0.9.25 — Auto-Updating Offline-First Service Worker
+const CACHE_NAME = 'helldiver-go-v0.9.25';
 
 const PRECACHE_URLS = [
   './',

@@ -865,5 +865,35 @@ window.HD_DATA = {
     { id: 'apex_superearth', branch: 'core',   kind: 'apex',     tier: 5, x: 50, y: 94, parents: ['k_overdrive', 'k_orbital', 'k_undying'],
       name: 'SUPER DESTROYER',  short: 'APEX CMD',icon: 'skull',   color: '#ffe81f', maxRank: 1, costReq: 320, costStep: 0,
       desc: 'SUPREME APEX: +15% ALL STATS (ATK/HP/DEF/SPD) & start every expedition with 1 FREE Skill Draft!' }
+  ],
+
+  // 7-Day Super Earth Enlistment Check-In Rewards
+  CHECKIN_REWARDS: [
+    { day: 1, title: 'DROP POD KIT',      icon: '📦', label: '📦×2 Crates',               req: 80,  smp: 0,  rare: 0,  sup: 0, stdBox: 2, supBox: 0 },
+    { day: 2, title: 'REQ STIPEND',       icon: '⚡', label: '⚡250 + 🟢×20',              req: 250, smp: 20, rare: 0,  sup: 0, stdBox: 0, supBox: 0 },
+    { day: 3, title: 'SUPER ARMORY',      icon: '🎁', label: '🎁×1 Super Crate',           req: 0,   smp: 0,  rare: 0,  sup: 0, stdBox: 0, supBox: 1 },
+    { day: 4, title: 'RARE EXTRACTION',   icon: '🟠', label: '🟠×12 Rare Samples',         req: 150, smp: 0,  rare: 12, sup: 0, stdBox: 0, supBox: 0 },
+    { day: 5, title: 'ORBITAL RESUPPLY',  icon: '📦', label: '📦×3 + ⚡400 REQ',           req: 400, smp: 0,  rare: 0,  sup: 0, stdBox: 3, supBox: 0 },
+    { day: 6, title: 'SUPER SAMPLES',     icon: '🟣', label: '🟣×4 Super Samples',         req: 200, smp: 0,  rare: 6,  sup: 4, stdBox: 0, supBox: 0 },
+    { day: 7, title: 'DEMOCRACY JACKPOT', icon: '👑', label: '🎁×2 Super + ⚡500 + 🟣×4',  req: 500, smp: 30, rare: 8,  sup: 4, stdBox: 0, supBox: 2 }
+  ],
+
+  // In-Run Orbital Drop Roulette Prizes (6 high-dopamine slots)
+  ROULETTE_PRIZES: [
+    { id: 'r_supbox',  icon: '🎁', label: 'SUPER CRATE ×1',    short: '🎁 SUPER',  color: '#ffe81f', tier: 'JACKPOT', desc: 'Permanent Super Armory Crate secured!' },
+    { id: 'r_atk',     icon: '⚔️', label: '+35% OVERCLOCK',    short: '+35% ATK',  color: '#ef4444', tier: 'MYTHIC',  desc: 'Massive +35% ATK surge for this entire run!' },
+    { id: 'r_stdbox',  icon: '📦', label: 'SUPPLY CRATE ×1',   short: '📦 CRATE',  color: '#38bdf8', tier: 'RARE',    desc: 'Permanent Standard Supply Crate secured!' },
+    { id: 'r_aegis',   icon: '🛡️', label: 'AEGIS + FULL HEAL', short: 'FULL HEAL', color: '#34d399', tier: 'EPIC',    desc: 'Heal 100% Max HP + gain +60 Energy Shield!' },
+    { id: 'r_levelup', icon: '⚡', label: 'BONUS SKILL DRAFT', short: 'LV UP!',    color: '#c084fc', tier: 'EPIC',    desc: 'Instant Level-Up Skill Draft right now!' },
+    { id: 'r_loot',    icon: '💰', label: '+180 REQ & +8 SMP', short: '+180 REQ',  color: '#ff8a1e', tier: 'RARE',    desc: 'Permanent Requisition & Sample extraction!' }
+  ],
+
+  HERO_QUIPS: [
+    'FOR SUPER EARTH!',
+    'HOW ABOUT A NICE CUP OF LIBER-TEA!',
+    'SWEET LIBERTY, MY ARMOR!',
+    'DEMOCRACY NEVER SLEEPS!',
+    'MANAGED DEMOCRACY INCOMING!',
+    'HELLPODS ARMED & READY!'
   ]
 };

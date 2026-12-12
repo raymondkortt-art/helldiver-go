@@ -64,6 +64,12 @@ window.HD_ENGINE = (() => {
     merged.boxes = Object.assign({ std: 0, super: 0 }, merged.boxes || {});
     merged.pity = Object.assign({ std: 0, super: 0 }, merged.pity || {});
     merged.totalCratesOpened = merged.totalCratesOpened || 0;
+    if (!merged.patrolLastClaim) merged.patrolLastClaim = Date.now() - 45 * 60 * 1000;
+    merged.quickPatrolDate = merged.quickPatrolDate || '';
+    merged.loginStreak = merged.loginStreak || 0;
+    merged.lastCheckinDate = merged.lastCheckinDate || '';
+    merged.winStreak = merged.winStreak || 0;
+    merged.autoMarch = !!merged.autoMarch;
     merged.slotLevels = Object.assign({ weapon: 0, armor: 0, cape: 0, booster: 0 }, merged.slotLevels || {});
     merged.equippedGearUid = Object.assign({ weapon: '', armor: '', cape: '', booster: '' }, merged.equippedGearUid || {});
     if (merged.gearLevels && Object.keys(merged.gearLevels).length > 0 && window.HD_DATA) {
@@ -1189,6 +1195,162 @@ window.HD_ENGINE = (() => {
       `Play free: https://raymondkortt-art.github.io/helldiver-go/`
     ].join('\n');
   }
+  // ==================== v0.9.25 RETENTION: AFK ORBITAL PATROL, 7-DAY CHECK-IN & ROULETTE ====================
+  function getHighestUnlockedStage() {
+    const stages = window.HD_DATA.STAGES || [];
+    let best = stages[0];
+    for (let i = 0; i < stages.length; i++) {
+      if (isStageUnlocked(stages[i])) best = stages[i];
+    }
+    return best;
+  }
+
+  function toggleAutoMarch() {
+    save.autoMarch = !save.autoMarch;
+    persist();
+    return save.autoMarch;
+  }
+
+  function calcPatrolRewardsForMinutes(mins) {
+    const tier = Math.max(1, (save.clearedStages ? save.clearedStages.length : 0) + 1);
+    const hrs = mins / 60;
+    const req = Math.floor((28 + tier * 14) * hrs);
+    const common = Math.floor((3 + tier * 1.6) * hrs);
+    const rare = tier >= 3 ? Math.floor((1.1 + (tier - 2) * 0.55) * hrs) : 0;
+    const superSmp = tier >= 6 ? Math.floor((0.45 + (tier - 5) * 0.25) * hrs) : 0;
+    const stdBox = Math.floor(hrs / 2);
+    return { req, common, rare, superSmp, stdBox, tier };
+  }
+
+  function getPatrolStatus() {
+    const now = Date.now();
+    const last = save.patrolLastClaim || (now - 45 * 60 * 1000);
+    const elapsedMs = Math.max(0, now - last);
+    const maxMs = 12 * 3600 * 1000;
+    const clampedMs = Math.min(maxMs, elapsedMs);
+    const mins = Math.floor(clampedMs / 60000);
+    const rewards = calcPatrolRewardsForMinutes(mins);
+    const canClaim = mins >= 5 && (rewards.req > 0 || rewards.common > 0 || rewards.stdBox > 0);
+    const today = getTodayKey();
+    const quickAvailable = save.quickPatrolDate !== today;
+    const quickRewards = calcPatrolRewardsForMinutes(120);
+    return {
+      elapsedMs: clampedMs,
+      maxMs,
+      mins,
+      pct: Math.min(100, Math.round((clampedMs / maxMs) * 100)),
+      rewards,
+      canClaim,
+      quickAvailable,
+      quickRewards
+    };
+  }
+
+  function claimPatrol() {
+    const st = getPatrolStatus();
+    if (!st.canClaim) return null;
+    const r = st.rewards;
+    save.req += r.req;
+    save.samples += r.common;
+    save.samplesRare = (save.samplesRare || 0) + r.rare;
+    save.samplesSuper = (save.samplesSuper || 0) + r.superSmp;
+    save.boxes = save.boxes || { std: 0, super: 0 };
+    save.boxes.std = (save.boxes.std || 0) + r.stdBox;
+    save.patrolLastClaim = Date.now();
+    persist();
+    return r;
+  }
+
+  function claimQuickPatrol() {
+    const today = getTodayKey();
+    if (save.quickPatrolDate === today) return null;
+    const r = calcPatrolRewardsForMinutes(120);
+    save.req += r.req;
+    save.samples += r.common;
+    save.samplesRare = (save.samplesRare || 0) + r.rare;
+    save.samplesSuper = (save.samplesSuper || 0) + r.superSmp;
+    save.boxes = save.boxes || { std: 0, super: 0 };
+    save.boxes.std = (save.boxes.std || 0) + r.stdBox;
+    save.quickPatrolDate = today;
+    persist();
+    return r;
+  }
+
+  function getCheckinStatus() {
+    const today = getTodayKey();
+    const claimedToday = save.lastCheckinDate === today;
+    const streak = Math.max(0, Math.min(7, save.loginStreak || 0));
+    const nextDayIdx = claimedToday ? Math.max(0, streak - 1) : (streak >= 7 ? 0 : streak);
+    return {
+      today,
+      claimedToday,
+      canClaim: !claimedToday,
+      streak,
+      nextDayIdx,
+      rewards: window.HD_DATA.CHECKIN_REWARDS || []
+    };
+  }
+
+  function claimCheckin() {
+    const st = getCheckinStatus();
+    if (!st.canClaim || st.rewards.length === 0) return null;
+    const idx = st.streak >= 7 ? 0 : st.streak;
+    const rw = st.rewards[idx];
+    if (!rw) return null;
+    save.req += rw.req || 0;
+    save.samples += rw.smp || 0;
+    save.samplesRare = (save.samplesRare || 0) + (rw.rare || 0);
+    save.samplesSuper = (save.samplesSuper || 0) + (rw.sup || 0);
+    save.boxes = save.boxes || { std: 0, super: 0 };
+    save.boxes.std = (save.boxes.std || 0) + (rw.stdBox || 0);
+    save.boxes.super = (save.boxes.super || 0) + (rw.supBox || 0);
+    save.loginStreak = idx + 1;
+    save.lastCheckinDate = st.today;
+    persist();
+    return rw;
+  }
+
+  function spinOrbitalRoulette() {
+    if (!run || run.ended) return null;
+    const prizes = window.HD_DATA.ROULETTE_PRIZES || [];
+    if (prizes.length === 0) return null;
+    const weights = [0.10, 0.18, 0.22, 0.18, 0.14, 0.18];
+    let r = Math.random();
+    let idx = prizes.length - 1;
+    for (let i = 0; i < weights.length; i++) {
+      r -= weights[i];
+      if (r <= 0) { idx = i; break; }
+    }
+    const p = prizes[idx];
+    let leveled = false;
+    if (p.id === 'r_supbox') {
+      run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
+    } else if (p.id === 'r_atk') {
+      run.atkMult += 0.35;
+    } else if (p.id === 'r_stdbox') {
+      run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+    } else if (p.id === 'r_aegis') {
+      healPlayer(run.maxHp);
+      run.shield += 60;
+    } else if (p.id === 'r_levelup') {
+      run.level += 1;
+      run.pendingLevelUps += 1;
+      leveled = true;
+    } else if (p.id === 'r_loot') {
+      run.earnedReq += 180;
+      run.earnedSamples += 8;
+    }
+    run.pendingRoulette = false;
+    run.feed.push({
+      day: run.day,
+      type: 'victory',
+      title: `🎡 ROULETTE: ${p.label}!`,
+      text: p.desc
+    });
+    saveRunSnapshot();
+    return { index: idx, prize: p, leveled };
+  }
+
   function selectStage(id) { save.selectedStage = id; persist(); }
   function isStageUnlocked(st) { return !st.unlockReq || save.clearedStages.includes(st.unlockReq); }
   function isStageCleared(st) { return save.clearedStages.includes(st.id); }
@@ -2486,8 +2648,10 @@ window.HD_ENGINE = (() => {
     slot.charge = 0;
     if (run.hasOrbitalProto) run.rage = Math.min(run.rageMax, run.rage + 25);
     if (run.stratShieldGain > 0) run.shield += run.stratShieldGain;
+    run.waveStratsFired = (run.waveStratsFired || 0) + 1;
+    const isOrbitalChain = run.waveStratsFired >= 2;
     const stratCrit = run.stratCritChance > 0 && Math.random() < run.stratCritChance;
-    const pwr = Math.round(slot.def.power * run.stratPower * (stratCrit ? 1.5 : 1));
+    const pwr = Math.round(slot.def.power * run.stratPower * (stratCrit ? 1.5 : 1) * (isOrbitalChain ? 1.25 : 1));
     let targets = [];
     let text = '';
 
@@ -2646,11 +2810,14 @@ window.HD_ENGINE = (() => {
     run.victory = victory;
 
     if (victory) {
+      save.winStreak = Math.min(99, (save.winStreak || 0) + 1);
+      const streakMult = 1 + Math.min(5, save.winStreak) * 0.05;
+      run.streakBonusPct = Math.min(5, save.winStreak) * 5;
       const drops = getStageSampleDrops(run.stage, run.difficulty);
       const crateDrops = getStageCrateDrops(run.stage, run.difficulty);
-      run.earnedReq += Math.round(run.stage.reqReward * run.lootMult);
-      run.earnedSamples += drops.common;
-      run.earnedRare = (run.earnedRare || 0) + drops.rare;
+      run.earnedReq += Math.round(run.stage.reqReward * run.lootMult * streakMult);
+      run.earnedSamples += Math.round(drops.common * streakMult);
+      run.earnedRare = (run.earnedRare || 0) + Math.round(drops.rare * streakMult);
       run.earnedSuper = (run.earnedSuper || 0) + drops.super;
       if (run.mode === 'daily') {
         run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 2;
@@ -2676,6 +2843,7 @@ window.HD_ENGINE = (() => {
         }
       }
     }
+    if (!victory) save.winStreak = 0;
     save.req += run.earnedReq;
     save.samples += run.earnedSamples;
     save.samplesRare = (save.samplesRare || 0) + (run.earnedRare || 0);
@@ -2698,6 +2866,7 @@ window.HD_ENGINE = (() => {
     setStratMode, toggleSpeed, getDifficulty, setDifficulty, selectStage, isStageUnlocked, isStageCleared,
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
+    getHighestUnlockedStage, toggleAutoMarch, getPatrolStatus, claimPatrol, claimQuickPatrol, getCheckinStatus, claimCheckin, spinOrbitalRoulette,
     startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist
   };
