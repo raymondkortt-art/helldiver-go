@@ -114,6 +114,34 @@ window.HD_UI = (() => {
       switchScreen('hub');
     });
 
+    if ($('btn-resume-run')) {
+      $('btn-resume-run').addEventListener('click', () => {
+        const r = window.HD_ENGINE.resumeSavedRun();
+        if (!r) return;
+        window.HD_AUDIO.playReady();
+        switchScreen('battle');
+        if (r.pendingLevelUps > 0) checkLevelUpModal();
+        else if (r.phase === 'combat') scheduleAutoCombatStep();
+      });
+    }
+    const syncOfflinePill = () => {
+      const el = $('offline-status-pill');
+      if (!el) return;
+      if (!navigator.onLine) {
+        el.textContent = 'OFFLINE MODE ACTIVE ✓ (100% LOCAL PLAY)';
+        el.className = 'offline-status-pill offline';
+      } else if (window.__HD_SW_READY) {
+        el.textContent = 'OFFLINE CACHE READY ✓ (AIRPLANE MODE SAFE)';
+        el.className = 'offline-status-pill ready';
+      } else {
+        el.textContent = '100% LOCAL STORAGE · ZERO SERVER NEEDED';
+        el.className = 'offline-status-pill';
+      }
+    };
+    window.addEventListener('online', syncOfflinePill);
+    window.addEventListener('offline', syncOfflinePill);
+    syncOfflinePill();
+
     $('btn-deploy').addEventListener('click', () => {
       const mode = window.HD_ENGINE.getGameMode();
       if (mode === 'campaign') {
@@ -443,6 +471,18 @@ window.HD_UI = (() => {
       <div class="stat-pill"><span class="sp-k">SPD</span><strong class="sp-v sp-spd">${loadout.spd}</strong></div>
     `;
     $('btn-deploy').disabled = (gMode === 'campaign' && !unlocked);
+    const resBtn = $('btn-resume-run');
+    if (resBtn) {
+      const meta = window.HD_ENGINE.getSavedRunMeta();
+      if (meta) {
+        resBtn.style.display = 'inline-flex';
+        resBtn.textContent = meta.mode === 'endless'
+          ? `RESUME ∞ ENDLESS · WAVE ${meta.endlessWave} (HP ${meta.hp}/${meta.maxHp}) ▶`
+          : `RESUME ${meta.mode === 'daily' ? 'DAILY OP' : 'STAGE ' + meta.stageLevel} · DAY ${meta.day}/${meta.maxDays} ▶`;
+      } else {
+        resBtn.style.display = 'none';
+      }
+    }
   }
 
   // ==================== ARMORY (SKINS & EQUIPMENT) ====================

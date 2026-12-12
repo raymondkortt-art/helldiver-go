@@ -88,6 +88,7 @@
 
         <div class="hub-footer">
           <div id="hub-ship-stats" class="ship-stat-strip"></div>
+          <button id="btn-resume-run" class="resume-run-cta" style="display:none;">RESUME ACTIVE RUN ▶</button>
           <button id="btn-deploy" class="arcade-cta deploy-cta">DROP IN</button>
         </div>
       </div>
@@ -297,7 +298,8 @@
             <div class="modal-title">SAVE SLOTS</div>
             <button id="btn-saves-close" class="hw-icon-btn" title="Close">✕</button>
           </div>
-          <div class="modal-sub">Switch between 3 local slots or copy/import your backup code.</div>
+          <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
+          <div id="offline-status-pill" class="offline-status-pill">OFFLINE READY · LOCAL STORAGE ACTIVE</div>
           <div id="save-slots-list" class="save-slots-list"></div>
           <div class="save-transfer-box">
             <div class="save-transfer-label">BACKUP / TRANSFER CODE</div>
@@ -322,5 +324,18 @@
   <script src="js/sprites.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/ui.js"></script>
+  <script>
+    (function() {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('./sw.js').then(function() {
+            window.__HD_SW_READY = true;
+            var el = document.getElementById('offline-status-pill');
+            if (el) el.textContent = navigator.onLine ? 'OFFLINE CACHE READY ✓ (PLAYABLE IN AIRPLANE MODE)' : 'OFFLINE MODE ACTIVE ✓ (RUNNING FROM LOCAL CACHE)';
+          }).catch(function() {});
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

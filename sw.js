@@ -1,0 +1,81 @@
+// Helldiver Go! v0.9.14 — Offline-First Service Worker
+const CACHE_NAME = 'helldiver-go-v0.9.14';
+
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './css/style.css',
+  './js/assets.js',
+  './js/icons.js',
+  './js/data.js',
+  './js/audio.js',
+  './js/sprites.js',
+  './js/engine.js',
+  './js/ui.js',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/logo_title.webp',
+  './assets/helldiver.webp',
+  './assets/helldiver_camp.webp',
+  './assets/skin_medic.webp',
+  './assets/skin_pyro.webp',
+  './assets/skin_arc.webp',
+  './assets/bg_armory.webp',
+  './assets/bg_crimsica.webp',
+  './assets/bg_hellmire.webp',
+  './assets/bg_malevelon.webp',
+  './assets/bug_scavenger.webp',
+  './assets/bug_hunter.webp',
+  './assets/bug_titan.webp',
+  './assets/bot_trooper.webp',
+  './assets/bot_mech.webp'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Offline-first: serve from cache immediately, silently refresh in background
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then(cached => {
+      const networkFetch = fetch(req).then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, clone));
+        }
+        return res;
+      }).catch(() => null);
+
+      if (cached) {
+        event.waitUntil(networkFetch);
+        return cached;
+      }
+      return networkFetch.then(res => {
+        if (res) return res;
+        if (req.mode === 'navigate') return caches.match('./index.html');
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
+      });
+    })
+  );
+});

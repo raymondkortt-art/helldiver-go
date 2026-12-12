@@ -4,6 +4,7 @@ window.HD_ENGINE = (() => {
   const SAVE_KEY = 'helldiver_go_save_v095';
   const SLOT_META_KEY = 'helldiver_go_active_slot';
   const SLOT_KEYS = [SAVE_KEY, SAVE_KEY + '_slot2', SAVE_KEY + '_slot3'];
+  const RUN_SNAP_KEYS = ['helldiver_go_run_s1', 'helldiver_go_run_s2', 'helldiver_go_run_s3'];
 
   const DEFAULT_SAVE = {
     req: 160,
@@ -130,6 +131,7 @@ window.HD_ENGINE = (() => {
   function resetSaveSlot(slotIdx) {
     if (slotIdx < 1 || slotIdx > 3) return false;
     try { localStorage.removeItem(SLOT_KEYS[slotIdx - 1]); } catch (e) {}
+    clearRunSnapshot(slotIdx);
     if (slotIdx === activeSlot) {
       save = normalizeSaveData(null);
       run = null;
@@ -153,6 +155,160 @@ window.HD_ENGINE = (() => {
       return true;
     } catch (e) {
       return false;
+    }
+  }
+
+  // ==================== OFFLINE-FIRST MID-RUN AUTO-SAVE & RESUME ====================
+  function clearRunSnapshot(slotOpt) {
+    const idx = (slotOpt || activeSlot) - 1;
+    try { localStorage.removeItem(RUN_SNAP_KEYS[idx]); } catch (e) {}
+  }
+
+  function saveRunSnapshot() {
+    if (!run || run.ended) { clearRunSnapshot(); return; }
+    try {
+      const snap = {
+        mode: run.mode,
+        dailyDate: run.dailyDate || '',
+        mutatorId: run.mutator ? run.mutator.id : '',
+        stageId: run.stage.id,
+        diffId: run.difficulty ? run.difficulty.id : 'cadet',
+        endlessWave: run.endlessWave || 0,
+        baseAtk: run.baseAtk,
+        atkMult: run.atkMult,
+        def: run.def,
+        spd: run.spd,
+        critChance: run.critChance,
+        critMult: run.critMult,
+        expMult: run.expMult,
+        stratPower: run.stratPower,
+        chargeMult: run.chargeMult,
+        rageMult: run.rageMult,
+        startShield: run.startShield,
+        lootMult: run.lootMult,
+        maxHp: run.maxHp,
+        hp: run.hp,
+        shield: run.shield,
+        rage: run.rage,
+        level: run.level,
+        exp: run.exp,
+        expNext: run.expNext,
+        pendingLevelUps: run.pendingLevelUps,
+        draftRerolls: run.draftRerolls,
+        runSkills: run.runSkills,
+        awakenedSynergies: run.awakenedSynergies || [],
+        day: run.day,
+        maxDays: run.maxDays,
+        phase: run.phase,
+        waveIdx: run.waveIdx,
+        waveDef: run.waveDef,
+        enemies: run.enemies,
+        sentry: run.sentry,
+        activeEventId: run.activeEvent ? run.activeEvent.id : '',
+        stratCharges: run.stratagems.map(sl => ({ id: sl.def.id, charge: sl.charge })),
+        earnedReq: run.earnedReq,
+        earnedSamples: run.earnedSamples,
+        playerTurnCount: run.playerTurnCount || 0,
+        combo: run.combo || 0,
+        undyingReady: !!run.undyingReady,
+        feed: (run.feed || []).slice(-18),
+        savedAt: Date.now()
+      };
+      localStorage.setItem(RUN_SNAP_KEYS[activeSlot - 1], JSON.stringify(snap));
+    } catch (e) {}
+  }
+
+  function getSavedRunMeta() {
+    try {
+      const raw = localStorage.getItem(RUN_SNAP_KEYS[activeSlot - 1]);
+      if (!raw) return null;
+      const snap = JSON.parse(raw);
+      if (!snap || !snap.stageId) return null;
+      const st = window.HD_DATA.STAGES.find(x => x.id === snap.stageId) || window.HD_DATA.STAGES[0];
+      return {
+        mode: snap.mode || 'campaign',
+        stageLevel: st.level,
+        stageName: st.name,
+        day: snap.day || 0,
+        maxDays: snap.maxDays || st.days,
+        endlessWave: snap.endlessWave || 0,
+        level: snap.level || 1,
+        hp: snap.hp || 1,
+        maxHp: snap.maxHp || 100
+      };
+    } catch (e) { return null; }
+  }
+
+  function hasSavedRun() { return !!getSavedRunMeta(); }
+
+  function resumeSavedRun() {
+    try {
+      const raw = localStorage.getItem(RUN_SNAP_KEYS[activeSlot - 1]);
+      if (!raw) return null;
+      const snap = JSON.parse(raw);
+      if (!snap || !snap.stageId) return null;
+      startRun(snap.stageId, snap.mode || 'campaign');
+      if (snap.diffId) {
+        const df = window.HD_DATA.DIFFICULTIES.find(d => d.id === snap.diffId);
+        if (df) run.difficulty = df;
+      }
+      if (snap.mutatorId) {
+        const mt = (window.HD_DATA.DAILY_MUTATORS || []).find(m => m.id === snap.mutatorId);
+        if (mt) run.mutator = mt;
+      }
+      run.dailyDate = snap.dailyDate || '';
+      run.endlessWave = snap.endlessWave || 0;
+      run.baseAtk = snap.baseAtk;
+      run.atkMult = snap.atkMult;
+      run.def = snap.def;
+      run.spd = snap.spd;
+      run.critChance = snap.critChance;
+      run.critMult = snap.critMult;
+      run.expMult = snap.expMult;
+      run.stratPower = snap.stratPower;
+      run.chargeMult = snap.chargeMult;
+      run.rageMult = snap.rageMult;
+      run.startShield = snap.startShield;
+      run.lootMult = snap.lootMult;
+      run.maxHp = snap.maxHp;
+      run.hp = Math.max(1, snap.hp);
+      run.shield = snap.shield || 0;
+      run.rage = snap.rage || 0;
+      run.level = snap.level || 1;
+      run.exp = snap.exp || 0;
+      run.expNext = snap.expNext || 45;
+      run.pendingLevelUps = snap.pendingLevelUps || 0;
+      run.draftRerolls = typeof snap.draftRerolls === 'number' ? snap.draftRerolls : 1;
+      run.runSkills = snap.runSkills || {};
+      run.awakenedSynergies = snap.awakenedSynergies || [];
+      run.day = snap.day || 0;
+      run.maxDays = snap.maxDays || run.stage.days;
+      run.phase = snap.phase || 'adventure';
+      run.waveIdx = typeof snap.waveIdx === 'number' ? snap.waveIdx : -1;
+      run.waveDef = snap.waveDef || null;
+      run.enemies = Array.isArray(snap.enemies) ? snap.enemies : [];
+      run.sentry = snap.sentry || null;
+      run.activeEvent = snap.activeEventId
+        ? (window.HD_DATA.ADVENTURE_EVENTS.find(e => e.id === snap.activeEventId) || null)
+        : null;
+      if (Array.isArray(snap.stratCharges)) {
+        run.stratagems = snap.stratCharges.map(sc => {
+          const def = window.HD_DATA.STRATAGEMS.find(s => s.id === sc.id);
+          return def ? { def, charge: sc.charge || 0 } : null;
+        }).filter(Boolean);
+      }
+      run.earnedReq = snap.earnedReq || 0;
+      run.earnedSamples = snap.earnedSamples || 0;
+      run.playerTurnCount = snap.playerTurnCount || 0;
+      run.combo = snap.combo || 0;
+      run.undyingReady = !!snap.undyingReady;
+      run.feed = Array.isArray(snap.feed) && snap.feed.length > 0 ? snap.feed : run.feed;
+      if (run.phase === 'combat' && livingEnemies().length > 0) buildRoundQueue();
+      saveRunSnapshot();
+      return run;
+    } catch (e) {
+      clearRunSnapshot();
+      return null;
     }
   }
 
@@ -629,6 +785,7 @@ window.HD_ENGINE = (() => {
         { day: 0, type: 'info', title: mode === 'endless' ? 'ENDLESS HELLDIVE DEFENSE' : (mut ? `DAILY OP · ${mut.name}` : `STAGE ${stage.level} [${diff.name}]: ${stage.name.toUpperCase()}`), text: mode === 'endless' ? `Survive infinite escalating waves! Best Record: Wave ${save.bestEndlessWave || 0}.` : (mut ? `${mut.desc} Worldwide Daily Seed: ${daily.dateKey}` : `${st.skin.name} deployed! (${diff.lootMult}× Rewards) Hunt Build Synergies & Mythic skills!`) }
       ]
     };
+    saveRunSnapshot();
     return run;
   }
 
@@ -747,6 +904,7 @@ window.HD_ENGINE = (() => {
         });
       }
     });
+    saveRunSnapshot();
     return sk;
   }
 
@@ -850,7 +1008,8 @@ window.HD_ENGINE = (() => {
     const ev = pool[Math.floor(rfn() * pool.length)];
       run.activeEvent = ev;
       run.feed.push({ day: run.day, type: 'event', title: ev.title, text: `${ev.text} (+${expRes.gained} EXP)` });
-      return { kind: 'event', day: run.day, event: ev, leveled: expRes.leveled };
+      saveRunSnapshot();
+    return { kind: 'event', day: run.day, event: ev, leveled: expRes.leveled };
     }
 
     const waveForDay = run.stage.combatDays[run.day];
@@ -864,6 +1023,7 @@ window.HD_ENGINE = (() => {
         title: (isBoss ? 'STAGE BOSS: ' : 'AMBUSH: ') + run.waveDef.name.toUpperCase(),
         text: `${run.enemies.length} hostile${run.enemies.length > 1 ? 's' : ''} engaging! Auto-battle started!`
       });
+      saveRunSnapshot();
       return { kind: 'combat', day: run.day, isBoss };
     }
 
@@ -1009,6 +1169,7 @@ window.HD_ENGINE = (() => {
       title: ch.label,
       text: `${ch.desc} (+${expRes.gained} EXP)`
     });
+    saveRunSnapshot();
     return { choice: ch, leveled: expRes.leveled || run.pendingLevelUps > 0 };
   }
 
@@ -1391,6 +1552,7 @@ window.HD_ENGINE = (() => {
       title: `${run.waveDef.name.toUpperCase()} CLEARED!`,
       text: `Earned +${reqGain} REQ & +${smpGain} SMP.`
     });
+    saveRunSnapshot();
     return { finished: false, reqGain, smpGain };
   }
 
@@ -1420,13 +1582,14 @@ window.HD_ENGINE = (() => {
     }
     save.req += run.earnedReq;
     save.samples += run.earnedSamples;
+    clearRunSnapshot();
     persist();
   }
 
   return {
     getSave, getRun, livingEnemies,
     getSkillRank, getSkillCost, isSkillReqMet, isSkillActive, getEffectiveSkillRank, switchSkillBranch, getTotalSkillRanks, getTotalMaxRanks, respecSkills, getSpeedInitiatives, canUpgradeSkill, upgradeSkill,
-    getActiveSlot, listSaveSlots, switchSaveSlot, resetSaveSlot, exportSaveCode, importSaveCode,
+    getActiveSlot, listSaveSlots, switchSaveSlot, resetSaveSlot, exportSaveCode, importSaveCode, hasSavedRun, getSavedRunMeta, resumeSavedRun, clearRunSnapshot, saveRunSnapshot,
     getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getLoadoutStats, getCombatPower, previewLoadoutWith,
     buyOrEquip, buyOrToggleStratagem,
     setStratMode, toggleSpeed, getDifficulty, setDifficulty, selectStage, isStageUnlocked, isStageCleared,

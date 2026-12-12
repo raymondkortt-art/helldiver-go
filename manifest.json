@@ -1,7 +1,10 @@
 {
+  "id": "./",
   "name": "Helldiver Go!",
   "short_name": "Helldiver Go!",
+  "description": "Offline-first Helldivers tactical roguelite auto-battler.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b111b",
@@ -10,12 +13,14 @@
     {
       "src": "assets/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "assets/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

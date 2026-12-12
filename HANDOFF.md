@@ -1,13 +1,10 @@
-# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.13`)
+# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.14`)
 
 ## Current Version
-- **Version**: `v0.9.13` (50+ Hour Endgame Expansion: 8 Planetary Stages, Endless Helldive Defense, Worldwide Daily Seed Op, Gear +10 Enhancement, 8 Career Bounties & 1-Tap Shareable Run Card)
+- **Version**: `v0.9.14` (100% True Offline-First PWA: Full 28-Asset Service Worker Precache + Automatic Mid-Run Auto-Save & Resume + Airplane-Mode Ready)
 - **Live URL**: `https://raymondkortt-art.github.io/helldiver-go/`
 
-## What Changed in `v0.9.13`
-1. **8 Planetary Stages (Doubled from 4 → 8)**: Added Stage 5 (`Meridia Supercolony`), Stage 6 (`Vernen Wells Foundry`), Stage 7 (`Oshaune Spore Abyss`), and Stage 8 (`Super Earth Final Stand` — combined invasion + Cyber-Titan Overlord).
-2. **♾️ Endless Helldive Defense Mode**: Infinite escalating waves with Boss every 3 waves (+ Free Skill Draft), live `BEST WAVE` record tracking, and infinite REQ/Sample scaling.
-3. **📅 Worldwide Daily Operation (`DAILY OP`)**: Deterministic daily seed (`YYYY-MM-DD`) with 4 rotating combat mutators (`HYPER-SPEED`, `GLASS CANNON`, `SUPER RAGE`, `IRON BASTION`) and a `+250 REQ / +15 SMP` daily first-clear bonus.
-4. **🎖️ Armory Gear Enhancement (`+1` to `+10`)**: Upgrade any owned Weapon, Armor, or Cape with REQ + Samples for `+12%` stats per level — a true 50-hour CP progression loop.
-5. **🏆 8 Career Bounties / Missions**: Tracked live with header notification dot and claimable REQ/Sample payouts.
-6. **📋 1-Tap Shareable Run Card**: Copy a Wordle/Capybara-style emoji battle summary + live game link directly from the Result Modal to WhatsApp/Discord/Threads.
+## What Changed in `v0.9.14`
+1. **Offline-First Service Worker (`sw.js`)**: Precaches all 28 runtime files (HTML, CSS, 7 JS modules, 15 Carbot HD WebP sprites/backgrounds, and PWA icons) using Cache-First + Stale-While-Revalidate so the game launches and plays at full speed with zero signal / Airplane Mode.
+2. **Automatic Mid-Run Auto-Save & Resume**: Snapshots the active Expedition / Endless / Daily run to localStorage per slot at every Day, Event, Level-Up, and Wave clear. If Safari closes the tab offline, a 1-tap `RESUME ACTIVE RUN` banner restores your exact Day, HP, Skills, Synergies, and Enemies.
+3. **Offline Status Indicator & PWA Manifest Upgrade**: Added `"id"`, `"scope"`, and maskable icons in `manifest.json`, plus live `OFFLINE CACHE READY ✓` / `OFFLINE MODE ACTIVE ✓` indicator inside Save Slots.
