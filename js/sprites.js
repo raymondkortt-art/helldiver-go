@@ -51,6 +51,10 @@ window.HD_SPRITES = (() => {
   let shells = [];
   let floatTexts = [];
   let effects = [];
+  let shockwaves = [];
+  let hellpodAnim = null;   // { frame, maxFrame, label }
+  let podDropFrames = 0;    // 22 -> 0 animated drop-in for prop_pod
+  let bossBanner = null;    // { frame, maxFrame, name, isElite }
 
   const imgs = {};
 
@@ -92,6 +96,55 @@ window.HD_SPRITES = (() => {
   function triggerMarch(frames = 34) {
     marchFrames = frames;
     spawnParticles(HERO_X - 18, HERO_Y - 4, '#cbd5e1', 7, 2.8, 4.5);
+  }
+
+  function spawnShockwave(x, y, maxR, color, life = 22) {
+    shockwaves.push({ x, y, r: 8, maxR, color, life, maxLife: life });
+  }
+
+  function triggerHellpodDrop(label = 'FOR SUPER EARTH!') {
+    hellpodAnim = { frame: 48, maxFrame: 48, label: String(label || 'FOR SUPER EARTH!').toUpperCase() };
+    marchFrames = 0;
+  }
+
+  function triggerSupplyDrop(kind = 'event', label = 'SUPPLY POD') {
+    podDropFrames = 24;
+    if (label) addFloatText(395, HERO_Y - 108, '▼ ' + String(label).slice(0, 20), '#ffe81f', false);
+  }
+
+  function triggerEventOutcome(kind = 'loot', label = '') {
+    const colMap = {
+      heal: '#34d399',
+      shield: '#22d3ee',
+      loot: '#ffe81f',
+      atk: '#ff8a1e',
+      speed: '#38bdf8',
+      risk: '#ef4444',
+      ally: '#60a5fa'
+    };
+    const col = colMap[kind] || '#ffe81f';
+    spawnParticles(HERO_X, HERO_Y - 48, col, 16, 4.8, 6.2);
+    spawnShockwave(HERO_X, HERO_Y - 2, 74, col, 20);
+    if (kind === 'risk') {
+      shakeFrames = 8;
+      playerHurt = 8;
+    } else {
+      flashFrames = 3;
+    }
+    if (label) addFloatText(HERO_X + 10, HERO_Y - 118, String(label).slice(0, 24), col, false);
+  }
+
+  function triggerBossEntrance(bossName = 'HOSTILE BOSS', isElite = false) {
+    bossBanner = {
+      frame: 68,
+      maxFrame: 68,
+      name: String(bossName || 'HOSTILE BOSS').toUpperCase(),
+      isElite: !!isElite
+    };
+    shakeFrames = isElite ? 12 : 18;
+    flashFrames = isElite ? 4 : 6;
+    spawnShockwave(392, HERO_Y + 2, isElite ? 115 : 155, isElite ? '#c084fc' : '#ef4444', 28);
+    spawnParticles(392, HERO_Y - 18, isElite ? '#c084fc' : '#ef4444', isElite ? 18 : 28, 6.2, 7.5);
   }
 
   function getEnemyPos(enemy, allEnemies) {
@@ -738,21 +791,59 @@ window.HD_SPRITES = (() => {
         priority: PRIO.prop || 45,
         y: HERO_Y,
         draw: () => {
-          const px = 395, py = HERO_Y;
-          const pulse = Math.sin(tick * 0.14) * 3;
+          const px = 395;
+          let py = HERO_Y;
+          let pSx = 1 + Math.sin(tick * 0.12) * 0.02;
+          let pSy = 1 - Math.sin(tick * 0.12) * 0.02;
+          let falling = false;
+          if (podDropFrames > 0) {
+            podDropFrames--;
+            if (podDropFrames > 8) {
+              const t = (podDropFrames - 8) / 16; // 1 -> 0
+              py = HERO_Y - Math.round(t * t * 290);
+              pSx = 0.84; pSy = 1.24;
+              falling = true;
+            } else if (podDropFrames === 8) {
+              shakeFrames = Math.max(shakeFrames, 8);
+              flashFrames = Math.max(flashFrames, 3);
+              spawnShockwave(px, HERO_Y + 2, 76, '#ffe81f', 20);
+              spawnParticles(px, HERO_Y - 6, '#ffe81f', 14, 4.6, 5.8);
+              spawnParticles(px, HERO_Y - 2, '#cbd5e1', 10, 3.4, 5.2);
+              pSx = 1.28; pSy = 0.72;
+            } else {
+              const b = podDropFrames / 8;
+              pSx = 1 + Math.sin(b * Math.PI) * 0.22;
+              pSy = 1 - Math.sin(b * Math.PI) * 0.18;
+            }
+          }
+          const pulse = falling ? 0 : Math.sin(tick * 0.14) * 3;
+          const shadowScale = falling ? Math.max(0.25, 1 - (HERO_Y - py) / 310) : 1;
           ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
           ctx.beginPath();
-          ctx.ellipse(px, py + 2, 36, 9, 0, 0, Math.PI * 2);
+          ctx.ellipse(px, HERO_Y + 2, 36 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = `rgba(255, 232, 31, ${0.14 + Math.sin(tick * 0.16) * 0.05})`;
-          ctx.fillRect(px - 16, 0, 32, py - 24);
+          // Orbital lock-on beacon beam
+          ctx.fillStyle = falling
+            ? 'rgba(34, 211, 238, 0.28)'
+            : `rgba(255, 232, 31, ${0.14 + Math.sin(tick * 0.16) * 0.05})`;
+          ctx.fillRect(px - (falling ? 10 : 16), 0, falling ? 20 : 32, HERO_Y - 24);
+
+          if (falling) {
+            ctx.fillStyle = 'rgba(255, 138, 30, 0.85)';
+            ctx.beginPath();
+            ctx.moveTo(px - 22, py - 46);
+            ctx.lineTo(px + 22, py - 46);
+            ctx.lineTo(px, py - 145);
+            ctx.closePath();
+            ctx.fill();
+          }
 
           const podImg = imgs.prop_pod;
           const podH = 92;
           const podW = podImg && podImg.naturalHeight ? Math.round(podH * (podImg.naturalWidth / podImg.naturalHeight)) : 74;
           if (podImg && podImg.complete && podImg.naturalWidth > 0) {
-            drawSquashSprite(podImg, px, py + pulse * 0.25, podW, podH, 1 + Math.sin(tick * 0.12) * 0.02, 1 - Math.sin(tick * 0.12) * 0.02, false);
+            drawSquashSprite(podImg, px, py + pulse * 0.25, podW, podH, pSx, pSy, podDropFrames === 8);
           } else {
             ctx.fillStyle = '#1e293b';
             ctx.strokeStyle = '#07090e';
@@ -785,7 +876,8 @@ window.HD_SPRITES = (() => {
 
             const eH = cfg.h;
             const eW = eImg && eImg.naturalHeight ? Math.round(eH * (eImg.naturalWidth / eImg.naturalHeight)) : eH;
-            const eCx = pos.x + lungeX;
+            const bossSlide = (bossBanner && bossBanner.frame > 42 && (e.isBoss || e.isElite)) ? Math.round(((bossBanner.frame - 42) / 26) * 180) : 0;
+            const eCx = pos.x + lungeX + bossSlide;
             const eBottom = pos.y;
 
             if (cfg.glow) {
@@ -1126,6 +1218,138 @@ window.HD_SPRITES = (() => {
       ctx.fillRect(0, 0, W, H);
     }
 
+    // 5b. Expanding Ground Shockwaves (Hellpod / Supply / Boss Stomp / Event Bursts)
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.life--;
+      const p = 1 - sw.life / sw.maxLife;
+      const rx = sw.r + (sw.maxR - sw.r) * (1 - Math.pow(1 - p, 2));
+      const ry = rx * 0.26;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, (sw.life / sw.maxLife) * 0.85);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = Math.max(1.5, 5.5 * (1 - p));
+      ctx.beginPath();
+      ctx.ellipse(sw.x, sw.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      if (sw.life <= 0) shockwaves.splice(i, 1);
+    }
+
+    // 5c. Hellpod Orbital Drop-In Cinematic Overlay (Start of Every Mission!)
+    if (hellpodAnim) {
+      hellpodAnim.frame--;
+      const f = hellpodAnim.frame;
+      if (f > 32) {
+        // Re-entry blazing Hellpod plunging from orbit onto HERO_X, HERO_Y
+        const t = (f - 32) / 16; // 1 -> 0
+        const podY = HERO_Y - Math.round(t * t * 330);
+        // Blazing plasma cone
+        const grad = ctx.createLinearGradient(HERO_X, podY - 190, HERO_X, podY + 8);
+        grad.addColorStop(0, 'rgba(255, 138, 30, 0)');
+        grad.addColorStop(0.55, 'rgba(255, 138, 30, 0.85)');
+        grad.addColorStop(1, 'rgba(255, 245, 180, 0.98)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(HERO_X - 30, podY - 22);
+        ctx.lineTo(HERO_X + 30, podY - 22);
+        ctx.lineTo(HERO_X, podY - 210);
+        ctx.closePath();
+        ctx.fill();
+        const podImg = imgs.prop_pod;
+        if (podImg && podImg.complete && podImg.naturalWidth > 0) {
+          drawSquashSprite(podImg, HERO_X, podY, 76, 94, 0.82, 1.28, false);
+        }
+      } else if (f === 32) {
+        // Impact frame!
+        shakeFrames = 15;
+        flashFrames = 6;
+        spawnShockwave(HERO_X, HERO_Y + 2, 135, '#ffe81f', 24);
+        spawnShockwave(HERO_X, HERO_Y + 2, 92, '#ff8a1e', 18);
+        spawnParticles(HERO_X, HERO_Y - 10, '#ffe81f', 20, 6.2, 7.0);
+        spawnParticles(HERO_X, HERO_Y - 4, '#cbd5e1', 16, 4.4, 6.2);
+        addFloatText(HERO_X + 18, HERO_Y - 122, 'HELLPOD DEPLOYED!', '#ffe81f', true);
+      } else if (f > 0) {
+        // Smoking Hellpod crater rim + mission drop-in ribbon
+        const alpha = Math.min(1, f / 14);
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.72;
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#ffe81f';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(HERO_X, HERO_Y + 3, 44, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Top tactical drop-in bar
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.fillStyle = 'rgba(7, 11, 18, 0.85)';
+        ctx.fillRect(0, 10, W, 30);
+        ctx.fillStyle = '#ffe81f';
+        ctx.fillRect(0, 10, W, 2.5);
+        ctx.fillRect(0, 38, W, 2.5);
+        ctx.font = '900 13px "Arial Black", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffe81f';
+        ctx.fillText('▼ ORBITAL DROP-IN · ' + hellpodAnim.label + ' ▼', W / 2, 30);
+        ctx.restore();
+      }
+      if (hellpodAnim.frame <= 0) hellpodAnim = null;
+    }
+
+    // 5d. Boss & Elite Entrance Cinematic Letterbox + Warning Banner
+    if (bossBanner) {
+      bossBanner.frame--;
+      const f = bossBanner.frame;
+      const isEl = bossBanner.isElite;
+      const accent = isEl ? '#c084fc' : '#ef4444';
+      const subAccent = isEl ? '#e9d5ff' : '#ffe81f';
+      const inOut = f > 56 ? (68 - f) / 12 : (f < 14 ? f / 14 : 1);
+      const barH = Math.round(24 * inOut);
+
+      ctx.save();
+      // Pulsing threat edge vignette
+      ctx.fillStyle = isEl
+        ? `rgba(147, 51, 234, ${0.14 * inOut * (0.65 + Math.sin(tick * 0.45) * 0.35)})`
+        : `rgba(220, 38, 38, ${0.18 * inOut * (0.65 + Math.sin(tick * 0.45) * 0.35)})`;
+      ctx.fillRect(0, 0, W, H);
+
+      // Cinematic top/bottom letterbox bars
+      ctx.fillStyle = 'rgba(7, 9, 14, 0.92)';
+      ctx.fillRect(0, 0, W, barH);
+      ctx.fillRect(0, H - barH, W, barH);
+
+      // Center warning band
+      const bandY = Math.round(H * 0.34);
+      const bandH = 68;
+      ctx.globalAlpha = Math.min(1, inOut * 1.1);
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
+      ctx.fillRect(0, bandY, W, bandH);
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, bandY, W, 3.5);
+      ctx.fillRect(0, bandY + bandH - 3.5, W, 3.5);
+
+      ctx.textAlign = 'center';
+      ctx.font = '900 11px "Arial Black", sans-serif';
+      ctx.fillStyle = subAccent;
+      ctx.fillText(isEl ? '★ ELITE HOSTILE DETECTED ★' : '⚠ WARNING · STAGE BOSS ENGAGING ⚠', W / 2, bandY + 21);
+
+      const slamScale = f > 52 ? 1 + ((f - 52) / 16) * 0.42 : 1;
+      ctx.save();
+      ctx.translate(W / 2, bandY + 51);
+      ctx.scale(slamScale, slamScale);
+      ctx.font = '900 24px "Arial Black", "Impact", sans-serif';
+      ctx.strokeStyle = '#07090e';
+      ctx.lineWidth = 5;
+      ctx.strokeText(bossBanner.name, 0, 0);
+      ctx.fillStyle = isEl ? '#f3e8ff' : '#ffffff';
+      ctx.fillText(bossBanner.name, 0, 0);
+      ctx.restore();
+      ctx.restore();
+
+      if (bossBanner.frame <= 0) bossBanner = null;
+    }
+
     // 6. Bold Floating Damage Popups
     ctx.textAlign = 'center';
     for (let i = floatTexts.length - 1; i >= 0; i--) {
@@ -1146,7 +1370,7 @@ window.HD_SPRITES = (() => {
   }
 
   return {
-    init, render, triggerMarch,
+    init, render, triggerMarch, triggerHellpodDrop, triggerSupplyDrop, triggerEventOutcome, triggerBossEntrance,
     triggerPlayerFire, triggerDieSkillVfx, triggerBurnTick,
     triggerStratagemVfx, triggerEnemyAttack, triggerSentryFire, triggerSentryHit, triggerGuardDogFire, triggerSeafFire, triggerSeafHit
   };

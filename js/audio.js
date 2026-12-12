@@ -105,6 +105,28 @@ window.HD_AUDIO = (() => {
     playDefeat() {
       const notes = [330, 293, 246, 185];
       notes.forEach((n, i) => tone(n, 0.2, 'sawtooth', 0.09, null, i * 0.14));
+    },
+    playHellpodDrop() {
+      // Orbital re-entry whistle -> seismic impact -> hydraulic hiss
+      tone(960, 0.24, 'sawtooth', 0.07, 95, 0);
+      tone(125, 0.34, 'sawtooth', 0.16, 28, 0.22);
+      noise(0.36, 0.20, 0.22);
+      noise(0.18, 0.07, 0.42);
+      tone(523, 0.09, 'square', 0.06, 784, 0.48);
+    },
+    playSupplyDrop() {
+      // Orbital beacon ping -> metallic pod landing thud
+      tone(880, 0.06, 'sine', 0.07, 1320, 0);
+      tone(170, 0.20, 'sawtooth', 0.12, 42, 0.14);
+      noise(0.16, 0.13, 0.14);
+    },
+    playBossAlarm() {
+      // Deep Helldivers warning brass horn + klaxon pulse
+      tone(130, 0.42, 'sawtooth', 0.13, 118, 0);
+      tone(164, 0.42, 'sawtooth', 0.10, 146, 0.02);
+      tone(440, 0.12, 'square', 0.07, 330, 0.06);
+      tone(440, 0.12, 'square', 0.07, 330, 0.24);
+      noise(0.28, 0.16, 0.12);
     }
   };
 })();

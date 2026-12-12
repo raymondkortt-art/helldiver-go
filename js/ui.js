@@ -850,7 +850,13 @@ window.HD_UI = (() => {
     const s = window.HD_ENGINE.getSave();
     window.HD_ENGINE.startRun(s.selectedStage, window.HD_ENGINE.getGameMode());
     switchScreen('battle');
-    window.HD_SPRITES.triggerMarch(26);
+    const runNow = window.HD_ENGINE.getRun();
+    const dropLbl = runNow
+      ? (runNow.mode === 'endless' ? 'ENDLESS DEFENSE' : (runNow.mode === 'daily' ? 'DAILY OPERATION' : `STAGE ${runNow.stage.level} · ${runNow.stage.name}`))
+      : 'FOR SUPER EARTH!';
+    if (window.HD_AUDIO.playHellpodDrop) window.HD_AUDIO.playHellpodDrop();
+    if (window.HD_SPRITES.triggerHellpodDrop) window.HD_SPRITES.triggerHellpodDrop(dropLbl);
+    else window.HD_SPRITES.triggerMarch(26);
     checkLevelUpModal();
   }
 
@@ -923,9 +929,24 @@ window.HD_UI = (() => {
     renderBattle();
 
     if (res && res.kind === 'combat') {
-      scheduleAutoCombatStep();
-    } else if (res && res.leveled) {
-      checkLevelUpModal();
+      const isSpecial = !!(res.isBoss || res.isElite);
+      if (isSpecial && run.waveDef) {
+        if (window.HD_AUDIO.playBossAlarm) window.HD_AUDIO.playBossAlarm();
+        if (window.HD_SPRITES.triggerBossEntrance) window.HD_SPRITES.triggerBossEntrance(run.waveDef.name, !!res.isElite && !res.isBoss);
+        combatTimer = setTimeout(() => scheduleAutoCombatStep(), 720);
+      } else {
+        scheduleAutoCombatStep();
+      }
+    } else {
+      if (res && res.kind === 'event') {
+        if (window.HD_AUDIO.playSupplyDrop) window.HD_AUDIO.playSupplyDrop();
+        if (window.HD_SPRITES.triggerSupplyDrop) window.HD_SPRITES.triggerSupplyDrop('event', res.event ? res.event.title : 'SUPPLY POD');
+      } else if (res && res.kind === 'patrol') {
+        if (window.HD_SPRITES.triggerEventOutcome) window.HD_SPRITES.triggerEventOutcome('loot', 'PATROL LOOT!');
+      }
+      if (res && res.leveled) {
+        checkLevelUpModal();
+      }
     }
   }
 
@@ -1271,10 +1292,24 @@ window.HD_UI = (() => {
           b.innerHTML = `<div class="adv-choice-label">${ch.label}</div><div class="adv-choice-desc">${ch.desc}</div>`;
           b.addEventListener('click', () => {
             window.HD_AUDIO.playReady();
+            const eff = ch.effect || '';
             const res = window.HD_ENGINE.chooseEventOption(idx);
             renderBattle();
-            if (res && res.startedCombat) scheduleAutoCombatStep();
-            else if (res && res.leveled) checkLevelUpModal();
+            if (window.HD_SPRITES.triggerEventOutcome) {
+              let vKind = 'loot';
+              if (eff.includes('heal') || eff.includes('stim')) vKind = 'heal';
+              else if (eff.includes('shield')) vKind = 'shield';
+              else if (eff.includes('speed')) vKind = 'speed';
+              else if (eff.includes('risk') || eff.includes('devil')) vKind = 'risk';
+              else if (eff.includes('seaf') || eff.includes('rover') || eff.includes('dog')) vKind = 'ally';
+              else if (eff.includes('atk') || eff.includes('dmg')) vKind = 'atk';
+              window.HD_SPRITES.triggerEventOutcome(vKind, ch.label);
+            }
+            if (res && res.startedCombat) {
+              if (window.HD_AUDIO.playBossAlarm) window.HD_AUDIO.playBossAlarm();
+              if (window.HD_SPRITES.triggerBossEntrance) window.HD_SPRITES.triggerBossEntrance('ELITE BOUNTY SQUAD', true);
+              combatTimer = setTimeout(() => scheduleAutoCombatStep(), 680);
+            } else if (res && res.leveled) checkLevelUpModal();
           });
           chBox.appendChild(b);
         });
