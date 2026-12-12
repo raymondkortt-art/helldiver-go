@@ -1,4 +1,16 @@
-# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.17`)
+# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.18`)
+
+## v0.9.18 — Full Art Audit & Nano Banana HD Carbot 2D Sprite Overhaul
+- **Allies Upgraded from Procedural Shapes to HD Carbot 2D Sprites**:
+  - `assets/ally_seaf.webp`: SEAF Infantry Soldier (blue helmet, cyan visor, yellow trim, assault rifle).
+  - `assets/ally_rover.webp`: Guard Dog Rover (hovering gunmetal/yellow drone, cyan laser optic & twin thrusters).
+  - `assets/ally_sentry.webp`: Gatling Sentry (yellow-black hazard tripod turret with 6-barrel rotary minigun).
+- **Enemies & Props Upgraded (Zero Shared/Missing Sprites)**:
+  - `assets/bug_heavy.webp`: Terminid Charger / Bile Guard (dedicated sprite, no longer reusing `bug_titan`).
+  - `assets/bot_heavy.webp`: Automaton Heavy Hulk (dedicated buzzsaw + flamer mech, no longer reusing `bot_mech`).
+  - `assets/boss_strider.webp`: Automaton Factory Strider Boss (dedicated quadruped walker boss, no longer reusing `bot_mech`).
+  - `assets/prop_pod.webp`: Super Earth Supply Drop Pod / Hellpod for Adventure Encounters.
+- **Offline-First PWA**: `sw.js` bumped to `helldiver-go-v0.9.18` precaching all 35 files; `js/assets.js` embeds all 22 WebP assets.
 
 ## Current Version
 - **Version**: `v0.9.16` (Tactical Enemy Abilities & Counterplay System + Interactive `🛡️ DIVE / BRACE` Defense & Counter-Shot)
