@@ -753,9 +753,12 @@ window.HD_UI = (() => {
     $('hub-skin-badge').style.borderColor = loadout.skin.color;
     $('hub-skin-badge').style.color = loadout.skin.color;
 
-    const stratSlots = s.equippedStratagems.map(id => {
-      const sg = window.HD_DATA.STRATAGEMS.find(x => x.id === id);
-      return sg ? `<span class="dock-slot" title="${sg.name}">${ico(sg.icon, sg.color, 17)}</span>` : '';
+    const stratSlots = Array.from({ length: 4 }, (_, idx) => {
+      const id = s.equippedStratagems[idx];
+      const sg = id ? window.HD_DATA.STRATAGEMS.find(x => x.id === id) : null;
+      return sg
+        ? `<span class="dock-slot" title="${sg.name}">${ico(sg.icon, sg.color, 17)}</span>`
+        : `<span class="dock-slot empty" title="Empty Stratagem Slot (Unlock in Armory)">+</span>`;
     }).join('');
     $('hub-loadout-chips').innerHTML = `<span class="dock-slot primary">${ico(loadout.weapon.icon, loadout.weapon.color, 15)} ${loadout.weapon.short}</span>${stratSlots}`;
 
@@ -963,9 +966,12 @@ window.HD_UI = (() => {
       });
     });
 
-    $('gear-slot-strats').innerHTML = s.equippedStratagems.map(id => {
-      const st = window.HD_DATA.STRATAGEMS.find(x => x.id === id);
-      return `<div class="gear-strat-cell">${st ? ico(st.icon, st.color, 20) : ''}</div>`;
+    $('gear-slot-strats').innerHTML = Array.from({ length: 4 }, (_, idx) => {
+      const id = s.equippedStratagems[idx];
+      const st = id ? window.HD_DATA.STRATAGEMS.find(x => x.id === id) : null;
+      return st
+        ? `<div class="gear-strat-cell" title="${st.name}">${ico(st.icon, st.color, 20)}</div>`
+        : `<div class="gear-strat-cell empty" title="Unlock more Stratagems">+</div>`;
     }).join('');
 
     const cratesPanel = $('crates-panel');
@@ -1899,6 +1905,12 @@ window.HD_UI = (() => {
         el.addEventListener('click', () => handleStratagemTap(idx));
         sGrid.appendChild(el);
       });
+      for (let eIdx = run.stratagems.length; eIdx < 4; eIdx++) {
+        const emptyEl = document.createElement('div');
+        emptyEl.className = 'strat-slot empty';
+        emptyEl.innerHTML = `<div class="strat-inner"><div class="strat-empty-plus">+</div><div class="strat-name">EMPTY</div></div>`;
+        sGrid.appendChild(emptyEl);
+      }
     } else {
       stratWrap.style.display = 'none';
       if (run.activeEvent) {

@@ -4574,3 +4574,25 @@ html, body {
   border-radius: 4px;
   font-weight: 900;
 }
+
+/* Empty Stratagem Slot (when <4 unlocked/equipped) */
+.dock-slot.empty,
+.gear-strat-cell.empty {
+  border: 1.5px dashed rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.45);
+  color: rgba(148, 163, 184, 0.55);
+  font-weight: 800;
+  font-size: 13px;
+}
+.strat-slot.empty {
+  border: 1.5px dashed rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.4);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.strat-empty-plus {
+  font-size: 15px;
+  font-weight: 900;
+  color: rgba(148, 163, 184, 0.65);
+  line-height: 1;
+}
