@@ -1148,8 +1148,9 @@ window.HD_UI = (() => {
       const visual = (item.spriteKey && assets[item.spriteKey])
         ? `<img class="inv-tile-sprite" src="${assets[item.spriteKey]}" alt="${item.name}" />`
         : ico(item.icon, item.color, 28);
+      const smpDot = !owned ? (item.costSuper > 0 ? '🟣' : (item.costRare > 0 ? '🟠' : (item.costSmp > 0 ? '🟢' : ''))) : '';
       tile.innerHTML = `
-        ${eq ? '<span class="inv-tile-badge">EQ</span>' : (!owned ? `<span class="inv-tile-badge cost">${item.costReq}</span>` : '')}${item.isSupport ? '<span class="inv-tile-badge sup-pip">SUP</span>' : ''}
+        ${eq ? '<span class="inv-tile-badge">EQ</span>' : (!owned ? `<span class="inv-tile-badge cost">${item.costReq}${smpDot}</span>` : '')}${item.isSupport ? '<span class="inv-tile-badge sup-pip">SUP</span>' : ''}
         ${visual}
         <div class="inv-tile-name">${item.short}</div>
       `;
@@ -1169,10 +1170,15 @@ window.HD_UI = (() => {
       ? `PASSIVE: ${sel.passiveDesc} | SKILL: ${sel.skillDesc}`
       : `PWR ${sel.power} · CHG ${sel.maxCharge}` + (sel.desc ? ` | ${sel.desc}` : '');
 
+    const unlockCheck = !owned ? window.HD_ENGINE.canAffordUnlock(sel) : { ok: true, costLabel: '', reason: '' };
+    const tierTagHtml = (!owned && sel.tierLabel)
+      ? `<span class="insp-badge ${sel.tierLabel === 'EXPERT' ? 'keystone' : (sel.tierLabel === 'TACTICAL' ? 'hybrid' : '')}">${sel.tierLabel}</span>`
+      : '';
+    const buyText = unlockCheck.ok ? `BUY ${unlockCheck.costLabel}` : `${unlockCheck.costLabel} · ${unlockCheck.reason}`;
     const btnLabel = armoryTab === 'stratagems'
-      ? (eq ? 'IN DECK' : (owned ? 'EQUIP' : `BUY ${sel.costReq}`))
-      : (eq ? 'EQUIPPED' : (owned ? 'EQUIP' : `BUY ${sel.costReq}`));
-    const disabled = (armoryTab !== 'stratagems' && eq) || (!owned && s.req < sel.costReq);
+      ? (eq ? 'IN DECK' : (owned ? 'EQUIP' : buyText))
+      : (eq ? 'EQUIPPED' : (owned ? 'EQUIP' : buyText));
+    const disabled = (armoryTab !== 'stratagems' && eq) || (!owned && !unlockCheck.ok);
 
     let deltaHtml = '';
     if (armoryTab === 'skins' && !eq) {
@@ -1188,7 +1194,7 @@ window.HD_UI = (() => {
 
     insp.innerHTML = `
       <div class="insp-text">
-        <div class="insp-name">${ico(sel.icon, sel.color, 15)} ${sel.name}</div>
+        <div class="insp-name">${ico(sel.icon, sel.color, 15)} ${sel.name} ${tierTagHtml}</div>
         ${deltaHtml}
         <div class="insp-desc">${metaLine}</div>
       </div>

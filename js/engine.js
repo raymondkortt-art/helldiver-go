@@ -490,16 +490,21 @@ window.HD_ENGINE = (() => {
   }
 
   function getSkillSampleCost(node) {
-    if (!node) return { rare: 0, super: 0 };
+    if (!node) return { smp: 0, rare: 0, super: 0 };
     const t = node.tier || 0;
-    if (t >= 5) return { rare: 6, super: 4 };
-    if (t >= 4) return { rare: 4, super: 2 };
-    if (t >= 3) return { rare: 2, super: 0 };
-    return { rare: 0, super: 0 };
+    if (t >= 5) return { smp: 0, rare: 30, super: 14 };
+    if (t >= 4) return { smp: 0, rare: 18, super: 6 };
+    if (t >= 3.5) return { smp: 0, rare: 10, super: 2 };
+    if (t >= 3 && node.kind === 'hybrid') return { smp: 0, rare: 8, super: 0 };
+    if (t >= 3) return { smp: 0, rare: 6, super: 0 };
+    if (t >= 2) return { smp: 12, rare: 0, super: 0 };
+    if (t >= 1) return { smp: 6, rare: 0, super: 0 };
+    return { smp: 4, rare: 0, super: 0 };
   }
 
   function respecSkills() {
     let refund = 0;
+    let refundSmp = 0;
     let refundRare = 0;
     let refundSuper = 0;
     window.HD_DATA.SKILL_TREE.forEach(n => {
@@ -507,14 +512,16 @@ window.HD_ENGINE = (() => {
       const sc = getSkillSampleCost(n);
       for (let i = 0; i < r; i++) {
         refund += n.costReq + i * n.costStep;
-        refundRare += sc.rare;
-        refundSuper += sc.super;
+        refundSmp += sc.smp || 0;
+        refundRare += sc.rare || 0;
+        refundSuper += sc.super || 0;
       }
     });
-    if (refund <= 0 && refundRare <= 0 && refundSuper <= 0) return 0;
+    if (refund <= 0 && refundSmp <= 0 && refundRare <= 0 && refundSuper <= 0) return 0;
     save.skills = {};
     save.activeBranches = {};
     save.req += refund;
+    save.samples = (save.samples || 0) + refundSmp;
     save.samplesRare = (save.samplesRare || 0) + refundRare;
     save.samplesSuper = (save.samplesSuper || 0) + refundSuper;
     persist();
@@ -536,13 +543,15 @@ window.HD_ENGINE = (() => {
     const cost = getSkillCost(node);
     const sc = getSkillSampleCost(node);
     const parts = [cost + 'R'];
+    if (sc.smp > 0) parts.push(sc.smp + '🟢');
     if (sc.rare > 0) parts.push(sc.rare + '🟠');
     if (sc.super > 0) parts.push(sc.super + '🟣');
     const costLabel = parts.join(' ');
-    if (save.req < cost) return { ok: false, cost, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + cost + ' REQ' };
-    if ((save.samplesRare || 0) < sc.rare) return { ok: false, cost, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + sc.rare + ' Rare (Stg 3+/HARD)' };
-    if ((save.samplesSuper || 0) < sc.super) return { ok: false, cost, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + sc.super + ' Super (Stg 6+/HD)' };
-    return { ok: true, cost, rare: sc.rare, super: sc.super, costLabel };
+    if (save.req < cost) return { ok: false, cost, smp: sc.smp, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + cost + ' REQ' };
+    if ((save.samples || 0) < (sc.smp || 0)) return { ok: false, cost, smp: sc.smp, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + sc.smp + '🟢 Common' };
+    if ((save.samplesRare || 0) < sc.rare) return { ok: false, cost, smp: sc.smp, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + sc.rare + '🟠 Rare (Stg 3+/HARD)' };
+    if ((save.samplesSuper || 0) < sc.super) return { ok: false, cost, smp: sc.smp, rare: sc.rare, super: sc.super, costLabel, reason: 'Need ' + sc.super + '🟣 Super (Stg 6+/HD)' };
+    return { ok: true, cost, smp: sc.smp, rare: sc.rare, super: sc.super, costLabel };
   }
 
   function upgradeSkill(id) {
@@ -550,6 +559,7 @@ window.HD_ENGINE = (() => {
     if (!c.ok) return false;
     const node = window.HD_DATA.SKILL_TREE.find(n => n.id === id);
     save.req -= c.cost;
+    save.samples = Math.max(0, (save.samples || 0) - (c.smp || 0));
     save.samplesRare = Math.max(0, (save.samplesRare || 0) - (c.rare || 0));
     save.samplesSuper = Math.max(0, (save.samplesSuper || 0) - (c.super || 0));
     save.skills[id] = getSkillRank(id) + 1;
@@ -770,6 +780,25 @@ window.HD_ENGINE = (() => {
     return stats;
   }
 
+  function canAffordUnlock(item) {
+    if (!item) return { ok: false, costLabel: '', reason: 'Unknown' };
+    const req = item.costReq || 0;
+    const smp = item.costSmp || 0;
+    const rare = item.costRare || 0;
+    const sup = item.costSuper || 0;
+    const parts = [];
+    if (req > 0) parts.push(req + 'R');
+    if (smp > 0) parts.push(smp + '🟢');
+    if (rare > 0) parts.push(rare + '🟠');
+    if (sup > 0) parts.push(sup + '🟣');
+    const costLabel = parts.join(' ');
+    if ((save.req || 0) < req) return { ok: false, costLabel, reason: 'Need ' + req + 'R' };
+    if ((save.samples || 0) < smp) return { ok: false, costLabel, reason: 'Need ' + smp + '🟢' };
+    if ((save.samplesRare || 0) < rare) return { ok: false, costLabel, reason: 'Need ' + rare + '🟠 (Stg 3+)' };
+    if ((save.samplesSuper || 0) < sup) return { ok: false, costLabel, reason: 'Need ' + sup + '🟣 (Stg 6+)' };
+    return { ok: true, costLabel, reason: '' };
+  }
+
   function buyOrEquip(category, id) {
     const map = {
       skins:      { list: window.HD_DATA.SKINS,   unlocked: 'unlockedSkins',   equipped: 'equippedSkin' },
@@ -782,8 +811,12 @@ window.HD_ENGINE = (() => {
     const item = cfg.list.find(x => x.id === id);
     if (!item) return false;
     if (!save[cfg.unlocked].includes(id)) {
-      if (save.req < item.costReq) return false;
-      save.req -= item.costReq;
+      const check = canAffordUnlock(item);
+      if (!check.ok) return false;
+      save.req -= (item.costReq || 0);
+      save.samples = Math.max(0, (save.samples || 0) - (item.costSmp || 0));
+      save.samplesRare = Math.max(0, (save.samplesRare || 0) - (item.costRare || 0));
+      save.samplesSuper = Math.max(0, (save.samplesSuper || 0) - (item.costSuper || 0));
       save[cfg.unlocked].push(id);
     }
     save[cfg.equipped] = id;
@@ -795,8 +828,12 @@ window.HD_ENGINE = (() => {
     const s = window.HD_DATA.STRATAGEMS.find(x => x.id === id);
     if (!s) return false;
     if (!save.unlockedStratagems.includes(id)) {
-      if (save.req < s.costReq) return false;
-      save.req -= s.costReq;
+      const check = canAffordUnlock(s);
+      if (!check.ok) return false;
+      save.req -= (s.costReq || 0);
+      save.samples = Math.max(0, (save.samples || 0) - (s.costSmp || 0));
+      save.samplesRare = Math.max(0, (save.samplesRare || 0) - (s.costRare || 0));
+      save.samplesSuper = Math.max(0, (save.samplesSuper || 0) - (s.costSuper || 0));
       save.unlockedStratagems.push(id);
     }
     const idx = save.equippedStratagems.indexOf(id);
@@ -876,32 +913,33 @@ window.HD_ENGINE = (() => {
     const st = stage || window.HD_DATA.STAGES[0];
     const diff = diffOpt || getDifficulty();
     const lv = st.level || 1;
-    let std = lv >= 3 ? 2 : 1;
+    let std = 1;
     let sup = 0;
     let supChance = 0;
     if (diff.id === 'helldive') {
-      std = 2;
-      sup = lv >= 5 ? 2 : 1;
+      std = lv >= 5 ? 2 : 1;
+      sup = lv >= 8 ? 2 : 1;
     } else if (diff.id === 'hard') {
-      std = 2;
+      std = lv >= 6 ? 2 : 1;
       if (lv >= 3) sup = 1;
-      else supChance = 0.35;
+      else supChance = 0.30;
     } else {
       if (lv >= 6) sup = 1;
-      else if (lv >= 4) supChance = 0.30;
+      else if (lv >= 3) supChance = 0.35;
     }
     return { std, super: sup, supChance };
   }
 
   function getSlotUpgradeCost(slot) {
     const lv = getSlotLevel(slot);
-    const req = 75 + lv * 55;
-    if (lv < 4) {
-      return { req, smp: 2 + lv * 2, rare: 0, super: 0, tierHint: 'Common', maxed: false };
-    } else if (lv < 7) {
-      return { req, smp: 6 + (lv - 4) * 2, rare: 2 + (lv - 4) * 2, super: 0, tierHint: 'Rare (Stg 3+/HARD)', maxed: false };
+    if (lv < 3) {
+      return { req: 220 + lv * 180, smp: 6 + lv * 4, rare: 0, super: 0, tierHint: 'Basic · Common', maxed: false };
+    } else if (lv < 6) {
+      const k = lv - 3;
+      return { req: 950 + k * 450, smp: 16 + k * 4, rare: 4 + k * 3, super: 0, tierHint: 'Tactical · Rare (Stg 3+/HARD)', maxed: false };
     } else {
-      return { req, smp: 0, rare: 5 + (lv - 7) * 2, super: 2 + (lv - 7), tierHint: 'Super (Stg 6+/HD)', maxed: lv >= 10 };
+      const k = lv - 6;
+      return { req: 2600 + k * 850, smp: 0, rare: 14 + k * 4, super: 4 + k * 3, tierHint: 'Expert · Super (Stg 6+/HD)', maxed: lv >= 10 };
     }
   }
 
@@ -2987,6 +3025,7 @@ window.HD_ENGINE = (() => {
     getRarityDef, getSlotTemplates, getGearTemplate, getGearItem, getEquippedGearItem, getSlotLevel, getSlotUpgradeCost, upgradeSlot,
     getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getEquippedBooster, getLoadoutStats, getCombatPower, previewLoadoutWith, previewLoadoutWithGearUid,
     equipGearUid, autoEquipBest, canMergeGear, mergeGear, mergeAllGear, salvageGear, getStageCrateDrops, openCrate, buyCrateWithReq,
+    canAffordUnlock,
     buyOrEquip, buyOrToggleStratagem,
     setStratMode, toggleSpeed, getDifficulty, setDifficulty, selectStage, isStageUnlocked, isStageCleared,
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
