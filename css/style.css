@@ -3615,3 +3615,221 @@ html, body {
 .dive-btn:active:not(:disabled) {
   transform: translateY(2px);
 }
+
+/* ==========================================================================
+   v0.9.17 — 100x SUPER DESTROYER ORBITAL TALENT MATRIX REDESIGN
+   ========================================================================== */
+#screen-skills {
+  padding: 7px 8px 8px;
+  gap: 6px;
+}
+
+.tree-wing-tabs {
+  display: grid;
+  grid-template-columns: 0.72fr 1.1fr 1.1fr 1.15fr;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.wing-tab {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.4px;
+  padding: 5px 4px;
+  border-radius: 8px;
+  border: 1.5px solid #2a3b55;
+  background: linear-gradient(180deg, #162133 0%, #0d1420 100%);
+  color: #94a3b8;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 2px 0 var(--ink);
+  white-space: nowrap;
+}
+.wing-tab span {
+  font-size: 8px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(7, 11, 18, 0.75);
+  color: #e2e8f0;
+}
+.wing-tab.active {
+  border-color: var(--se-gold);
+  color: var(--se-gold);
+  background: linear-gradient(180deg, #2b240d 0%, #141005 100%);
+}
+.wing-tab.w-assault.active  { border-color: var(--se-orange); color: var(--se-orange); background: linear-gradient(180deg, #331d0a 0%, #1a0f05 100%); }
+.wing-tab.w-orbital.active  { border-color: var(--se-cyan);   color: var(--se-cyan);   background: linear-gradient(180deg, #0d2b38 0%, #06161e 100%); }
+.wing-tab.w-vanguard.active { border-color: var(--se-green);  color: var(--se-green);  background: linear-gradient(180deg, #0b2d22 0%, #061712 100%); }
+
+/* Branch Mastery Strip */
+.bm-strip {
+  grid-column: 1 / -1;
+  width: 100%;
+  background: linear-gradient(180deg, #131d2e 0%, #0b111c 100%);
+  border: 1.5px solid var(--se-gold);
+  border-radius: 9px;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+}
+.bm-head strong { color: #f8fafc; }
+.bm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.bm-chip {
+  font-family: var(--font-display);
+  font-size: 8px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #0a101a;
+  border: 1px solid #2b3c55;
+  color: #8fa3bf;
+}
+.bm-chip.unlocked {
+  background: rgba(255, 232, 31, 0.14);
+  border-color: var(--se-gold);
+  color: var(--se-gold);
+}
+
+/* Spacious 5-Tier Scrollable Orbital Constellation */
+.rpg-tree-viewport {
+  background:
+    radial-gradient(circle at 50% 8%, rgba(255, 232, 31, 0.14) 0%, transparent 32%),
+    radial-gradient(circle at 18% 58%, rgba(255, 138, 30, 0.09) 0%, transparent 35%),
+    radial-gradient(circle at 50% 58%, rgba(34, 211, 238, 0.09) 0%, transparent 35%),
+    radial-gradient(circle at 82% 58%, rgba(52, 211, 153, 0.09) 0%, transparent 35%),
+    radial-gradient(circle at 50% 94%, rgba(244, 63, 94, 0.16) 0%, transparent 34%),
+    linear-gradient(180deg, #0b111c 0%, #070b12 100%);
+  border-radius: 11px;
+  border: 1.5px solid #2b3d57;
+}
+.rpg-tree-canvas.matrix-canvas {
+  height: 580px;
+  min-height: 580px;
+}
+
+.rpg-tier-bands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.tier-band {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  transform: translateY(-50%);
+  border-top: 1px dashed rgba(71, 85, 105, 0.28);
+  font-family: var(--font-display);
+  font-size: 7px;
+  letter-spacing: 0.8px;
+  color: rgba(148, 163, 184, 0.35);
+  padding-top: 2px;
+}
+
+/* Animated Flowing Plasma Conduits */
+@keyframes plasmaFlow {
+  from { stroke-dashoffset: 16; }
+  to   { stroke-dashoffset: 0; }
+}
+.rpg-edge-flow {
+  stroke: #ffffff;
+  stroke-width: 1.0;
+  stroke-dasharray: 2.5 5.5;
+  opacity: 0.85;
+  fill: none;
+  animation: plasmaFlow 1.2s linear infinite;
+}
+.edge-dim { opacity: 0.14 !important; }
+.node-dim { opacity: 0.22 !important; filter: grayscale(0.85); }
+
+/* Short Node Labels underneath every medallion */
+.rpg-node-lbl {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 7px;
+  letter-spacing: 0.35px;
+  color: #9fb3cc;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000000, 0 0 4px #000000;
+  pointer-events: none;
+}
+.rpg-node.unlocked .rpg-node-lbl,
+.rpg-node.maxed .rpg-node-lbl,
+.rpg-node.selected .rpg-node-lbl {
+  color: #f8fafc;
+}
+.rpg-node.kind-keystone .rpg-node-lbl {
+  transform: translate(-50%, 0) rotate(-45deg);
+  bottom: -21px;
+  left: 112%;
+}
+
+/* Hybrid Bridge & Supreme Apex Node Silhouettes */
+.rpg-node.kind-hybrid {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border-color: #a855f7;
+  background: radial-gradient(circle at 35% 30%, #2e1a4a 0%, #130b24 100%);
+}
+.rpg-node.kind-apex {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  border: 3px solid var(--se-gold);
+  background: radial-gradient(circle at 35% 25%, #5c2810 0%, #240c0a 100%);
+  box-shadow: 0 0 18px rgba(255, 232, 31, 0.45), 0 0 32px rgba(244, 63, 94, 0.3), 0 3px 0 var(--ink);
+}
+.rpg-node.kind-apex.unlocked,
+.rpg-node.kind-apex.maxed {
+  box-shadow: 0 0 24px rgba(255, 232, 31, 0.85), 0 0 42px rgba(244, 63, 94, 0.55), 0 3px 0 var(--ink);
+}
+
+/* Visual Rank Pips & Hybrid Badge in Inspector */
+.rank-pips-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 2px;
+}
+.rank-pip {
+  width: 12px;
+  height: 5px;
+  border-radius: 999px;
+  background: #1e293b;
+  border: 1px solid #475569;
+}
+.rank-pip.filled {
+  background: var(--se-gold);
+  border-color: #fef08a;
+  box-shadow: 0 0 6px rgba(255, 232, 31, 0.7);
+}
+.rank-pips-txt {
+  font-family: var(--font-display);
+  font-size: 8px;
+  color: #94a3b8;
+  margin-left: 4px;
+  letter-spacing: 0.5px;
+}
+.insp-badge.hybrid {
+  background: #2e1065;
+  color: #e9d5ff;
+  border-color: #a855f7;
+}

@@ -5,6 +5,7 @@ window.HD_UI = (() => {
   let armoryTab = 'skins';
   let selectedArmoryItem = null;
   let selectedSkillId = 'core_se';
+  let activeSkillWing = 'all';
   let rafId = null;
   let combatTimer = null;
 
@@ -38,6 +39,15 @@ window.HD_UI = (() => {
       btn.addEventListener('click', () => {
         window.HD_AUDIO.playClick();
         switchScreen(btn.dataset.nav);
+      });
+    });
+
+    document.querySelectorAll('.wing-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        activeSkillWing = btn.dataset.wing || 'all';
+        document.querySelectorAll('.wing-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderSkills();
       });
     });
 
@@ -628,14 +638,22 @@ window.HD_UI = (() => {
     }
   }
 
-  // ==================== SKILL TREE (SHIP MODULES) ====================
+  // ==================== SKILL TREE (v0.9.17 100x ORBITAL MATRIX) ====================
   function renderSkills() {
     updateHeader();
     const st = window.HD_ENGINE.getLoadoutStats();
     const totalRanks = window.HD_ENGINE.getTotalSkillRanks();
     const maxRanks = window.HD_ENGINE.getTotalMaxRanks();
+    const bPts = window.HD_ENGINE.getBranchRanks('ballistics');
+    const oPts = window.HD_ENGINE.getBranchRanks('orbital');
+    const lPts = window.HD_ENGINE.getBranchRanks('logistics');
 
     $('skills-points-tag').textContent = `${totalRanks} / ${maxRanks}`;
+    if ($('skills-cp-tag')) $('skills-cp-tag').innerHTML = `CP <strong>${window.HD_ENGINE.getCombatPower(st)}</strong>`;
+    if ($('wpts-ballistics')) $('wpts-ballistics').textContent = bPts;
+    if ($('wpts-orbital')) $('wpts-orbital').textContent = oPts;
+    if ($('wpts-logistics')) $('wpts-logistics').textContent = lPts;
+
     const respecBtn = $('btn-skill-respec');
     respecBtn.disabled = totalRanks === 0;
     respecBtn.onclick = () => {
@@ -646,42 +664,76 @@ window.HD_UI = (() => {
       }
     };
 
-    $('tree-summary').innerHTML = `
-      <div class="tree-stat-box">ATK<strong>${st.atk}</strong></div>
-      <div class="tree-stat-box">HP<strong>${st.maxHp}</strong></div>
-      <div class="tree-stat-box">DEF<strong>${st.def}</strong></div>
-      <div class="tree-stat-box">SPD<strong>${st.spd}</strong></div>
-    `;
+    // Dynamic Summary Bar: ALL shows 4 core stats; Wing Focus shows Branch Mastery Milestones!
+    const masteries = window.HD_DATA.BRANCH_MASTERIES || {};
+    if (activeSkillWing !== 'all' && masteries[activeSkillWing]) {
+      const bm = masteries[activeSkillWing];
+      const curPts = window.HD_ENGINE.getBranchRanks(activeSkillWing);
+      const msHtml = bm.milestones.map(m => {
+        const done = curPts >= m.pts;
+        return `<span class="bm-chip${done ? ' unlocked' : ''}">${done ? '★' : m.pts + 'P'} ${m.label}</span>`;
+      }).join('');
+      $('tree-summary').innerHTML = `
+        <div class="bm-strip" style="border-color:${bm.color}">
+          <div class="bm-head"><span style="color:${bm.color}">${bm.name} MASTERY</span><strong>${curPts} / 10 PTS</strong></div>
+          <div class="bm-chips">${msHtml}</div>
+        </div>
+      `;
+    } else {
+      $('tree-summary').innerHTML = `
+        <div class="tree-stat-box">ATK<strong>${st.atk}</strong></div>
+        <div class="tree-stat-box">HP<strong>${st.maxHp}</strong></div>
+        <div class="tree-stat-box">DEF<strong>${st.def}</strong></div>
+        <div class="tree-stat-box">SPD<strong>${st.spd}</strong></div>
+      `;
+    }
 
     const tree = window.HD_DATA.SKILL_TREE;
     const svg = $('rpg-tree-svg');
     const nodesWrap = $('skill-branches');
 
+    const isInWing = (n) => {
+      if (activeSkillWing === 'all') return true;
+      if (n.branch === 'core' || n.branch === activeSkillWing) return true;
+      if (n.branch === 'hybrid') {
+        if (n.id === 'x_cyber') return activeSkillWing === 'ballistics' || activeSkillWing === 'orbital';
+        if (n.id === 'x_aegis') return activeSkillWing === 'orbital' || activeSkillWing === 'logistics';
+      }
+      return false;
+    };
+
     let svgPaths = '';
     tree.forEach(n => {
       const nActive = window.HD_ENGINE.isSkillActive(n);
+      const nDim = !isInWing(n);
       (n.parents || []).forEach(pid => {
         const p = tree.find(x => x.id === pid);
         if (!p) return;
         const pActive = window.HD_ENGINE.isSkillActive(p);
         const pRank = window.HD_ENGINE.getSkillRank(p.id);
+        const edgeDim = nDim || !isInWing(p);
         let cls = 'rpg-edge-locked';
         if (pActive && nActive) cls = 'rpg-edge-active';
         else if (pRank >= 1) cls = 'rpg-edge-avail';
+        if (edgeDim) cls += ' edge-dim';
         const midY = (p.y + n.y) / 2;
-        svgPaths += `<path class="${cls}" d="M ${p.x} ${p.y} C ${p.x} ${midY}, ${n.x} ${midY}, ${n.x} ${n.y}" />`;
+        const dPath = `M ${p.x} ${p.y} C ${p.x} ${midY}, ${n.x} ${midY}, ${n.x} ${n.y}`;
+        svgPaths += `<path class="${cls}" d="${dPath}" />`;
+        if (pActive && nActive && !edgeDim) {
+          svgPaths += `<path class="rpg-edge-flow" d="${dPath}" />`;
+        }
       });
     });
     svg.innerHTML = svgPaths;
 
     nodesWrap.innerHTML = '';
     [
-      { x: 17.5, y: 41.5, text: '2選1' },
-      { x: 50,   y: 41.5, text: '2選1' },
-      { x: 82.5, y: 41.5, text: '2選1' }
+      { x: 18.5, y: 29, text: '2選1', wing: 'ballistics' },
+      { x: 50,   y: 29, text: '2選1', wing: 'orbital' },
+      { x: 81.5, y: 29, text: '2選1', wing: 'logistics' }
     ].forEach(fk => {
       const tag = document.createElement('div');
-      tag.className = 'rpg-fork-tag';
+      tag.className = 'rpg-fork-tag' + (activeSkillWing !== 'all' && activeSkillWing !== fk.wing ? ' node-dim' : '');
       tag.style.left = fk.x + '%';
       tag.style.top = fk.y + '%';
       tag.textContent = fk.text;
@@ -694,6 +746,7 @@ window.HD_UI = (() => {
       const isStandby = rank > 0 && !active;
       const reqMet = window.HD_ENGINE.isSkillReqMet(n);
       const check = window.HD_ENGINE.canUpgradeSkill(n.id);
+      const dimmed = !isInWing(n);
       const el = document.createElement('div');
       el.className = [
         'rpg-node',
@@ -704,21 +757,24 @@ window.HD_UI = (() => {
         isStandby ? 'standby' : '',
         !reqMet ? 'locked-req' : '',
         check.ok ? 'affordable' : '',
+        dimmed ? 'node-dim' : '',
         selectedSkillId === n.id ? 'selected' : ''
       ].filter(Boolean).join(' ');
       el.style.left = n.x + '%';
       el.style.top = n.y + '%';
       el.title = `${n.name} (${rank}/${n.maxRank})`;
 
-      const iconSize = n.kind === 'core' ? 24 : (n.kind === 'keystone' ? 21 : 19);
-      const badgeText = n.kind === 'keystone' ? (rank > 0 ? '★' : '0/1') : `${rank}/${n.maxRank}`;
+      const iconSize = n.kind === 'apex' ? 24 : (n.kind === 'core' ? 22 : (n.kind === 'keystone' ? 19 : 17));
+      const badgeText = (n.kind === 'keystone' || n.kind === 'apex') ? (rank > 0 ? '★' : '0/1') : `${rank}/${n.maxRank}`;
       const stateTag = (n.choiceGroup && rank > 0)
         ? `<span class="rpg-state-tag ${active ? 'on' : 'off'}">${active ? 'ON' : 'OFF'}</span>`
         : '';
+      const shortLbl = n.short || n.name.split(' ')[0].toUpperCase();
       el.innerHTML = `
         ${stateTag}
         <div class="rpg-node-inner">${ico(n.icon, reqMet ? n.color : '#64748b', iconSize)}</div>
         <span class="rpg-rank-badge">${badgeText}</span>
+        <span class="rpg-node-lbl">${shortLbl}</span>
       `;
       el.addEventListener('click', () => {
         window.HD_AUDIO.playClick();
@@ -733,21 +789,40 @@ window.HD_UI = (() => {
     const active = window.HD_ENGINE.isSkillActive(node);
     const check = window.HD_ENGINE.canUpgradeSkill(node.id);
     const canSwitch = !!(node.choiceGroup && rank > 0 && !active);
-    const badgeLabel = node.kind === 'keystone'
-      ? 'KEYSTONE'
-      : (node.choiceGroup ? (rank > 0 ? (active ? '2選1 · ACTIVE' : '2選1 · STANDBY') : '2選1 FORK') : (node.kind === 'core' ? 'CORE' : node.branch.toUpperCase()));
+    const badgeLabel = node.kind === 'apex'
+      ? 'SUPREME APEX'
+      : (node.kind === 'keystone'
+        ? 'KEYSTONE'
+        : (node.kind === 'hybrid'
+          ? 'HYBRID BRIDGE'
+          : (node.choiceGroup ? (rank > 0 ? (active ? '2選1 · ACTIVE' : '2選1 · STANDBY') : '2選1 FORK') : (node.kind === 'core' ? 'CORE' : node.branch.toUpperCase()))));
+
+    let pipsHtml = '';
+    for (let i = 0; i < node.maxRank; i++) {
+      pipsHtml += `<span class="rank-pip${i < rank ? ' filled' : ''}"></span>`;
+    }
+
+    let deltaHtml = '';
+    const prev = window.HD_ENGINE.previewSkillUpgrade(node.id);
+    if (prev) {
+      const fmtD = (lbl, val) => val > 0 ? `<span class="delta-chip pos">+${val} ${lbl}</span>` : '';
+      const chips = [fmtD('CP', prev.dCp), fmtD('ATK', prev.dAtk), fmtD('HP', prev.dHp), fmtD('DEF', prev.dDef), fmtD('SPD', prev.dSpd)].filter(Boolean).join('');
+      if (chips) deltaHtml = `<div class="insp-deltas">${chips}</div>`;
+    }
 
     $('skill-inspector').innerHTML = `
       <div class="insp-text">
         <div class="insp-name">
-          ${ico(node.icon, node.color, 16)} ${node.name} (${rank}/${node.maxRank})
-          <span class="insp-badge ${node.kind === 'keystone' ? 'keystone' : ''}">${badgeLabel}</span>
+          ${ico(node.icon, node.color, 16)} ${node.name}
+          <span class="insp-badge ${node.kind === 'keystone' || node.kind === 'apex' ? 'keystone' : (node.kind === 'hybrid' ? 'hybrid' : '')}">${badgeLabel}</span>
         </div>
+        <div class="rank-pips-row">${pipsHtml}<span class="rank-pips-txt">RANK ${rank}/${node.maxRank}</span></div>
+        ${deltaHtml}
         <div class="insp-desc">${node.desc}</div>
       </div>
       <div class="insp-actions">
         ${canSwitch ? '<button id="btn-skill-switch" class="hw-btn sm switch-btn">SWITCH ACTIVE</button>' : ''}
-        <button id="btn-skill-buy" class="hw-btn sm" ${check.ok ? '' : 'disabled'}>
+        <button id="btn-skill-buy" class="hw-btn sm ${rank >= node.maxRank ? 'success' : ''}" ${check.ok ? '' : 'disabled'}>
           ${check.ok ? 'UPGRADE ' + check.cost : check.reason}
         </button>
       </div>
@@ -763,7 +838,7 @@ window.HD_UI = (() => {
     }
     $('btn-skill-buy').addEventListener('click', () => {
       if (window.HD_ENGINE.upgradeSkill(node.id)) {
-        window.HD_AUDIO.playReady();
+        window.HD_AUDIO.playVictory();
         renderSkills();
       }
     });
@@ -776,6 +851,7 @@ window.HD_UI = (() => {
     window.HD_ENGINE.startRun(s.selectedStage, window.HD_ENGINE.getGameMode());
     switchScreen('battle');
     window.HD_SPRITES.triggerMarch(26);
+    checkLevelUpModal();
   }
 
   function renderDraftCards(drafts) {

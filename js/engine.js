@@ -337,6 +337,40 @@ window.HD_ENGINE = (() => {
     return window.HD_DATA.SKILL_TREE.reduce((acc, n) => acc + n.maxRank, 0);
   }
 
+  function getBranchRanks(branch) {
+    return window.HD_DATA.SKILL_TREE
+      .filter(n => n.branch === branch)
+      .reduce((acc, n) => acc + getSkillRank(n.id), 0);
+  }
+
+  function previewSkillUpgrade(id) {
+    const node = window.HD_DATA.SKILL_TREE.find(n => n.id === id);
+    if (!node || getSkillRank(id) >= node.maxRank) return null;
+    const before = getLoadoutStats();
+    const beforeCp = getCombatPower(before);
+    const prevRank = save.skills[id] || 0;
+    const prevBranch = node.choiceGroup ? (save.activeBranches && save.activeBranches[node.choiceGroup]) : undefined;
+    save.skills[id] = prevRank + 1;
+    if (node.choiceGroup) {
+      if (!save.activeBranches) save.activeBranches = {};
+      save.activeBranches[node.choiceGroup] = id;
+    }
+    const after = getLoadoutStats();
+    const afterCp = getCombatPower(after);
+    if (prevRank === 0) delete save.skills[id]; else save.skills[id] = prevRank;
+    if (node.choiceGroup) {
+      if (prevBranch === undefined) delete save.activeBranches[node.choiceGroup];
+      else save.activeBranches[node.choiceGroup] = prevBranch;
+    }
+    return {
+      dCp: afterCp - beforeCp,
+      dAtk: after.atk - before.atk,
+      dHp: after.maxHp - before.maxHp,
+      dDef: after.def - before.def,
+      dSpd: after.spd - before.spd
+    };
+  }
+
   function isSkillActive(nodeOrId) {
     const node = typeof nodeOrId === 'string'
       ? window.HD_DATA.SKILL_TREE.find(n => n.id === nodeOrId)
@@ -439,35 +473,58 @@ window.HD_ENGINE = (() => {
     const lDefRk = getEffectiveSkillRank('l_def');
     const lExpRk = getEffectiveSkillRank('l_exp');
     const lLootRk = getEffectiveSkillRank('l_loot');
+    const bPierceRk = getEffectiveSkillRank('b_pierce');
+    const oRoverRk = getEffectiveSkillRank('o_rover');
+    const lSquadRk = getEffectiveSkillRank('l_squad');
+    const xCyberRk = getEffectiveSkillRank('x_cyber');
+    const xAegisRk = getEffectiveSkillRank('x_aegis');
+    const apexRk = getEffectiveSkillRank('apex_superearth');
+
+    // Wing Mastery Milestones (5 pts / 10 pts)
+    const bPts = getBranchRanks('ballistics');
+    const oPts = getBranchRanks('orbital');
+    const lPts = getBranchRanks('logistics');
+    const apexMult = apexRk > 0 ? 1.15 : 1.0;
 
     const wpMult = 1 + (save.gearLevels[wp.id] || 0) * 0.12;
     const arMult = 1 + (save.gearLevels[ar.id] || 0) * 0.12;
     const cpMult = 1 + (save.gearLevels[cp.id] || 0) * 0.12;
-    const dmgMult = (1 + coreRk * 0.08 + bDmgRk * 0.12 + bCdmgRk * 0.08) * (ar.id === 'arm_exo' ? 1.10 : 1);
+    const dmgMult = (1 + coreRk * 0.08 + bDmgRk * 0.12 + bCdmgRk * 0.08 + bPierceRk * 0.10 + (bPts >= 10 ? 0.12 : 0))
+      * (ar.id === 'arm_exo' ? 1.10 : 1) * apexMult;
     const atk = Math.round((Math.round(wp.atk * wpMult) + sk.bonusAtk) * dmgMult);
-    const maxHp = Math.round(ar.hp * arMult) + sk.bonusHp + coreRk * 15 + lHpRk * 25;
-    const def = Math.round(ar.def * arMult) + lDefRk * 3;
-    const critChance = Math.min(0.85, wp.crit * wpMult + sk.bonusCrit + cp.crit * cpMult + bCritRk * 0.07);
-    const critMult = 1.75 + bCdmgRk * 0.25;
+    const maxHp = Math.round((Math.round(ar.hp * arMult) + sk.bonusHp + coreRk * 15 + lHpRk * 25 + (lPts >= 5 ? 20 : 0)) * apexMult);
+    const def = Math.round((Math.round(ar.def * arMult) + lDefRk * 3) * apexMult);
+    const critChance = Math.min(0.90, wp.crit * wpMult + sk.bonusCrit + cp.crit * cpMult + bCritRk * 0.07 + xCyberRk * 0.08);
+    const critMult = 1.75 + bCdmgRk * 0.25 + (bPts >= 5 ? 0.15 : 0);
     const expMult = sk.expMult * cp.expMult * (1 + lExpRk * 0.15);
-    const stratPower = 1 + oPowerRk * 0.20 + (getEffectiveSkillRank('k_orbital') > 0 ? 0.25 : 0);
+    const stratPower = 1 + oPowerRk * 0.20 + (getEffectiveSkillRank('k_orbital') > 0 ? 0.25 : 0) + (oPts >= 5 ? 0.15 : 0);
     const chargeMult = (1 + oChargeRk * 0.12) * (wp.id === 'scorcher' ? 1.3 : 1) * sk.rageMult;
     const rageMult = sk.rageMult * (1 + bRageRk * 0.15);
     const startShield = (ar.id === 'arm_hero' ? 15 : 0) + (cp.id === 'cape_bast' ? 20 : 0) + lDefRk * 16;
     const startCharge = oStartRk * 0.25;
     const lootMult = 1 + lLootRk * 0.25;
 
-    // Speed system: 100 default for Helldiver (+ skin/talent bonuses)
+    // Speed system: 100 default for Helldiver (+ skin/talent/hybrid/apex bonuses)
     const skinSpd = sk.id === 'arc' ? 25 : (sk.id === 'pyro' ? 15 : (sk.id === 'medic' ? 10 : 0));
-    const spd = 100 + skinSpd + bCritRk * 15 + lExpRk * 25;
+    const spd = Math.round((100 + skinSpd + bCritRk * 15 + lExpRk * 25 + xAegisRk * 18 + (lPts >= 10 ? 15 : 0)) * apexMult);
 
     const sentryHpMult = 1 + oSentryRk * 0.40;
-    const sentryAtkMult = 1 + oSentryRk * 0.30;
-    const sentrySpdBonus = oSentryRk * 25;
+    const sentryAtkMult = 1 + oSentryRk * 0.30 + oRoverRk * 0.25 + (oPts >= 5 ? 0.15 : 0);
+    const sentrySpdBonus = oSentryRk * 25 + oRoverRk * 15;
+    const armorShredBonus = bPierceRk * 0.22 + (bPts >= 10 ? 0.15 : 0);
+    const droneAtkMult = 1 + oRoverRk * 0.25 + (oPts >= 5 ? 0.15 : 0);
+    const droneSpdBonus = oRoverRk * 15;
+    const seafPowerMult = 1 + lSquadRk * 0.30 + (lPts >= 10 ? 0.25 : 0);
+    const diveShieldMult = 1 + lSquadRk * 0.25 + (lPts >= 5 ? 0.20 : 0);
 
     return {
       atk, maxHp, def, spd, critChance, critMult, expMult, stratPower, chargeMult, rageMult,
       startShield, startCharge, lootMult, sentryHpMult, sentryAtkMult, sentrySpdBonus,
+      armorShredBonus, droneAtkMult, droneSpdBonus, seafPowerMult, diveShieldMult,
+      stratCritChance: xCyberRk * 0.25,
+      stratShieldGain: xAegisRk * 18,
+      startWaveRage: oPts >= 10 ? 25 : 0,
+      hasApex: apexRk > 0,
       hasOverdrive: getEffectiveSkillRank('k_overdrive') > 0,
       hasOrbitalProto: getEffectiveSkillRank('k_orbital') > 0,
       hasUndying: getEffectiveSkillRank('k_undying') > 0,
@@ -748,6 +805,15 @@ window.HD_ENGINE = (() => {
       turnQueue: [],
       critChance: st.critChance,
       critMult: st.critMult,
+      armorShredBonus: st.armorShredBonus || 0,
+      droneAtkMult: st.droneAtkMult || 1,
+      droneSpdBonus: st.droneSpdBonus || 0,
+      seafPowerMult: st.seafPowerMult || 1,
+      diveShieldMult: st.diveShieldMult || 1,
+      stratCritChance: st.stratCritChance || 0,
+      stratShieldGain: st.stratShieldGain || 0,
+      startWaveRage: st.startWaveRage || 0,
+      hasApex: !!st.hasApex,
       hasOverdrive: st.hasOverdrive,
       hasOrbitalProto: st.hasOrbitalProto,
       undyingReady: st.hasUndying,
@@ -775,7 +841,7 @@ window.HD_ENGINE = (() => {
       level: 1,
       exp: 0,
       expNext: 45,
-      pendingLevelUps: 0,
+      pendingLevelUps: st.hasApex ? 1 : 0,
       runSkills: {},
 
       day: 0,
@@ -948,7 +1014,7 @@ window.HD_ENGINE = (() => {
     if (!run) return null;
     const baseAtk = Math.round(Math.max(16, run.baseAtk * 0.62) + (pwrOpt || 40) * 0.25);
     if (!run.guardDog) {
-      run.guardDog = { level: 1, atk: baseAtk, spd: 140, fireFrames: 0 };
+      run.guardDog = { level: 1, atk: baseAtk, spd: 140 + (run.droneSpdBonus || 0), fireFrames: 0 };
       if (run.phase === 'combat') buildRoundQueue();
       return { upgraded: false, dog: run.guardDog };
     }
@@ -1164,6 +1230,7 @@ window.HD_ENGINE = (() => {
     run.acidStacks = 0;
     run.bracing = false;
     run.diveCd = 0;
+    if (run.startWaveRage > 0) run.rage = Math.min(run.rageMax, run.rage + run.startWaveRage);
     run.sentry = null;
     const bonusWaveShield = (run.runSkills.sk_thorns || 0) * 12 + (hasSynergy('syn_immortal') ? 12 : 0);
     run.shield = Math.max(run.shield, run.startShield) + bonusWaveShield;
@@ -1852,7 +1919,9 @@ window.HD_ENGINE = (() => {
     const deadSet = deadSetOpt || new Set(run.enemies.filter(e => e.hp <= 0).map(e => e.uid));
     slot.charge = 0;
     if (run.hasOrbitalProto) run.rage = Math.min(run.rageMax, run.rage + 25);
-    const pwr = Math.round(slot.def.power * run.stratPower);
+    if (run.stratShieldGain > 0) run.shield += run.stratShieldGain;
+    const stratCrit = run.stratCritChance > 0 && Math.random() < run.stratCritChance;
+    const pwr = Math.round(slot.def.power * run.stratPower * (stratCrit ? 1.5 : 1));
     let targets = [];
     let text = '';
 
@@ -1995,7 +2064,7 @@ window.HD_ENGINE = (() => {
 
   return {
     getSave, getRun, livingEnemies,
-    getSkillRank, getSkillCost, isSkillReqMet, isSkillActive, getEffectiveSkillRank, switchSkillBranch, getTotalSkillRanks, getTotalMaxRanks, respecSkills, getSpeedInitiatives, canUpgradeSkill, upgradeSkill,
+    getSkillRank, getSkillCost, isSkillReqMet, isSkillActive, getEffectiveSkillRank, switchSkillBranch, getTotalSkillRanks, getTotalMaxRanks, getBranchRanks, previewSkillUpgrade, respecSkills, getSpeedInitiatives, canUpgradeSkill, upgradeSkill,
     getActiveSlot, listSaveSlots, switchSaveSlot, resetSaveSlot, exportSaveCode, importSaveCode, hasSavedRun, getSavedRunMeta, resumeSavedRun, clearRunSnapshot, saveRunSnapshot,
     getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getLoadoutStats, getCombatPower, previewLoadoutWith,
     buyOrEquip, buyOrToggleStratagem,

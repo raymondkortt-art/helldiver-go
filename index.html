@@ -126,28 +126,47 @@
       <div id="armory-inspector" class="inspector-console"></div>
     </main>
 
-    <!-- SCREEN 3: SUPER DESTROYER SKILL TREE -->
+    <!-- SCREEN 3: SUPER DESTROYER ORBITAL TALENT MATRIX (v0.9.17 100x REDESIGN) -->
     <main id="screen-skills" class="screen">
       <div class="skills-header-bar">
         <div class="skills-title-group">
-          <span class="skills-heading">TALENT TREE</span>
-          <span id="skills-points-tag" class="skills-tag">0 / 36</span>
+          <span class="skills-heading">ORBITAL MATRIX</span>
+          <span id="skills-points-tag" class="skills-tag">0 / 52</span>
+          <span id="skills-cp-tag" class="cp-badge mini">CP <strong>0</strong></span>
         </div>
         <button id="btn-skill-respec" class="respec-btn" title="Refund 100% REQ">RESPEC</button>
       </div>
+
+      <!-- 4-Tab Wing Focus & Live Point Counter -->
+      <div id="tree-wing-tabs" class="tree-wing-tabs">
+        <button class="wing-tab active" data-wing="all">ALL</button>
+        <button class="wing-tab w-assault" data-wing="ballistics">⚔ ASSAULT <span id="wpts-ballistics">0</span></button>
+        <button class="wing-tab w-orbital" data-wing="orbital">☄ ORBITAL <span id="wpts-orbital">0</span></button>
+        <button class="wing-tab w-vanguard" data-wing="logistics">🛡 VANGUARD <span id="wpts-logistics">0</span></button>
+      </div>
+
+      <!-- Dynamic Branch Mastery Milestones / Compact Stat Summary -->
       <div id="tree-summary" class="tree-summary"></div>
+
+      <!-- Spacious 5-Tier Scrollable Orbital Constellation -->
       <div id="rpg-tree-viewport" class="rpg-tree-viewport">
-        <div class="rpg-tree-canvas">
-          <div class="rpg-branch-labels">
-            <span class="b-lbl b-assault">ASSAULT</span>
-            <span class="b-lbl b-orbital">ORBITAL</span>
-            <span class="b-lbl b-vanguard">VANGUARD</span>
+        <div class="rpg-tree-canvas matrix-canvas">
+          <div class="rpg-tier-bands">
+            <span class="tier-band" style="top:7%">T0 CORE</span>
+            <span class="tier-band" style="top:20%">T1 WINGS</span>
+            <span class="tier-band" style="top:36%">T2 2選1</span>
+            <span class="tier-band" style="top:52%">T3 HYBRIDS</span>
+            <span class="tier-band" style="top:67%">T3.5 TACTICAL</span>
+            <span class="tier-band" style="top:81%">T4 KEYSTONE</span>
+            <span class="tier-band" style="top:94%">T5 APEX</span>
           </div>
           <svg id="rpg-tree-svg" class="rpg-tree-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
           <div id="skill-branches" class="rpg-tree-nodes"></div>
         </div>
       </div>
-      <div id="skill-inspector" class="inspector-console"></div>
+
+      <!-- Tactical Command Inspector with Rank Pips & Live +CP Preview -->
+      <div id="skill-inspector" class="inspector-console skill-insp-v2"></div>
     </main>
 
     <!-- SCREEN 4: CAPYBARA GO! EXPEDITION & AUTO-BATTLE -->

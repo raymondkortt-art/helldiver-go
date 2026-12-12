@@ -656,70 +656,113 @@ window.HD_DATA = {
     }
   ],
 
-  // Permanent Super Destroyer Ship Modules
-  // True RPG Branching Talent Tree (16 Nodes, 3 Exclusive 2-Pick-1 Switchable Forks + 3 Keystones)
+  // Branch Mastery Milestones (Auto-unlocked at 5 & 10 points per Wing!)
+  BRANCH_MASTERIES: {
+    ballistics: {
+      name: 'ASSAULT WING', color: '#ff8a1e',
+      milestones: [
+        { pts: 5,  label: '+15% Crit DMG' },
+        { pts: 10, label: '+12% ATK & Armor Pen' }
+      ]
+    },
+    orbital: {
+      name: 'ORBITAL WING', color: '#22d3ee',
+      milestones: [
+        { pts: 5,  label: '+15% Strat & Drone Power' },
+        { pts: 10, label: '+25 Starting Rage / Wave' }
+      ]
+    },
+    logistics: {
+      name: 'VANGUARD WING', color: '#34d399',
+      milestones: [
+        { pts: 5,  label: '+20 Max HP & +20% Dive Shield' },
+        { pts: 10, label: '+25% SEAF Power & +15 SPD' }
+      ]
+    }
+  },
+
+  // Permanent Super Destroyer Orbital Talent Matrix (22 Nodes, 5 Tiers, 3 2-Pick-1 Forks, 2 Hybrid Bridges, 3 Keystones + 1 Supreme Apex!)
   SKILL_TREE: [
     // TIER 0: ROOT CORE
-    { id: 'core_se',     branch: 'core',       kind: 'core',     tier: 0, x: 50, y: 10, parents: [],
-      name: 'Super Earth Core', icon: 'skull',   color: '#ffe81f', maxRank: 3, costReq: 40, costStep: 35,
-      desc: '+8% Weapon ATK & +15 Max HP per rank. Unlocks all 3 RPG Branches.' },
+    { id: 'core_se',     branch: 'core',       kind: 'core',     tier: 0, x: 50, y: 7,  parents: [],
+      name: 'Super Earth Core', short: 'SE CORE', icon: 'skull',   color: '#ffe81f', maxRank: 3, costReq: 40, costStep: 35,
+      desc: '+8% Weapon ATK & +15 Max HP per rank. Powers all 3 Super Destroyer Wings.' },
 
-    // TIER 1: 3 BRANCH ROOTS
-    { id: 'b_dmg',       branch: 'ballistics', kind: 'normal',   tier: 1, x: 18, y: 29, parents: ['core_se'],
-      name: 'AP Munitions',     icon: 'rifle',   color: '#ff8a1e', maxRank: 4, costReq: 55, costStep: 40,
+    // TIER 1: 3 WING ROOTS
+    { id: 'b_dmg',       branch: 'ballistics', kind: 'normal',   tier: 1, x: 18, y: 20, parents: ['core_se'],
+      name: 'AP Munitions',     short: 'AP AMMO', icon: 'rifle',   color: '#ff8a1e', maxRank: 4, costReq: 55, costStep: 40,
       desc: '+12% permanent Weapon ATK per rank.' },
-    { id: 'o_charge',    branch: 'orbital',    kind: 'normal',   tier: 1, x: 50, y: 29, parents: ['core_se'],
-      name: 'Quick Call-In',    icon: 'charge',  color: '#22d3ee', maxRank: 4, costReq: 55, costStep: 40,
+    { id: 'o_charge',    branch: 'orbital',    kind: 'normal',   tier: 1, x: 50, y: 20, parents: ['core_se'],
+      name: 'Quick Call-In',    short: 'CALL-IN', icon: 'charge',  color: '#22d3ee', maxRank: 4, costReq: 55, costStep: 40,
       desc: '+12% Stratagem Charge speed per rank.' },
-    { id: 'l_hp',        branch: 'logistics',  kind: 'normal',   tier: 1, x: 82, y: 29, parents: ['core_se'],
-      name: 'Servo Armor',      icon: 'shield',  color: '#34d399', maxRank: 4, costReq: 55, costStep: 40,
+    { id: 'l_hp',        branch: 'logistics',  kind: 'normal',   tier: 1, x: 82, y: 20, parents: ['core_se'],
+      name: 'Servo Armor',      short: 'SERVO HP',icon: 'shield',  color: '#34d399', maxRank: 4, costReq: 55, costStep: 40,
       desc: '+25 permanent Max HP per rank.' },
 
-    // TIER 2: EXCLUSIVE 2-PICK-1 FORKS (Once unlocked, switch freely anytime!)
-    // Assault Fork (2選1)
-    { id: 'b_crit',      branch: 'ballistics', kind: 'normal',   tier: 2, x: 9,  y: 51, parents: ['b_dmg'], choiceGroup: 'fork_assault',
-      name: 'Weakpoint Optics', icon: 'crit',    color: '#ef4444', maxRank: 3, costReq: 80, costStep: 55,
-      desc: '[2選1] +7% Crit Chance & +15 Speed per rank. Switchable anytime once unlocked.' },
-    { id: 'b_cdmg',      branch: 'ballistics', kind: 'normal',   tier: 2, x: 26, y: 51, parents: ['b_dmg'], choiceGroup: 'fork_assault',
-      name: 'Heavy Caliber',    icon: 'sword',   color: '#ff8a1e', maxRank: 3, costReq: 80, costStep: 55,
-      desc: '[2選1] +25% Crit Damage & +8% ATK per rank. Switchable anytime once unlocked.' },
+    // TIER 2: EXCLUSIVE 2-PICK-1 SWITCHABLE FORKS
+    { id: 'b_crit',      branch: 'ballistics', kind: 'normal',   tier: 2, x: 10, y: 36, parents: ['b_dmg'], choiceGroup: 'fork_assault',
+      name: 'Weakpoint Optics', short: 'OPTICS',  icon: 'crit',    color: '#ef4444', maxRank: 3, costReq: 80, costStep: 55,
+      desc: '[2選1] +7% Crit Chance & +15 Speed per rank. Switch freely anytime once unlocked.' },
+    { id: 'b_cdmg',      branch: 'ballistics', kind: 'normal',   tier: 2, x: 27, y: 36, parents: ['b_dmg'], choiceGroup: 'fork_assault',
+      name: 'Heavy Caliber',    short: 'HVY CAL', icon: 'sword',   color: '#ff8a1e', maxRank: 3, costReq: 80, costStep: 55,
+      desc: '[2選1] +25% Crit Damage & +8% ATK per rank. Switch freely anytime once unlocked.' },
 
-    // Orbital Fork (2選1)
-    { id: 'o_power',     branch: 'orbital',    kind: 'normal',   tier: 2, x: 42, y: 51, parents: ['o_charge'], choiceGroup: 'fork_orbital',
-      name: 'Expanded Salvo',   icon: 'orbital', color: '#ffe81f', maxRank: 3, costReq: 85, costStep: 60,
-      desc: '[2選1] +20% Orbital/Eagle Stratagem Power per rank. Switchable anytime.' },
-    { id: 'o_sentry',    branch: 'orbital',    kind: 'normal',   tier: 2, x: 58, y: 51, parents: ['o_charge'], choiceGroup: 'fork_orbital',
-      name: 'Turret Mastery',   icon: 'sentry',  color: '#22d3ee', maxRank: 3, costReq: 85, costStep: 60,
-      desc: '[2選1] Deployed Sentry gets +40% HP, +30% ATK & +25 SPD per rank. Switchable anytime.' },
+    { id: 'o_power',     branch: 'orbital',    kind: 'normal',   tier: 2, x: 41, y: 36, parents: ['o_charge'], choiceGroup: 'fork_orbital',
+      name: 'Expanded Salvo',   short: 'SALVO',   icon: 'orbital', color: '#ffe81f', maxRank: 3, costReq: 85, costStep: 60,
+      desc: '[2選1] +20% Orbital/Eagle Stratagem Power per rank. Switch freely anytime.' },
+    { id: 'o_sentry',    branch: 'orbital',    kind: 'normal',   tier: 2, x: 59, y: 36, parents: ['o_charge'], choiceGroup: 'fork_orbital',
+      name: 'Turret Mastery',   short: 'TURRET',  icon: 'sentry',  color: '#22d3ee', maxRank: 3, costReq: 85, costStep: 60,
+      desc: '[2選1] Deployed Sentry gets +40% HP, +30% ATK & +25 SPD per rank. Switch freely anytime.' },
 
-    // Vanguard Fork (2選1)
-    { id: 'l_def',       branch: 'logistics',  kind: 'normal',   tier: 2, x: 74, y: 51, parents: ['l_hp'], choiceGroup: 'fork_vanguard',
-      name: 'Titanium Plating', icon: 'shield',  color: '#34d399', maxRank: 3, costReq: 80, costStep: 55,
-      desc: '[2選1] +3 DEF & +16 Starting Shield per rank. Switchable anytime.' },
-    { id: 'l_exp',       branch: 'logistics',  kind: 'normal',   tier: 2, x: 91, y: 51, parents: ['l_hp'], choiceGroup: 'fork_vanguard',
-      name: 'Recon Thrusters',  icon: 'tree',    color: '#22d3ee', maxRank: 3, costReq: 80, costStep: 55,
+    { id: 'l_def',       branch: 'logistics',  kind: 'normal',   tier: 2, x: 73, y: 36, parents: ['l_hp'], choiceGroup: 'fork_vanguard',
+      name: 'Titanium Plating', short: 'PLATING', icon: 'shield',  color: '#34d399', maxRank: 3, costReq: 80, costStep: 55,
+      desc: '[2選1] +3 DEF & +16 Starting Shield per rank. Switch freely anytime.' },
+    { id: 'l_exp',       branch: 'logistics',  kind: 'normal',   tier: 2, x: 90, y: 36, parents: ['l_hp'], choiceGroup: 'fork_vanguard',
+      name: 'Recon Thrusters',  short: 'THRUST',  icon: 'tree',    color: '#22d3ee', maxRank: 3, costReq: 80, costStep: 55,
       desc: '[2選1] +25 Speed & +15% Stage EXP Gain per rank (hits 150+ SPD extra moves!).' },
 
-    // TIER 3: CONVERGENCE SPECIALIZATIONS
-    { id: 'b_rage',      branch: 'ballistics', kind: 'normal',   tier: 3, x: 18, y: 72, parents: ['b_crit', 'b_cdmg'],
-      name: 'Liberty Fury',     icon: 'fire',    color: '#ffe81f', maxRank: 3, costReq: 120, costStep: 75,
+    // TIER 3: CONVERGENCE + 2 CROSS-WING HYBRID BRIDGES
+    { id: 'b_rage',      branch: 'ballistics', kind: 'normal',   tier: 3, x: 16, y: 52, parents: ['b_crit', 'b_cdmg'],
+      name: 'Liberty Fury',     short: 'FURY',    icon: 'fire',    color: '#ffe81f', maxRank: 3, costReq: 115, costStep: 70,
       desc: '+15% Rage gain & Skin Ultimate power per rank.' },
-    { id: 'o_start',     branch: 'orbital',    kind: 'normal',   tier: 3, x: 50, y: 72, parents: ['o_power', 'o_sentry'],
-      name: 'Pre-Armed Bay',    icon: 'bomb',    color: '#ff8a1e', maxRank: 2, costReq: 125, costStep: 80,
+    { id: 'x_cyber',     branch: 'hybrid',     kind: 'hybrid',   tier: 3, x: 33, y: 52, parents: ['b_cdmg', 'o_power'],
+      name: 'Tactical Uplink',  short: 'UPLINK',  icon: 'crit',    color: '#c084fc', maxRank: 2, costReq: 130, costStep: 85,
+      desc: 'HYBRID: +8% Crit Chance & Stratagems can CRIT for 1.5× DMG (+25% Crit chance/rank)!' },
+    { id: 'o_start',     branch: 'orbital',    kind: 'normal',   tier: 3, x: 50, y: 52, parents: ['o_power', 'o_sentry'],
+      name: 'Pre-Armed Bay',    short: 'PRE-ARM', icon: 'bomb',    color: '#ff8a1e', maxRank: 2, costReq: 120, costStep: 75,
       desc: 'Start every stage with +25% Stratagem Charge per rank.' },
-    { id: 'l_loot',      branch: 'logistics',  kind: 'normal',   tier: 3, x: 82, y: 72, parents: ['l_def', 'l_exp'],
-      name: 'Super Extraction', icon: 'sample',  color: '#ffe81f', maxRank: 3, costReq: 115, costStep: 70,
+    { id: 'x_aegis',     branch: 'hybrid',     kind: 'hybrid',   tier: 3, x: 67, y: 52, parents: ['o_sentry', 'l_def'],
+      name: 'Exo-Thrusters',    short: 'EXO-SHD', icon: 'charge',  color: '#38bdf8', maxRank: 2, costReq: 130, costStep: 85,
+      desc: 'HYBRID: +18 Speed & Firing any Stratagem grants +18 Shield per rank!' },
+    { id: 'l_loot',      branch: 'logistics',  kind: 'normal',   tier: 3, x: 84, y: 52, parents: ['l_def', 'l_exp'],
+      name: 'Super Extraction', short: 'EXTRACT', icon: 'sample',  color: '#ffe81f', maxRank: 3, costReq: 110, costStep: 65,
       desc: '+25% Requisition & Sample rewards per rank.' },
 
+    // TIER 3.5: TACTICAL COUNTERPLAY & SQUAD COMMAND
+    { id: 'b_pierce',    branch: 'ballistics', kind: 'normal',   tier: 3, x: 18, y: 67, parents: ['b_rage', 'x_cyber'],
+      name: 'Armor Shredder',   short: 'SHREDDER',icon: 'sword',   color: '#f43f5e', maxRank: 3, costReq: 145, costStep: 80,
+      desc: '+10% ATK & +22% bonus DMG vs Heavy Armor & Shielded enemies per rank.' },
+    { id: 'o_rover',     branch: 'orbital',    kind: 'normal',   tier: 3, x: 50, y: 67, parents: ['o_start', 'x_cyber', 'x_aegis'],
+      name: 'Drone Overlink',   short: 'OVERLINK',icon: 'laser',   color: '#22d3ee', maxRank: 3, costReq: 145, costStep: 80,
+      desc: 'Guard Dog Rover & Gatling Sentry gain +25% ATK & +15 SPD per rank.' },
+    { id: 'l_squad',     branch: 'logistics',  kind: 'normal',   tier: 3, x: 82, y: 67, parents: ['l_loot', 'x_aegis'],
+      name: 'SEAF Command',     short: 'SEAF CMD',icon: 'stim',    color: '#34d399', maxRank: 3, costReq: 145, costStep: 80,
+      desc: 'Rescued SEAF Troopers gain +30% HP/ATK & DIVE/BRACE Shield +25% per rank.' },
+
     // TIER 4: RPG KEYSTONE CAPSTONES
-    { id: 'k_overdrive', branch: 'ballistics', kind: 'keystone', tier: 4, x: 18, y: 90, parents: ['b_rage'],
-      name: 'SUPER OVERDRIVE',  icon: 'rifle',   color: '#ef4444', maxRank: 1, costReq: 220, costStep: 0,
+    { id: 'k_overdrive', branch: 'ballistics', kind: 'keystone', tier: 4, x: 18, y: 81, parents: ['b_pierce'],
+      name: 'SUPER OVERDRIVE',  short: 'OVERDRIVE',icon: 'rifle',  color: '#ef4444', maxRank: 1, costReq: 220, costStep: 0,
       desc: 'KEYSTONE: Every 3rd Helldiver action fires a free guaranteed-CRIT Heavy Salvo (140% ATK).' },
-    { id: 'k_orbital',   branch: 'orbital',    kind: 'keystone', tier: 4, x: 50, y: 90, parents: ['o_start'],
-      name: 'ORBITAL PROTOCOL', icon: 'laser',   color: '#22d3ee', maxRank: 1, costReq: 220, costStep: 0,
+    { id: 'k_orbital',   branch: 'orbital',    kind: 'keystone', tier: 4, x: 50, y: 81, parents: ['o_rover'],
+      name: 'ORBITAL PROTOCOL', short: 'PROTOCOL',icon: 'laser',   color: '#22d3ee', maxRank: 1, costReq: 220, costStep: 0,
       desc: 'KEYSTONE: Stratagems deal +25% bonus power & immediately grant +25 Rage.' },
-    { id: 'k_undying',   branch: 'logistics',  kind: 'keystone', tier: 4, x: 82, y: 90, parents: ['l_loot'],
-      name: 'DEMOCRACY LIVES',  icon: 'stim',    color: '#34d399', maxRank: 1, costReq: 220, costStep: 0,
-      desc: 'KEYSTONE: Once per stage, survive fatal damage with 40% Max HP & +40 Shield!' }
+    { id: 'k_undying',   branch: 'logistics',  kind: 'keystone', tier: 4, x: 82, y: 81, parents: ['l_squad'],
+      name: 'DEMOCRACY LIVES',  short: 'UNDYING', icon: 'stim',    color: '#34d399', maxRank: 1, costReq: 220, costStep: 0,
+      desc: 'KEYSTONE: Once per stage, survive fatal damage with 40% Max HP & +40 Shield!' },
+
+    // TIER 5: SUPREME APEX CAPSTONE
+    { id: 'apex_superearth', branch: 'core',   kind: 'apex',     tier: 5, x: 50, y: 94, parents: ['k_overdrive', 'k_orbital', 'k_undying'],
+      name: 'SUPER DESTROYER',  short: 'APEX CMD',icon: 'skull',   color: '#ffe81f', maxRank: 1, costReq: 320, costStep: 0,
+      desc: 'SUPREME APEX: +15% ALL STATS (ATK/HP/DEF/SPD) & start every expedition with 1 FREE Skill Draft!' }
   ]
 };
