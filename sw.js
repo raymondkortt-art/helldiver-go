@@ -1,5 +1,5 @@
-// Helldiver Go! v0.9.19 — Offline-First Service Worker
-const CACHE_NAME = 'helldiver-go-v0.9.19';
+// Helldiver Go! v0.9.20 — Offline-First Service Worker
+const CACHE_NAME = 'helldiver-go-v0.9.20';
 
 const PRECACHE_URLS = [
   './',
@@ -39,6 +39,11 @@ const PRECACHE_URLS = [
   './assets/bg_crimsica.webp',
   './assets/bg_hellmire.webp',
   './assets/bg_malevelon.webp',
+  './assets/bg_superearth.webp',
+  './assets/bg_oshaune.webp',
+  './assets/bg_vernen.webp',
+  './assets/bg_meridia.webp',
+  './assets/bg_cyberstan.webp',
   './assets/bug_scavenger.webp',
   './assets/bug_hunter.webp',
   './assets/bug_titan.webp',

@@ -1,4 +1,4 @@
-# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.19`)
+# Helldiver Go! (`Helldiver_Dice`) — Handoff (`v0.9.20`)
 
 - **Current Version**: `v0.9.19` (Unit Art Priority + Weapon-Driven Helldiver Art + 4 Tactical Sentry Types)
 - **Live URL**: `https://raymondkortt-art.github.io/helldiver-go/`
@@ -11,3 +11,12 @@
      - **Tesla Tower** (`sentry_tesla`, `TSL`, SPD 115, High HP): Chains lightning to up to 3 enemies + Reveals Optical Cloak.
      - **Flame Sentry** (`sentry_flame`, `FLM`, SPD 105): AoE flame cone + Heavy Burn halting Auto-Repair.
   4. **Offline-First PWA**: `sw.js` bumped to `helldiver-go-v0.9.19` with all 42 runtime assets precached.
+
+### v0.9.20 — 5 Dedicated Planetary Battle Backgrounds (Stages 4–8)
+- Generated 5 bespoke CarbotAnimations × Capybara Go! 2D cartoon planetary battlegrounds (`660×372` optimized WebP, 20–45 KB each):
+  - Stage 4 **Cyberstan Citadel** (`assets/bg_cyberstan.webp`): snowy crimson Automaton industrial fortress & searchlights.
+  - Stage 5 **Meridia Supercolony** (`assets/bg_meridia.webp`): dark-fluid violet fissures & alien Terminid mega-hive spires.
+  - Stage 6 **Vernen Wells Foundry** (`assets/bg_vernen.webp`): volcanic steel foundry with molten smelting channels.
+  - Stage 7 **Oshaune Spore Abyss** (`assets/bg_oshaune.webp`): bioluminescent toxic emerald-violet alien fungal canyon.
+  - Stage 8 **Super Earth Final Stand** (`assets/bg_superearth.webp`): futuristic white-and-gold orbital metropolis skyline under siege with cyan defense domes & streaking golden Hellpods.
+- Embedded all 5 backgrounds into `js/assets.js`, mapped all 8 `STAGES[*].bgKey` to unique planets in `js/data.js`, and bumped `sw.js` offline precache to `helldiver-go-v0.9.20` (51 precached files).
