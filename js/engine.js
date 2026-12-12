@@ -1062,8 +1062,9 @@ window.HD_ENGINE = (() => {
     }
     // 2b. Deployed Sentry unit actions (if alive)
     if (run.sentry && run.sentry.hp > 0) {
+      const sTag = run.sentry.tag || 'SNT';
       getSpeedInitiatives(run.sentry.spd).forEach((init, idx) => {
-        q.push({ kind: 'sentry', label: idx === 0 ? 'SNT' : `SNT×${idx + 1}`, spd: run.sentry.spd, initiative: init, prio: 2 });
+        q.push({ kind: 'sentry', label: idx === 0 ? sTag : `${sTag}×${idx + 1}`, spd: run.sentry.spd, initiative: init, prio: 2 });
       });
     }
     // 2c. Rescued SEAF Squad actions (marches with you!)
@@ -1612,8 +1613,9 @@ window.HD_ENGINE = (() => {
           attackers: [{ enemy: e, name: e.name, sprite: e.sprite, dmg: sDmg, isBoss: !!e.isBoss }]
         });
         if (destroyed) {
+          const sName = (run.sentry && run.sentry.name) || 'Sentry';
           run.sentry = null;
-          run.feed.push({ day: run.day, type: 'combat', title: 'SENTRY DESTROYED', text: `${e.name} demolished the Gatling Sentry!` });
+          run.feed.push({ day: run.day, type: 'combat', title: `${sName.toUpperCase()} DESTROYED`, text: `${e.name} demolished the ${sName}!` });
         }
         return { waveCleared: false, defeated: false, turn: 'enemy', actor: act, events };
       }
@@ -1662,7 +1664,7 @@ window.HD_ENGINE = (() => {
           const bCounter = Math.round(getEffectiveRunAtk() * 1.05);
           const bRes = damageEnemy(e, bCounter, { pierce: true, trueStrike: true, canInterrupt: true }, events);
           run.combo = (run.combo || 0) + 1;
-          events.push({ type: 'playerFire', dmg: bRes.dmg, isCrit: true, target: e });
+          events.push({ type: 'playerFire', dmg: bRes.dmg, isCrit: true, target: e, weaponId: run.weapon ? run.weapon.id : 'liberator' });
         }
       }
 
@@ -1689,7 +1691,7 @@ window.HD_ENGINE = (() => {
         const cDmg = Math.round(getEffectiveRunAtk() * (0.95 + (run.runSkills.sk_counter - 1) * 0.25));
         e.hp = Math.max(0, e.hp - cDmg); e.hurtFrames = 11;
         run.combo = (run.combo || 0) + 1;
-        events.push({ type: 'playerFire', dmg: cDmg, isCrit: true, target: e });
+        events.push({ type: 'playerFire', dmg: cDmg, isCrit: true, target: e, weaponId: run.weapon ? run.weapon.id : 'liberator' });
       }
       const cExp = awardDeadEnemyExp(deadSet);
       if (livingEnemies().length === 0) {
@@ -1733,14 +1735,31 @@ window.HD_ENGINE = (() => {
       return { waveCleared: false, defeated: false, turn: 'seaf', actor: act, events, expRes };
     }
 
-    // ===== B. DEPLOYED GATLING SENTRY UNIT ACTION =====
+    // ===== B. DEPLOYED SENTRY UNIT ACTION (4 TACTICAL SENTRY TYPES!) =====
     if (act.kind === 'sentry' && run.sentry && run.sentry.hp > 0) {
-      const target = livingEnemies()[0];
-      if (target) {
+      const sType = run.sentry.sentryType || 'gatling';
+      const aliveNow = livingEnemies();
+      if (aliveNow.length > 0) {
         const dmg = Math.round(run.sentry.atk * (0.94 + Math.random() * 0.14));
-        damageEnemy(target, dmg, { multiHit: true }, events);
+        let targets = [aliveNow[0]];
+        if (sType === 'autocannon') {
+          damageEnemy(aliveNow[0], dmg, { pierce: true, breaksArmor: true, canInterrupt: true }, events);
+        } else if (sType === 'tesla') {
+          targets = aliveNow.slice(0, 3);
+          targets.forEach(t => damageEnemy(t, dmg, { aoe: true, trueStrike: true }, events));
+        } else if (sType === 'flame') {
+          targets = aliveNow.slice(0, 3);
+          const burnAdd = Math.round((10 + run.stage.level * 3) * run.skin.burnBonus);
+          targets.forEach(t => {
+            damageEnemy(t, dmg, { aoe: true }, events);
+            if (t.hp > 0) t.burn = (t.burn || 0) + burnAdd;
+          });
+        } else {
+          damageEnemy(aliveNow[0], dmg, { multiHit: true }, events);
+        }
         run.sentry.fireFrames = 10;
-        events.push({ type: 'sentryFire', dmg, target });
+        run.combo = (run.combo || 0) + 1;
+        events.push({ type: 'sentryFire', sentryType: sType, dmg, target: targets[0], targets });
       }
       const expRes = awardDeadEnemyExp(deadSet);
       if (livingEnemies().length === 0) {
@@ -1769,7 +1788,7 @@ window.HD_ENGINE = (() => {
       const hitRes = damageEnemy(target, raw, { pierce: wpPierces, multiHit: shots > 1, canInterrupt: isCrit }, events);
       if (!hitRes.evaded) {
         run.combo = (run.combo || 0) + 1;
-        events.push({ type: 'playerFire', dmg: hitRes.dmg, isCrit, target });
+        events.push({ type: 'playerFire', dmg: hitRes.dmg, isCrit, target, weaponId: run.weapon ? run.weapon.id : 'liberator' });
       }
       if ((run.runSkills.sk_vamp || 0) > 0) healPlayer(run.runSkills.sk_vamp * 8);
       if (isCrit && (run.runSkills.sk_crit_storm || 0) > 0 && livingEnemies().length > 0) {
@@ -1940,22 +1959,26 @@ window.HD_ENGINE = (() => {
       const waveCleared = !deadSetOpt && livingEnemies().length === 0;
       return { id: slot.def.id, vfx: 'laser', text, targets, waveCleared, expRes };
     } else if (slot.def.type === 'sentry') {
-      const sHp = Math.round((85 + run.maxHp * 0.25) * (run.sentryHpMult || 1));
-      const sAtk = Math.round((Math.round(run.baseAtk * 0.75) + Math.round(pwr * 0.30)) * (run.sentryAtkMult || 1));
-      const sSpd = 120 + (run.sentrySpdBonus || 0);
-      if (run.sentry && run.sentry.hp > 0) {
+      const sType = slot.def.sentryType || 'gatling';
+      const sTag = slot.def.tag || 'SNT';
+      const sSprite = slot.def.spriteKey || 'ally_sentry';
+      const sHp = Math.round((85 + run.maxHp * 0.25) * (slot.def.sentryHpScale || 1) * (run.sentryHpMult || 1));
+      const sAtk = Math.round((Math.round(run.baseAtk * 0.75) + Math.round(pwr * 0.30)) * (slot.def.sentryAtkScale || 1) * (run.sentryAtkMult || 1));
+      const sSpd = (slot.def.sentrySpd || 120) + (run.sentrySpdBonus || 0);
+      if (run.sentry && run.sentry.hp > 0 && run.sentry.sentryType === sType) {
         run.sentry.maxHp = Math.max(run.sentry.maxHp, sHp);
         run.sentry.hp = run.sentry.maxHp;
         run.sentry.atk = Math.round(run.sentry.atk * 1.25);
-        text = 'SENTRY OVERCHARGE!';
+        text = `${slot.def.short} OVERCHARGE!`;
       } else {
-        run.sentry = { name: 'Gatling Sentry', maxHp: sHp, hp: sHp, atk: sAtk, spd: sSpd, hurtFrames: 0, fireFrames: 0 };
+        run.sentry = { name: slot.def.name, sentryType: sType, spriteKey: sSprite, tag: sTag, maxHp: sHp, hp: sHp, atk: sAtk, spd: sSpd, hurtFrames: 0, fireFrames: 0 };
+        run.turnQueue = (run.turnQueue || []).filter(item => item.kind !== 'sentry');
         getSpeedInitiatives(sSpd).forEach((init, i) => {
-          run.turnQueue.push({ kind: 'sentry', label: i === 0 ? 'SNT' : `SNT×${i + 1}`, spd: sSpd, initiative: init, prio: 2 });
+          run.turnQueue.push({ kind: 'sentry', label: i === 0 ? sTag : `${sTag}×${i + 1}`, spd: sSpd, initiative: init, prio: 2 });
         });
         run.turnQueue.sort((a, b) => (b.initiative - a.initiative) || (b.prio - a.prio));
-        text = `SENTRY DEPLOYED! (${sHp} HP)`;
-        run.feed.push({ day: run.day, type: 'upgrade', title: 'GATLING SENTRY DEPLOYED', text: `Battlefield unit online: ${sHp} HP, ${sAtk} ATK, ${sSpd} SPD!` });
+        text = `${slot.def.short} ONLINE! (${sHp} HP)`;
+        run.feed.push({ day: run.day, type: 'upgrade', title: `${slot.def.name.toUpperCase()} DEPLOYED`, text: `${sHp} HP · ${sAtk} ATK · ${sSpd} SPD — ${slot.def.desc || 'Frontline turret online!'}` });
       }
       return { id: slot.def.id, vfx: 'sentryDeploy', text, targets: [], waveCleared: false, expRes: { gained: 0, leveled: false } };
     } else if (slot.def.type === 'heal') {

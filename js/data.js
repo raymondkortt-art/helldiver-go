@@ -1,6 +1,19 @@
 // Helldiver Go! v0.9.5 — Capybara Go! × Carbot 2D Data (Stages, Helldiver Skins, Equipment, Stratagems & EXP Skills)
 
 window.HD_DATA = {
+  // Explicit Battlefield Unit Art Priority (Z-Layering: Lower = Back, Higher = Front)
+  UNIT_ART_PRIORITY: {
+    seaf: 10,
+    rover: 20,
+    helldiver: 30,
+    helldiver_weapon: 35,
+    sentry: 40,
+    prop: 45,
+    enemy_normal: 50,
+    enemy_heavy: 55,
+    enemy_boss: 60
+  },
+
   // 1 Stage = 1 Level Progression
   STAGES: [
     {
@@ -407,12 +420,12 @@ window.HD_DATA = {
     }
   ],
 
-  // Equipment Slot 1: Primary Weapons
+  // Equipment Slot 1: Primary Weapons (Drives Helldiver's on-canvas Weapon Art & VFX!)
   WEAPONS: [
-    { id: 'liberator', name: 'AR-23 Liberator', short: 'LIBERATOR', icon: 'rifle', color: '#ffe81f', atk: 24, crit: 0.05, costReq: 0,   bonusText: 'Balanced assault rifle' },
-    { id: 'breaker',   name: 'SG-225 Breaker',  short: 'BREAKER',   icon: 'shotgun', color: '#ff8a1e', atk: 32, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range pellets' },
-    { id: 'scorcher',  name: 'PLAS-1 Scorcher', short: 'SCORCHER',  icon: 'plasma', color: '#22d3ee', atk: 39, crit: 0.12, costReq: 220, bonusText: 'Plasma splash +30% Strat charge' },
-    { id: 'railgun',   name: 'RS-422 Railgun',  short: 'RAILGUN',   icon: 'laserGun', color: '#f43f5e', atk: 48, crit: 0.18, costReq: 360, bonusText: 'Armor-piercing high crit' }
+    { id: 'liberator', name: 'AR-23 Liberator', short: 'LIBERATOR', icon: 'rifle',    spriteKey: 'wp_liberator', vfxType: 'liberator', muzzleColor: '#ffe81f', color: '#ffe81f', atk: 24, crit: 0.05, costReq: 0,   bonusText: 'Balanced assault rifle' },
+    { id: 'breaker',   name: 'SG-225 Breaker',  short: 'BREAKER',   icon: 'shotgun',  spriteKey: 'wp_breaker',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#ff8a1e', atk: 32, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range 3-pellet spread' },
+    { id: 'scorcher',  name: 'PLAS-1 Scorcher', short: 'SCORCHER',  icon: 'plasma',   spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#22d3ee', color: '#22d3ee', atk: 39, crit: 0.12, costReq: 220, bonusText: 'Plasma bolts +30% Strat charge' },
+    { id: 'railgun',   name: 'RS-422 Railgun',  short: 'RAILGUN',   icon: 'laserGun', spriteKey: 'wp_railgun',   vfxType: 'railgun',   muzzleColor: '#f43f5e', color: '#f43f5e', atk: 48, crit: 0.18, costReq: 360, bonusText: 'Armor-piercing rail beam + high crit' }
   ],
 
   // Equipment Slot 2: Tactical Armor
@@ -431,16 +444,19 @@ window.HD_DATA = {
     { id: 'cape_tyr',  name: 'Tyrant Hunter',   short: 'TYRANT',   icon: 'orbital',color: '#ff8a1e', crit: 0.15, expMult: 1.25, costReq: 350, bonusText: '+15% Crit & +25% EXP' }
   ],
 
-  // 4-Slot Stratagems
+  // 4-Slot Stratagems (Includes 4 Distinct Tactical Sentry Types!)
   STRATAGEMS: [
-    { id: 'precision', name: 'Orbital Precision', short: 'ORBITAL',  icon: 'orbital', color: '#ffe81f', maxCharge: 100, power: 68,  type: 'aoe',    vfx: 'orbital', costReq: 0 },
-    { id: 'eagle500',  name: 'Eagle 500kg Bomb',  short: '500KG',    icon: 'bomb',    color: '#ef4444', maxCharge: 135, power: 115, type: 'aoe',    vfx: 'bomb500', costReq: 0 },
-    { id: 'gatling',   name: 'Gatling Sentry',    short: 'SENTRY',   icon: 'sentry',  color: '#ff8a1e', maxCharge: 80,  power: 60,  type: 'sentry', vfx: 'gatling', costReq: 0 },
-    { id: 'shield',    name: 'Shield Generator',  short: 'SHIELD',   icon: 'shield',  color: '#22d3ee', maxCharge: 90,  power: 45,  type: 'shield', vfx: 'shield',  costReq: 0 },
-    { id: 'laser',     name: 'Orbital Laser',     short: 'LASER',    icon: 'laser',   color: '#ff8a1e', maxCharge: 120, power: 92,  type: 'aoe',    vfx: 'laser',   costReq: 160 },
-    { id: 'rail',      name: 'Orbital Railcannon',short: 'RAILCAN',  icon: 'rail',    color: '#22d3ee', maxCharge: 115, power: 140, type: 'single', vfx: 'rail',    costReq: 200 },
-    { id: 'stim',      name: 'Resupply Stims',    short: 'STIMS',    icon: 'stim',    color: '#34d399', maxCharge: 95,  power: 55,  type: 'heal',   vfx: 'heal',    costReq: 140 },
-    { id: 'dog_rover', name: 'Guard Dog Rover',   short: 'ROVER',    icon: 'charge',  color: '#22d3ee', maxCharge: 95,  power: 58,  type: 'guardDog', vfx: 'laser', costReq: 180 }
+    { id: 'precision',    name: 'Orbital Precision',  short: 'ORBITAL', icon: 'orbital', color: '#ffe81f', maxCharge: 100, power: 68,  type: 'aoe',      vfx: 'orbital',    costReq: 0,   desc: 'Orbital strike hitting ALL enemies & shattering Heavy Armor' },
+    { id: 'eagle500',     name: 'Eagle 500kg Bomb',   short: '500KG',   icon: 'bomb',    color: '#ef4444', maxCharge: 135, power: 115, type: 'aoe',      vfx: 'bomb500',    costReq: 0,   desc: 'Massive AoE payload · Breaks Armor & Interrupts Super Attacks' },
+    { id: 'gatling',      name: 'Gatling Sentry',     short: 'GATLING', icon: 'sentry',  color: '#ff8a1e', maxCharge: 80,  power: 60,  type: 'sentry',   vfx: 'gatling',    costReq: 0,   sentryType: 'gatling',    spriteKey: 'ally_sentry',  tag: 'GAT', sentrySpd: 125, sentryHpScale: 1.00, sentryAtkScale: 1.00, desc: 'Rapid rotary turret (SPD 125) · 2× Energy Shield Shred' },
+    { id: 'ac_sentry',    name: 'Autocannon Sentry',  short: 'AC SNT',  icon: 'rifle',   color: '#f59e0b', maxCharge: 95,  power: 84,  type: 'sentry',   vfx: 'autocannon', costReq: 170, sentryType: 'autocannon', spriteKey: 'sentry_ac',    tag: 'AC',  sentrySpd: 95,  sentryHpScale: 1.15, sentryAtkScale: 1.32, desc: 'Heavy twin-barrel AP turret · Permanently Breaks Heavy Armor' },
+    { id: 'tesla_sentry', name: 'Tesla Tower',        short: 'TESLA',   icon: 'charge',  color: '#22d3ee', maxCharge: 90,  power: 64,  type: 'sentry',   vfx: 'arc',        costReq: 190, sentryType: 'tesla',      spriteKey: 'sentry_tesla', tag: 'TSL', sentrySpd: 115, sentryHpScale: 1.30, sentryAtkScale: 0.85, desc: 'High-HP Arc Spire · Chains to 3 enemies & Reveals Optical Cloak' },
+    { id: 'flame_sentry', name: 'Flame Sentry',       short: 'FLAME',   icon: 'fire',    color: '#ef4444', maxCharge: 85,  power: 68,  type: 'sentry',   vfx: 'flame',      costReq: 155, sentryType: 'flame',      spriteKey: 'sentry_flame', tag: 'FLM', sentrySpd: 105, sentryHpScale: 1.08, sentryAtkScale: 0.88, desc: 'Incendiary turret · AoE Flame Cone + Heavy Burn halts Auto-Repair' },
+    { id: 'shield',       name: 'Shield Generator',   short: 'SHIELD',  icon: 'shield',  color: '#22d3ee', maxCharge: 90,  power: 45,  type: 'shield',   vfx: 'shield',     costReq: 0,   desc: 'Grants Energy Shield & purges Acid Corrosion stacks' },
+    { id: 'laser',        name: 'Orbital Laser',      short: 'LASER',   icon: 'laser',   color: '#ff8a1e', maxCharge: 120, power: 92,  type: 'aoe',      vfx: 'laser',      costReq: 160, desc: 'Sweeping orbital beam scorching ALL enemies' },
+    { id: 'rail',         name: 'Orbital Railcannon', short: 'RAILCAN', icon: 'rail',    color: '#22d3ee', maxCharge: 115, power: 140, type: 'single',   vfx: 'rail',       costReq: 200, desc: 'True-Strike armor-piercing precision strike on frontline target' },
+    { id: 'stim',         name: 'Resupply Stims',     short: 'STIMS',   icon: 'stim',    color: '#34d399', maxCharge: 95,  power: 55,  type: 'heal',     vfx: 'heal',       costReq: 140, desc: 'Restores HP & purges Acid Corrosion stacks' },
+    { id: 'dog_rover',    name: 'Guard Dog Rover',    short: 'ROVER',   icon: 'charge',  color: '#22d3ee', maxCharge: 95,  power: 58,  type: 'guardDog', vfx: 'laser',      costReq: 180, spriteKey: 'ally_rover', desc: 'Hovering Laser Drone (SPD 140) · True-Strike reveals Cloak + Burn' }
   ],
 
   // Named ELITE Ambush Templates (Spawned on Purple Elite Days!)

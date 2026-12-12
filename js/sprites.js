@@ -1,4 +1,4 @@
-// Helldiver_Dice v0.9.0 — Smooth HD Carbot 2D Side-View Adventure & Combat Stage (Capybara Go! Mode)
+// Helldiver Go! v0.9.19 — Smooth HD Carbot 2D Stage with Unit Art Priority, Weapon-Driven Helldiver Art & 4 Sentry Types
 
 window.HD_SPRITES = (() => {
   const W = 540;
@@ -7,6 +7,34 @@ window.HD_SPRITES = (() => {
   const SENTRY_X = 188;
   const SENTRY_Y = 262;
   const HERO_Y = 264;
+
+  const DEFAULT_ART_PRIORITY = {
+    seaf: 10,
+    rover: 20,
+    helldiver: 30,
+    helldiver_weapon: 35,
+    sentry: 40,
+    prop: 45,
+    enemy_normal: 50,
+    enemy_heavy: 55,
+    enemy_boss: 60
+  };
+
+  // Helldiver Equipped Weapon Anchor & Scale Config (drives visible gun art on canvas!)
+  const WEAPON_ART_CFG = {
+    liberator: { key: 'wp_liberator', w: 58, ox: 26, oy: -46, muzzleColor: '#ffe81f', shellColor: '#ffe81f' },
+    breaker:   { key: 'wp_breaker',   w: 62, ox: 27, oy: -46, muzzleColor: '#ff8a1e', shellColor: '#ef4444' },
+    scorcher:  { key: 'wp_scorcher',  w: 60, ox: 26, oy: -47, muzzleColor: '#22d3ee', shellColor: null },
+    railgun:   { key: 'wp_railgun',   w: 72, ox: 30, oy: -48, muzzleColor: '#f43f5e', shellColor: null }
+  };
+
+  // Sentry Visual Config per Type
+  const SENTRY_ART_CFG = {
+    gatling:    { key: 'ally_sentry',  h: 74, flashColor: '#ffe81f', labelColor: '#ffe81f', muzzleY: 0.50 },
+    autocannon: { key: 'sentry_ac',    h: 78, flashColor: '#ff8a1e', labelColor: '#fbbf24', muzzleY: 0.56 },
+    tesla:      { key: 'sentry_tesla', h: 90, flashColor: '#22d3ee', labelColor: '#22d3ee', muzzleY: 0.86 },
+    flame:      { key: 'sentry_flame', h: 76, flashColor: '#ef4444', labelColor: '#fb923c', muzzleY: 0.52 }
+  };
 
   let canvas = null;
   let ctx = null;
@@ -17,6 +45,7 @@ window.HD_SPRITES = (() => {
   let flashFrames = 0;
   let playerRecoil = 0;
   let playerHurt = 0;
+  let lastWeaponId = 'liberator';
   let particles = [];
   let ambients = [];
   let shells = [];
@@ -24,6 +53,10 @@ window.HD_SPRITES = (() => {
   let effects = [];
 
   const imgs = {};
+
+  function getArtPriority() {
+    return (window.HD_DATA && window.HD_DATA.UNIT_ART_PRIORITY) || DEFAULT_ART_PRIORITY;
+  }
 
   function preloadAssets() {
     const srcMap = window.HD_ASSETS || {};
@@ -34,16 +67,16 @@ window.HD_SPRITES = (() => {
     });
   }
 
-  // Smooth HD Carbot 2D Side-View Sprite Scale Hierarchy
+  // Smooth HD Carbot 2D Side-View Sprite Scale & Priority Tier Hierarchy
   const ENEMY_SPRITE_CFG = {
-    bug_scavenger: { key: 'bug_scavenger', h: 72,  glow: null },
-    bug_hunter:    { key: 'bug_hunter',    h: 94,  glow: null },
-    bug_heavy:     { key: 'bug_heavy',     h: 118, glow: 'rgba(132,204,22,0.28)' },
-    boss_titan:    { key: 'bug_titan',     h: 164, glow: 'rgba(132,204,22,0.42)' },
-    bot_trooper:   { key: 'bot_trooper',   h: 98,  glow: null },
-    bot_med:       { key: 'bot_mech',      h: 120, glow: 'rgba(239,68,68,0.24)' },
-    bot_heavy:     { key: 'bot_heavy',     h: 136, glow: 'rgba(239,68,68,0.34)' },
-    boss_strider:  { key: 'boss_strider',  h: 162, glow: 'rgba(239,68,68,0.45)' }
+    bug_scavenger: { key: 'bug_scavenger', h: 72,  tier: 'enemy_normal', glow: null },
+    bug_hunter:    { key: 'bug_hunter',    h: 94,  tier: 'enemy_normal', glow: null },
+    bug_heavy:     { key: 'bug_heavy',     h: 118, tier: 'enemy_heavy',  glow: 'rgba(132,204,22,0.28)' },
+    boss_titan:    { key: 'bug_titan',     h: 164, tier: 'enemy_boss',   glow: 'rgba(132,204,22,0.42)' },
+    bot_trooper:   { key: 'bot_trooper',   h: 98,  tier: 'enemy_normal', glow: null },
+    bot_med:       { key: 'bot_mech',      h: 120, tier: 'enemy_heavy',  glow: 'rgba(239,68,68,0.24)' },
+    bot_heavy:     { key: 'bot_heavy',     h: 136, tier: 'enemy_heavy',  glow: 'rgba(239,68,68,0.34)' },
+    boss_strider:  { key: 'boss_strider',  h: 162, tier: 'enemy_boss',   glow: 'rgba(239,68,68,0.45)' }
   };
 
   function init(canvasEl) {
@@ -100,9 +133,9 @@ window.HD_SPRITES = (() => {
     }
   }
 
-  function spawnShells(x, y, count = 4) {
+  function spawnShells(x, y, count = 4, color = '#ffe81f') {
     for (let i = 0; i < count; i++) {
-      shells.push({ x, y, vx: -1.6 - Math.random() * 2.2, vy: -2.4 - Math.random() * 2.0, life: 24 });
+      shells.push({ x, y, vx: -1.6 - Math.random() * 2.2, vy: -2.4 - Math.random() * 2.0, life: 24, color });
     }
   }
 
@@ -110,14 +143,30 @@ window.HD_SPRITES = (() => {
     floatTexts.push({ x, y, text, color, big, life: 42, maxLife: 42 });
   }
 
-  function triggerPlayerFire(dmg, isCrit, target) {
-    playerRecoil = 9;
-    shakeFrames = isCrit ? 10 : 5;
-    if (isCrit) flashFrames = 3;
+  function triggerPlayerFire(dmg, isCrit, target, weaponId) {
+    const wpId = weaponId || lastWeaponId || 'liberator';
+    lastWeaponId = wpId;
+    const wpCfg = WEAPON_ART_CFG[wpId] || WEAPON_ART_CFG.liberator;
+    playerRecoil = wpId === 'railgun' ? 12 : (wpId === 'breaker' ? 11 : 9);
+    shakeFrames = isCrit ? 11 : (wpId === 'railgun' ? 9 : 5);
+    if (isCrit || wpId === 'railgun') flashFrames = 3;
     const pt = targetXY(target);
-    effects.push({ type: 'bullets', tx: pt.x, ty: pt.y, frames: 10, maxFrames: 10 });
-    spawnShells(HERO_X + 20, HERO_Y - 56, isCrit ? 6 : 3);
-    spawnParticles(pt.x, pt.y, isCrit ? '#ffe81f' : '#ff9e1b', isCrit ? 20 : 12, 5.8, 6.5);
+
+    if (wpId === 'railgun') {
+      effects.push({ type: 'railBeam', sx: HERO_X + 62, sy: HERO_Y - 50, tx: pt.x, ty: pt.y, frames: 13, maxFrames: 13 });
+      spawnParticles(pt.x, pt.y, '#f43f5e', isCrit ? 22 : 14, 6.4, 7.0);
+    } else if (wpId === 'scorcher') {
+      effects.push({ type: 'plasmaBolt', sx: HERO_X + 54, sy: HERO_Y - 50, tx: pt.x, ty: pt.y, frames: 11, maxFrames: 11 });
+      spawnParticles(pt.x, pt.y, '#22d3ee', isCrit ? 20 : 13, 5.6, 6.5);
+    } else if (wpId === 'breaker') {
+      effects.push({ type: 'breakerSpread', sx: HERO_X + 54, sy: HERO_Y - 48, tx: pt.x, ty: pt.y, frames: 10, maxFrames: 10 });
+      spawnShells(HERO_X + 20, HERO_Y - 56, isCrit ? 5 : 3, wpCfg.shellColor || '#ef4444');
+      spawnParticles(pt.x, pt.y, '#ff8a1e', isCrit ? 22 : 14, 6.0, 6.5);
+    } else {
+      effects.push({ type: 'bullets', tx: pt.x, ty: pt.y, frames: 10, maxFrames: 10 });
+      spawnShells(HERO_X + 20, HERO_Y - 56, isCrit ? 6 : 3, '#ffe81f');
+      spawnParticles(pt.x, pt.y, isCrit ? '#ffe81f' : '#ff9e1b', isCrit ? 20 : 12, 5.8, 6.5);
+    }
     addFloatText(pt.x, pt.y - 34, (isCrit ? 'CRIT! ' : '') + '-' + dmg, isCrit ? '#ffe81f' : '#ffffff', isCrit);
   }
 
@@ -194,7 +243,7 @@ window.HD_SPRITES = (() => {
     } else if (vfxType === 'sentryDeploy') {
       spawnParticles(SENTRY_X, SENTRY_Y - 26, '#ffe81f', 24, 6.2, 7.0);
       spawnParticles(SENTRY_X, SENTRY_Y - 26, '#22d3ee', 16, 4.8, 5.5);
-      addFloatText(SENTRY_X, SENTRY_Y - 72, valueText, '#ffe81f', true);
+      addFloatText(SENTRY_X, SENTRY_Y - 76, valueText, '#ffe81f', true);
     }
   }
 
@@ -222,11 +271,38 @@ window.HD_SPRITES = (() => {
     addFloatText(HERO_X, HERO_Y - 106, label, dmg > 0 ? '#ef4444' : '#22d3ee', dmg >= 14);
   }
 
-  function triggerSentryFire(dmg, target) {
-    const pt = targetXY(target);
-    effects.push({ type: 'sentryBullets', sx: SENTRY_X + 24, sy: SENTRY_Y - 34, tx: pt.x, ty: pt.y, frames: 9, maxFrames: 9 });
-    spawnParticles(pt.x, pt.y, '#ffe81f', 12, 4.8, 5.5);
-    addFloatText(pt.x, pt.y - 34, `SNT -${dmg}`, '#ffe81f', false);
+  function triggerSentryFire(dmg, target, sentryType, targets) {
+    const sType = sentryType || 'gatling';
+    const list = (targets && targets.length) ? targets : (target ? [target] : []);
+    const pt = targetXY(list[0] || target);
+
+    if (sType === 'autocannon') {
+      shakeFrames = Math.max(shakeFrames, 7);
+      effects.push({ type: 'sentryAc', sx: SENTRY_X + 28, sy: SENTRY_Y - 44, tx: pt.x, ty: pt.y, frames: 11, maxFrames: 11 });
+      effects.push({ type: 'miniBoom', tx: pt.x, ty: pt.y, frames: 13, maxFrames: 13 });
+      spawnParticles(pt.x, pt.y, '#ff8a1e', 16, 6.0, 6.5);
+      addFloatText(pt.x, pt.y - 36, `AC -${dmg}`, '#fbbf24', false);
+    } else if (sType === 'tesla') {
+      const pts = [{ x: SENTRY_X, y: SENTRY_Y - 78 }].concat(list.map(t => targetXY(t)));
+      effects.push({ type: 'arc', pts, frames: 14, maxFrames: 14 });
+      list.forEach((t, idx) => {
+        const tp = targetXY(t);
+        spawnParticles(tp.x, tp.y, '#22d3ee', 12, 5.2, 5.5);
+        addFloatText(tp.x, tp.y - 34 - idx * 12, `TESLA -${dmg}`, '#22d3ee', false);
+      });
+    } else if (sType === 'flame') {
+      effects.push({ type: 'sentryFlame', sx: SENTRY_X + 26, sy: SENTRY_Y - 38, tx: pt.x, ty: pt.y, frames: 15, maxFrames: 15 });
+      list.forEach((t, idx) => {
+        const tp = targetXY(t);
+        spawnParticles(tp.x, tp.y, '#ef4444', 10, 4.6, 6.0);
+        spawnParticles(tp.x, tp.y, '#ffe81f', 7, 4.0, 5.0);
+        addFloatText(tp.x, tp.y - 32 - idx * 12, `FLAME -${dmg}`, '#fb923c', false);
+      });
+    } else {
+      effects.push({ type: 'sentryBullets', sx: SENTRY_X + 24, sy: SENTRY_Y - 34, tx: pt.x, ty: pt.y, frames: 9, maxFrames: 9 });
+      spawnParticles(pt.x, pt.y, '#ffe81f', 12, 4.8, 5.5);
+      addFloatText(pt.x, pt.y - 34, `GAT -${dmg}`, '#ffe81f', false);
+    }
   }
 
   function triggerGuardDogFire(dmg, target) {
@@ -336,6 +412,7 @@ window.HD_SPRITES = (() => {
     if (!ctx) return;
     tick++;
 
+    const PRIO = getArtPriority();
     const planet = state.planet || { id: 'crimsica', bgKey: 'bg_crimsica' };
     ctx.save();
     ctx.imageSmoothingEnabled = true;
@@ -395,143 +472,195 @@ window.HD_SPRITES = (() => {
     }
     ctx.globalAlpha = 1;
 
-    // 2. Carbot Helldiver on Left (Bouncy March Cycle in Adventure, Ready Stance in Combat)
+    // 2. Build Art-Priority Sorted Draw Queue for ALL Battlefield Units!
+    const drawQueue = [];
+
+    // Shared Helldiver animation state (so Hero + Equipped Weapon stay 100% locked!)
     const skinKey = (state.skin && state.skin.spriteKey) ? state.skin.spriteKey : 'helldiver';
     const hdImg = imgs[skinKey] || imgs.helldiver;
     const isMarching = marchFrames > 0;
     const hop = isMarching ? Math.abs(Math.sin(tick * 0.36)) * 12 : Math.abs(Math.sin(tick * 0.08)) * 2;
     const hdSx = 1 + (isMarching ? Math.cos(tick * 0.36) * 0.06 : Math.sin(tick * 0.1) * 0.02) + (playerRecoil > 0 ? 0.06 : 0);
     const hdSy = 1 - (isMarching ? Math.cos(tick * 0.36) * 0.06 : Math.sin(tick * 0.1) * 0.025) - (playerRecoil > 0 ? 0.05 : 0);
-    const hdRecoilX = playerRecoil > 0 ? -playerRecoil * 1.6 : 0;
+    const curRecoil = playerRecoil;
+    const hdRecoilX = curRecoil > 0 ? -curRecoil * 1.6 : 0;
     if (playerRecoil > 0) playerRecoil--;
+    const curHurt = playerHurt;
+    if (playerHurt > 0) playerHurt--;
 
     const hdH = 112;
     const hdW = hdImg && hdImg.naturalHeight ? Math.round(hdH * (hdImg.naturalWidth / hdImg.naturalHeight)) : 112;
     const hdCx = HERO_X + hdRecoilX;
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-    ctx.beginPath();
-    ctx.ellipse(hdCx, HERO_Y + 2, hdW * 0.36, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (hdImg && hdImg.complete && hdImg.naturalWidth > 0) {
-      drawSquashSprite(hdImg, hdCx, HERO_Y - hop, hdW, hdH, hdSx, hdSy, playerHurt > 0 && playerHurt % 2 === 0);
-    }
-    if (playerHurt > 0) playerHurt--;
-
-    // Energy Shield Bubble
-    if (state.shield > 0) {
-      ctx.save();
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 3.5;
-      ctx.fillStyle = `rgba(34, 211, 238, ${0.18 + Math.sin(tick * 0.14) * 0.05})`;
-      ctx.beginPath();
-      ctx.ellipse(hdCx, HERO_Y - hdH * 0.48 - hop, hdW * 0.56, hdH * 0.54, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Hero HP Bar right below feet
-    const hbw = 96;
-    drawRoundedBar(Math.round(HERO_X - hbw / 2), HERO_Y + 12, hbw, 10, state.hp / Math.max(1, state.maxHp), '#34d399', state.shield / Math.max(1, state.maxHp));
-    ctx.font = '900 13px "Arial Black", "Impact", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.strokeStyle = '#07090e';
-    ctx.lineWidth = 3.5;
-    const heroHpStr = `${state.hp}` + (state.shield > 0 ? ` +${state.shield}` : '');
-    ctx.strokeText(heroHpStr, HERO_X, HERO_Y + 36);
-    ctx.fillStyle = state.shield > 0 ? '#67e8f9' : '#ffffff';
-    ctx.fillText(heroHpStr, HERO_X, HERO_Y + 36);
-
-    // 2.3 Draw Hovering Guard Dog Rover above Helldiver's shoulder (HD Carbot Sprite)
-    if (state && state.guardDog) {
-      const gd = state.guardDog;
-      if (gd.fireFrames > 0) gd.fireFrames--;
-      const gx = HERO_X - 28 - (gd.fireFrames > 4 ? 3 : 0);
-      const gy = HERO_Y - 122 + Math.sin(tick * 0.14) * 5;
-      const gdImg = imgs.ally_rover;
-      const gdH = 44;
-      const gdW = gdImg && gdImg.naturalHeight ? Math.round(gdH * (gdImg.naturalWidth / gdImg.naturalHeight)) : 56;
-      if (gdImg && gdImg.complete && gdImg.naturalWidth > 0) {
-        const gSx = 1 + (gd.fireFrames > 4 ? 0.08 : Math.sin(tick * 0.18) * 0.02);
-        const gSy = 1 - (gd.fireFrames > 4 ? 0.06 : Math.sin(tick * 0.18) * 0.02);
-        drawSquashSprite(gdImg, gx, gy + gdH * 0.45, gdW, gdH, gSx, gSy, gd.fireFrames > 7);
-        if (gd.fireFrames > 5) {
-          drawStarburst(gx + gdW * 0.36, gy + 8, 9, 4, 5, '#22d3ee', '#07090e');
-        }
-      } else {
-        ctx.save();
-        ctx.translate(gx, gy);
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = '#07090e';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(-16, -9, 32, 18, 8);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.font = '900 9px "Arial Black", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = '#07090e';
-      ctx.lineWidth = 2.8;
-      const gLbl = `ROVER L${gd.level}`;
-      ctx.strokeText(gLbl, gx, gy - gdH * 0.56);
-      ctx.fillStyle = '#22d3ee';
-      ctx.fillText(gLbl, gx, gy - gdH * 0.56);
-    }
-
-    // 2.4 Draw Rescued SEAF Soldier Squad marching behind Helldiver (HD Carbot Sprite)
+    // [Priority 10] Rescued SEAF Soldier Squad marching behind Helldiver
     if (state && state.seafSquad && state.seafSquad.hp > 0) {
-      const sq = state.seafSquad;
-      if (sq.fireFrames > 0) sq.fireFrames--;
-      if (sq.hurtFrames > 0) sq.hurtFrames--;
-      const cnt = Math.min(3, Math.max(1, sq.count));
-      const seafImg = imgs.ally_seaf;
-      const seafH = 68;
-      const seafW = seafImg && seafImg.naturalHeight ? Math.round(seafH * (seafImg.naturalWidth / seafImg.naturalHeight)) : 56;
-      for (let i = cnt - 1; i >= 0; i--) {
-        const fx = HERO_X - 56 - i * 26 - (sq.fireFrames > 5 ? 3 : 0);
-        const fHop = marchFrames > 0 ? Math.abs(Math.sin(tick * 0.35 + i * 1.1)) * 7 : Math.abs(Math.sin(tick * 0.09 + i)) * 1.5;
-        const fy = HERO_Y - fHop;
-        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      drawQueue.push({
+        priority: PRIO.seaf || 10,
+        y: HERO_Y - 2,
+        draw: () => {
+          const sq = state.seafSquad;
+          if (sq.fireFrames > 0) sq.fireFrames--;
+          if (sq.hurtFrames > 0) sq.hurtFrames--;
+          const cnt = Math.min(3, Math.max(1, sq.count));
+          const seafImg = imgs.ally_seaf;
+          const seafH = 68;
+          const seafW = seafImg && seafImg.naturalHeight ? Math.round(seafH * (seafImg.naturalWidth / seafImg.naturalHeight)) : 56;
+          for (let i = cnt - 1; i >= 0; i--) {
+            const fx = HERO_X - 56 - i * 26 - (sq.fireFrames > 5 ? 3 : 0);
+            const fHop = marchFrames > 0 ? Math.abs(Math.sin(tick * 0.35 + i * 1.1)) * 7 : Math.abs(Math.sin(tick * 0.09 + i)) * 1.5;
+            const fy = HERO_Y - fHop;
+            ctx.fillStyle = 'rgba(0,0,0,0.34)';
+            ctx.beginPath();
+            ctx.ellipse(fx, HERO_Y + 2, 16, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (seafImg && seafImg.complete && seafImg.naturalWidth > 0) {
+              const sSx = 1 + (marchFrames > 0 ? Math.cos(tick * 0.35 + i) * 0.05 : 0) + (sq.fireFrames > 5 ? 0.06 : 0);
+              const sSy = 1 - (marchFrames > 0 ? Math.cos(tick * 0.35 + i) * 0.05 : 0) - (sq.fireFrames > 5 ? 0.05 : 0);
+              drawSquashSprite(seafImg, fx, fy, seafW, seafH, sSx, sSy, sq.hurtFrames > 0 && sq.hurtFrames % 2 === 0);
+              if (sq.fireFrames > 5) {
+                drawStarburst(fx + seafW * 0.46, fy - seafH * 0.42, 9, 3.5, 5, '#ffe81f', '#07090e');
+              }
+            } else {
+              ctx.save();
+              ctx.translate(fx, fy);
+              ctx.fillStyle = (sq.hurtFrames > 0 && sq.hurtFrames % 2 === 0) ? '#ffffff' : '#3b82f6';
+              ctx.strokeStyle = '#07090e';
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.roundRect(-9, -30, 18, 22, 5);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          const barCx = HERO_X - 56 - (cnt - 1) * 13;
+          drawRoundedBar(barCx - 24, HERO_Y + 10, 48, 6, sq.hp / Math.max(1, sq.maxHp), '#60a5fa');
+          ctx.font = '900 9px "Arial Black", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#07090e';
+          ctx.lineWidth = 2.8;
+          ctx.strokeText(`SEAF×${cnt}`, barCx, HERO_Y + 27);
+          ctx.fillStyle = '#93c5fd';
+          ctx.fillText(`SEAF×${cnt}`, barCx, HERO_Y + 27);
+        }
+      });
+    }
+
+    // [Priority 20] Hovering Guard Dog Rover above Helldiver's shoulder
+    if (state && state.guardDog) {
+      drawQueue.push({
+        priority: PRIO.rover || 20,
+        y: HERO_Y - 120,
+        draw: () => {
+          const gd = state.guardDog;
+          if (gd.fireFrames > 0) gd.fireFrames--;
+          const gx = HERO_X - 28 - (gd.fireFrames > 4 ? 3 : 0);
+          const gy = HERO_Y - 122 + Math.sin(tick * 0.14) * 5;
+          const gdImg = imgs.ally_rover;
+          const gdH = 44;
+          const gdW = gdImg && gdImg.naturalHeight ? Math.round(gdH * (gdImg.naturalWidth / gdImg.naturalHeight)) : 56;
+          if (gdImg && gdImg.complete && gdImg.naturalWidth > 0) {
+            const gSx = 1 + (gd.fireFrames > 4 ? 0.08 : Math.sin(tick * 0.18) * 0.02);
+            const gSy = 1 - (gd.fireFrames > 4 ? 0.06 : Math.sin(tick * 0.18) * 0.02);
+            drawSquashSprite(gdImg, gx, gy + gdH * 0.45, gdW, gdH, gSx, gSy, gd.fireFrames > 7);
+            if (gd.fireFrames > 5) {
+              drawStarburst(gx + gdW * 0.36, gy + 8, 9, 4, 5, '#22d3ee', '#07090e');
+            }
+          } else {
+            ctx.save();
+            ctx.translate(gx, gy);
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#07090e';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-16, -9, 32, 18, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.font = '900 9px "Arial Black", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#07090e';
+          ctx.lineWidth = 2.8;
+          const gLbl = `ROVER L${gd.level}`;
+          ctx.strokeText(gLbl, gx, gy - gdH * 0.56);
+          ctx.fillStyle = '#22d3ee';
+          ctx.fillText(gLbl, gx, gy - gdH * 0.56);
+        }
+      });
+    }
+
+    // [Priority 30] Carbot Helldiver Body + HP Bar
+    drawQueue.push({
+      priority: PRIO.helldiver || 30,
+      y: HERO_Y,
+      draw: () => {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
         ctx.beginPath();
-        ctx.ellipse(fx, HERO_Y + 2, 16, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(hdCx, HERO_Y + 2, hdW * 0.36, 9, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        if (seafImg && seafImg.complete && seafImg.naturalWidth > 0) {
-          const sSx = 1 + (marchFrames > 0 ? Math.cos(tick * 0.35 + i) * 0.05 : 0) + (sq.fireFrames > 5 ? 0.06 : 0);
-          const sSy = 1 - (marchFrames > 0 ? Math.cos(tick * 0.35 + i) * 0.05 : 0) - (sq.fireFrames > 5 ? 0.05 : 0);
-          drawSquashSprite(seafImg, fx, fy, seafW, seafH, sSx, sSy, sq.hurtFrames > 0 && sq.hurtFrames % 2 === 0);
-          if (sq.fireFrames > 5) {
-            drawStarburst(fx + seafW * 0.46, fy - seafH * 0.42, 9, 3.5, 5, '#ffe81f', '#07090e');
-          }
-        } else {
+        if (hdImg && hdImg.complete && hdImg.naturalWidth > 0) {
+          drawSquashSprite(hdImg, hdCx, HERO_Y - hop, hdW, hdH, hdSx, hdSy, curHurt > 0 && curHurt % 2 === 0);
+        }
+
+        // Hero HP Bar right below feet
+        const hbw = 96;
+        drawRoundedBar(Math.round(HERO_X - hbw / 2), HERO_Y + 12, hbw, 10, state.hp / Math.max(1, state.maxHp), '#34d399', state.shield / Math.max(1, state.maxHp));
+        ctx.font = '900 13px "Arial Black", "Impact", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#07090e';
+        ctx.lineWidth = 3.5;
+        const heroHpStr = `${state.hp}` + (state.shield > 0 ? ` +${state.shield}` : '');
+        ctx.strokeText(heroHpStr, HERO_X, HERO_Y + 36);
+        ctx.fillStyle = state.shield > 0 ? '#67e8f9' : '#ffffff';
+        ctx.fillText(heroHpStr, HERO_X, HERO_Y + 36);
+      }
+    });
+
+    // [Priority 35] Helldiver Equipped Primary Weapon Art (driven directly by equipped weapon!) + Energy Shield Bubble
+    drawQueue.push({
+      priority: PRIO.helldiver_weapon || 35,
+      y: HERO_Y + 1,
+      draw: () => {
+        const wpId = (state.weapon && state.weapon.id) ? state.weapon.id : 'liberator';
+        lastWeaponId = wpId;
+        const wpCfg = WEAPON_ART_CFG[wpId] || WEAPON_ART_CFG.liberator;
+        const wpKey = (state.weapon && state.weapon.spriteKey) || wpCfg.key;
+        const wpImg = imgs[wpKey];
+        if (wpImg && wpImg.complete && wpImg.naturalWidth > 0) {
+          const wW = wpCfg.w;
+          const wH = Math.round(wW * (wpImg.naturalHeight / wpImg.naturalWidth));
+          const wx = hdCx + wpCfg.ox - (curRecoil > 0 ? curRecoil * 0.9 : 0);
+          const wy = HERO_Y - hop + wpCfg.oy + (isMarching ? Math.sin(tick * 0.36) * 2.5 : 0);
+          const tilt = curRecoil > 0 ? -0.14 * (curRecoil / 10) : (isMarching ? Math.sin(tick * 0.36) * 0.06 : 0);
           ctx.save();
-          ctx.translate(fx, fy);
-          ctx.fillStyle = (sq.hurtFrames > 0 && sq.hurtFrames % 2 === 0) ? '#ffffff' : '#3b82f6';
-          ctx.strokeStyle = '#07090e';
-          ctx.lineWidth = 2.6;
+          ctx.translate(Math.round(wx), Math.round(wy));
+          ctx.rotate(tilt);
+          ctx.drawImage(wpImg, -wW * 0.38, -wH * 0.5, wW, wH);
+          if (curRecoil > 5) {
+            drawStarburst(wW * 0.64, -2, wpId === 'railgun' ? 18 : 13, 5.5, 6, wpCfg.muzzleColor, '#07090e');
+          }
+          ctx.restore();
+        }
+
+        // Energy Shield Bubble wraps cleanly over Helldiver + Weapon
+        if (state.shield > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 3.5;
+          ctx.fillStyle = `rgba(34, 211, 238, ${0.18 + Math.sin(tick * 0.14) * 0.05})`;
           ctx.beginPath();
-          ctx.roundRect(-9, -30, 18, 22, 5);
+          ctx.ellipse(hdCx, HERO_Y - hdH * 0.48 - hop, hdW * 0.58, hdH * 0.54, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
           ctx.restore();
         }
       }
-      const barCx = HERO_X - 56 - (cnt - 1) * 13;
-      drawRoundedBar(barCx - 24, HERO_Y + 10, 48, 6, sq.hp / Math.max(1, sq.maxHp), '#60a5fa');
-      ctx.font = '900 9px "Arial Black", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = '#07090e';
-      ctx.lineWidth = 2.8;
-      ctx.strokeText(`SEAF×${cnt}`, barCx, HERO_Y + 27);
-      ctx.fillStyle = '#93c5fd';
-      ctx.fillText(`SEAF×${cnt}`, barCx, HERO_Y + 27);
-    }
+    });
 
-    // 2.5 Draw Deployed Gatling Sentry Unit (HD Carbot Sprite — Stationary, scrolls off-left on march)
+    // [Priority 40] Deployed Sentry Unit (Supports all 4 Sentry Types + Departing Scroll)
     let activeSnt = (state && state.sentry && state.sentry.hp > 0) ? state.sentry : null;
     let departing = false;
     if (!activeSnt && state && state.departingSentry) {
@@ -544,190 +673,210 @@ window.HD_SPRITES = (() => {
       }
     }
     if (activeSnt) {
-      const snt = activeSnt;
-      const sx = SENTRY_X + (departing ? snt.offsetX : -(snt.fireFrames > 0 ? 4 : 0));
-      const sy = SENTRY_Y;
-      if (snt.fireFrames > 0) snt.fireFrames--;
-      if (snt.hurtFrames > 0) snt.hurtFrames--;
+      drawQueue.push({
+        priority: PRIO.sentry || 40,
+        y: SENTRY_Y,
+        draw: () => {
+          const snt = activeSnt;
+          const sType = snt.sentryType || 'gatling';
+          const sCfg = SENTRY_ART_CFG[sType] || SENTRY_ART_CFG.gatling;
+          const sx = SENTRY_X + (departing ? snt.offsetX : -(snt.fireFrames > 0 && sType !== 'tesla' ? 4 : 0));
+          const sy = SENTRY_Y;
+          if (snt.fireFrames > 0) snt.fireFrames--;
+          if (snt.hurtFrames > 0) snt.hurtFrames--;
 
-      const sntImg = imgs.ally_sentry;
-      const sntH = 74;
-      const sntW = sntImg && sntImg.naturalHeight ? Math.round(sntH * (sntImg.naturalWidth / sntImg.naturalHeight)) : 72;
+          const sntImg = imgs[snt.spriteKey || sCfg.key] || imgs.ally_sentry;
+          const sntH = sCfg.h;
+          const sntW = sntImg && sntImg.naturalHeight ? Math.round(sntH * (sntImg.naturalWidth / sntImg.naturalHeight)) : 72;
 
-      ctx.fillStyle = 'rgba(0,0,0,0.42)';
-      ctx.beginPath();
-      ctx.ellipse(sx, sy + 2, sntW * 0.42, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,0.42)';
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 2, sntW * 0.42, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-      if (sntImg && sntImg.complete && sntImg.naturalWidth > 0) {
-        const tSx = 1 + (snt.fireFrames > 0 ? 0.07 : Math.sin(tick * 0.12) * 0.015);
-        const tSy = 1 - (snt.fireFrames > 0 ? 0.05 : Math.sin(tick * 0.12) * 0.015);
-        drawSquashSprite(sntImg, sx, sy, sntW, sntH, tSx, tSy, snt.hurtFrames > 0 && snt.hurtFrames % 2 === 0);
-        if (snt.fireFrames > 5) {
-          drawStarburst(sx + sntW * 0.48, sy - sntH * 0.50, 14, 5.5, 6, '#ffe81f', '#07090e');
+          if (sntImg && sntImg.complete && sntImg.naturalWidth > 0) {
+            const tSx = 1 + (snt.fireFrames > 0 ? 0.07 : Math.sin(tick * 0.12) * 0.015);
+            const tSy = 1 - (snt.fireFrames > 0 ? 0.05 : Math.sin(tick * 0.12) * 0.015);
+            drawSquashSprite(sntImg, sx, sy, sntW, sntH, tSx, tSy, snt.hurtFrames > 0 && snt.hurtFrames % 2 === 0);
+            if (snt.fireFrames > 5) {
+              const fxX = sType === 'tesla' ? sx : sx + sntW * 0.46;
+              const fxY = sy - sntH * sCfg.muzzleY;
+              drawStarburst(fxX, fxY, sType === 'autocannon' ? 18 : 14, 5.5, 6, sCfg.flashColor, '#07090e');
+            }
+          } else {
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.fillStyle = sCfg.flashColor;
+            ctx.strokeStyle = '#07090e';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-16, -42, 30, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          drawRoundedBar(sx - 28, sy + 9, 56, 7, snt.hp / Math.max(1, snt.maxHp), sCfg.labelColor);
+          ctx.font = '900 10px "Arial Black", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#07090e';
+          ctx.lineWidth = 3;
+          const sLbl = `${snt.tag || 'SNT'} ${snt.hp}`;
+          ctx.strokeText(sLbl, sx, sy + 28);
+          ctx.fillStyle = sCfg.labelColor;
+          ctx.fillText(sLbl, sx, sy + 28);
         }
-      } else {
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.fillStyle = '#ffe81f';
-        ctx.strokeStyle = '#07090e';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(-16, -42, 30, 22, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      drawRoundedBar(sx - 28, sy + 9, 56, 7, snt.hp / Math.max(1, snt.maxHp), '#22d3ee');
-      ctx.font = '900 10px "Arial Black", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = '#07090e';
-      ctx.lineWidth = 3;
-      const sLbl = `${snt.hp}  S${snt.spd}`;
-      ctx.strokeText(sLbl, sx, sy + 28);
-      ctx.fillStyle = '#22d3ee';
-      ctx.fillText(sLbl, sx, sy + 28);
+      });
     }
 
-    // 3. Adventure Prop (HD Carbot Supply Drop Pod) OR Advancing Enemy Squad on Right
+    // [Priority 45] Adventure Supply Drop Pod OR [Priority 50/55/60] Advancing Enemy Squad
     const allEnemies = state.enemies || [];
     const alive = allEnemies.filter(e => e.hp > 0);
 
     if (state.phase === 'adventure' && state.activeEvent) {
-      const px = 395, py = HERO_Y;
-      const pulse = Math.sin(tick * 0.14) * 3;
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
-      ctx.beginPath();
-      ctx.ellipse(px, py + 2, 36, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
+      drawQueue.push({
+        priority: PRIO.prop || 45,
+        y: HERO_Y,
+        draw: () => {
+          const px = 395, py = HERO_Y;
+          const pulse = Math.sin(tick * 0.14) * 3;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+          ctx.beginPath();
+          ctx.ellipse(px, py + 2, 36, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-      // Golden orbital extraction/supply light beam
-      ctx.fillStyle = `rgba(255, 232, 31, ${0.14 + Math.sin(tick * 0.16) * 0.05})`;
-      ctx.fillRect(px - 16, 0, 32, py - 24);
+          ctx.fillStyle = `rgba(255, 232, 31, ${0.14 + Math.sin(tick * 0.16) * 0.05})`;
+          ctx.fillRect(px - 16, 0, 32, py - 24);
 
-      const podImg = imgs.prop_pod;
-      const podH = 92;
-      const podW = podImg && podImg.naturalHeight ? Math.round(podH * (podImg.naturalWidth / podImg.naturalHeight)) : 74;
-      if (podImg && podImg.complete && podImg.naturalWidth > 0) {
-        drawSquashSprite(podImg, px, py + pulse * 0.25, podW, podH, 1 + Math.sin(tick * 0.12) * 0.02, 1 - Math.sin(tick * 0.12) * 0.02, false);
-      } else {
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = '#07090e';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.roundRect(px - 24, py - 56 + pulse * 0.4, 48, 48, 8);
-        ctx.fill();
-        ctx.stroke();
-      }
+          const podImg = imgs.prop_pod;
+          const podH = 92;
+          const podW = podImg && podImg.naturalHeight ? Math.round(podH * (podImg.naturalWidth / podImg.naturalHeight)) : 74;
+          if (podImg && podImg.complete && podImg.naturalWidth > 0) {
+            drawSquashSprite(podImg, px, py + pulse * 0.25, podW, podH, 1 + Math.sin(tick * 0.12) * 0.02, 1 - Math.sin(tick * 0.12) * 0.02, false);
+          } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#07090e';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.roundRect(px - 24, py - 56 + pulse * 0.4, 48, 48, 8);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+      });
     } else if (alive.length > 0) {
-      const positioned = alive.map(e => {
+      alive.forEach(e => {
         const pos = getEnemyPos(e, allEnemies);
         e._vx = pos.x;
         e._vy = pos.y;
-        return { e, pos };
-      }).sort((a, b) => a.pos.y - b.pos.y);
-
-      positioned.forEach(({ e, pos }) => {
         const cfg = ENEMY_SPRITE_CFG[e.sprite] || ENEMY_SPRITE_CFG.bug_scavenger;
-        const eImg = imgs[cfg.key];
-        const phase = tick * 0.14 + e.uid * 1.7;
-        const eHop = Math.abs(Math.sin(phase)) * 6;
-        const eSx = 1 + Math.cos(phase * 2) * 0.03 + (e.hurtFrames > 0 ? 0.1 : 0);
-        const eSy = 1 - Math.cos(phase * 2) * 0.035 - (e.hurtFrames > 0 ? 0.09 : 0);
-        const lungeX = e.lungeFrames > 0 ? -Math.sin((e.lungeFrames / 14) * Math.PI) * 56 : 0;
-        if (e.lungeFrames > 0) e.lungeFrames--;
+        const tierKey = e.isBoss ? 'enemy_boss' : (e.isElite ? 'enemy_heavy' : (cfg.tier || 'enemy_normal'));
+        drawQueue.push({
+          priority: PRIO[tierKey] || 50,
+          y: pos.y,
+          draw: () => {
+            const eImg = imgs[cfg.key];
+            const phase = tick * 0.14 + e.uid * 1.7;
+            const eHop = Math.abs(Math.sin(phase)) * 6;
+            const eSx = 1 + Math.cos(phase * 2) * 0.03 + (e.hurtFrames > 0 ? 0.1 : 0);
+            const eSy = 1 - Math.cos(phase * 2) * 0.035 - (e.hurtFrames > 0 ? 0.09 : 0);
+            const lungeX = e.lungeFrames > 0 ? -Math.sin((e.lungeFrames / 14) * Math.PI) * 56 : 0;
+            if (e.lungeFrames > 0) e.lungeFrames--;
 
-        const eH = cfg.h;
-        const eW = eImg && eImg.naturalHeight ? Math.round(eH * (eImg.naturalWidth / eImg.naturalHeight)) : eH;
-        const eCx = pos.x + lungeX;
-        const eBottom = pos.y;
+            const eH = cfg.h;
+            const eW = eImg && eImg.naturalHeight ? Math.round(eH * (eImg.naturalWidth / eImg.naturalHeight)) : eH;
+            const eCx = pos.x + lungeX;
+            const eBottom = pos.y;
 
-        if (cfg.glow) {
-          ctx.fillStyle = cfg.glow;
-          ctx.beginPath();
-          ctx.ellipse(eCx, eBottom + 2, eW * 0.42, 12, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
+            if (cfg.glow) {
+              ctx.fillStyle = cfg.glow;
+              ctx.beginPath();
+              ctx.ellipse(eCx, eBottom + 2, eW * 0.42, 12, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
 
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-        ctx.beginPath();
-        ctx.ellipse(eCx, eBottom + 2, eW * 0.34, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+            ctx.beginPath();
+            ctx.ellipse(eCx, eBottom + 2, eW * 0.34, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-        // Pulsing Crimson Aura when CHARGING SUPER ATTACK!
-        if (e.charging) {
-          const pulse = 0.55 + Math.sin(tick * 0.32) * 0.35;
-          ctx.save();
-          ctx.strokeStyle = `rgba(239, 68, 68, ${pulse})`;
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.ellipse(eCx, eBottom - eH * 0.45, eW * 0.48, eH * 0.48, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+            if (e.charging) {
+              const pulse = 0.55 + Math.sin(tick * 0.32) * 0.35;
+              ctx.save();
+              ctx.strokeStyle = `rgba(239, 68, 68, ${pulse})`;
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.ellipse(eCx, eBottom - eH * 0.45, eW * 0.48, eH * 0.48, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
 
-        if (eImg && eImg.complete && eImg.naturalWidth > 0) {
-          ctx.save();
-          if (e.cloaked) ctx.globalAlpha = 0.40;
-          drawSquashSprite(eImg, eCx, eBottom - eHop, eW, eH, eSx, eSy, e.hurtFrames > 0 && e.hurtFrames % 2 === 0);
-          ctx.restore();
-        }
-        if (e.hurtFrames > 0) e.hurtFrames--;
+            if (eImg && eImg.complete && eImg.naturalWidth > 0) {
+              ctx.save();
+              if (e.cloaked) ctx.globalAlpha = 0.40;
+              drawSquashSprite(eImg, eCx, eBottom - eHop, eW, eH, eSx, eSy, e.hurtFrames > 0 && e.hurtFrames % 2 === 0);
+              ctx.restore();
+            }
+            if (e.hurtFrames > 0) e.hurtFrames--;
 
-        // Energy Aegis Shield translucent dome
-        if (e.shield > 0) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
-          ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.ellipse(eCx, eBottom - eH * 0.48, eW * 0.46, eH * 0.50, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
+            if (e.shield > 0) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
+              ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.ellipse(eCx, eBottom - eH * 0.48, eW * 0.46, eH * 0.50, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
 
-        const bw = e.isBoss ? 104 : 68;
-        if (e.maxShield > 0 && e.shield > 0) {
-          drawRoundedBar(Math.round(eCx - bw / 2), eBottom + 2, bw, 6, e.shield / Math.max(1, e.maxShield), '#22d3ee');
-        }
-        drawRoundedBar(Math.round(eCx - bw / 2), eBottom + 10, bw, 9, e.hp / Math.max(1, e.maxHp), e.isBoss ? '#ffe81f' : '#ef4444');
-        ctx.font = '900 12px "Arial Black", "Impact", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.strokeStyle = '#07090e';
-        ctx.lineWidth = 3.5;
-        const eTxt = `${e.hp}  S${e.spd || 70}`;
-        ctx.strokeText(eTxt, eCx, eBottom + 32);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(eTxt, eCx, eBottom + 32);
+            const bw = e.isBoss ? 104 : 68;
+            if (e.maxShield > 0 && e.shield > 0) {
+              drawRoundedBar(Math.round(eCx - bw / 2), eBottom + 2, bw, 6, e.shield / Math.max(1, e.maxShield), '#22d3ee');
+            }
+            drawRoundedBar(Math.round(eCx - bw / 2), eBottom + 10, bw, 9, e.hp / Math.max(1, e.maxHp), e.isBoss ? '#ffe81f' : '#ef4444');
+            ctx.font = '900 12px "Arial Black", "Impact", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#07090e';
+            ctx.lineWidth = 3.5;
+            const eTxt = `${e.hp}  S${e.spd || 70}`;
+            ctx.strokeText(eTxt, eCx, eBottom + 32);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(eTxt, eCx, eBottom + 32);
 
-        const tags = [];
-        if (e.charging) tags.push({ txt: '⚠ CHARGING!', col: '#ef4444' });
-        else if (e.stunned) tags.push({ txt: 'STUNNED', col: '#ffe81f' });
-        else if (e.cloaked) tags.push({ txt: 'CLOAKED', col: '#c084fc' });
-        else if (e.enraged) tags.push({ txt: 'ENRAGED!', col: '#fb923c' });
-        else if (e.armor > 0 && !e.armorBroken) tags.push({ txt: 'ARMOR', col: '#cbd5e1' });
-        if (e.burn > 0) tags.push({ txt: 'BURN ' + e.burn, col: '#34d399' });
-        tags.forEach((tg, ti) => {
-          ctx.font = '900 10px "Arial Black", sans-serif';
-          const ty = eBottom - eH - 6 - ti * 13;
-          ctx.strokeText(tg.txt, eCx, ty);
-          ctx.fillStyle = tg.col;
-          ctx.fillText(tg.txt, eCx, ty);
+            const tags = [];
+            if (e.charging) tags.push({ txt: '⚠ CHARGING!', col: '#ef4444' });
+            else if (e.stunned) tags.push({ txt: 'STUNNED', col: '#ffe81f' });
+            else if (e.cloaked) tags.push({ txt: 'CLOAKED', col: '#c084fc' });
+            else if (e.enraged) tags.push({ txt: 'ENRAGED!', col: '#fb923c' });
+            else if (e.armor > 0 && !e.armorBroken) tags.push({ txt: 'ARMOR', col: '#cbd5e1' });
+            if (e.burn > 0) tags.push({ txt: 'BURN ' + e.burn, col: '#34d399' });
+            tags.forEach((tg, ti) => {
+              ctx.font = '900 10px "Arial Black", sans-serif';
+              const ty = eBottom - eH - 6 - ti * 13;
+              ctx.strokeText(tg.txt, eCx, ty);
+              ctx.fillStyle = tg.col;
+              ctx.fillText(tg.txt, eCx, ty);
+            });
+          }
         });
       });
     }
 
-    // 4. Horizontal Carbot Combat VFX
-    const mx = HERO_X + 46;
-    const my = HERO_Y - 52;
+    // Execute sorted Art Priority queue!
+    drawQueue.sort((a, b) => (a.priority - b.priority) || (a.y - b.y));
+    drawQueue.forEach(item => item.draw());
+
+    // 4. Horizontal Carbot Combat VFX (Always above unit sprites!)
+    const mx = HERO_X + 56;
+    const my = HERO_Y - 50;
     for (let i = effects.length - 1; i >= 0; i--) {
       const fx = effects[i];
       const t = fx.frames / fx.maxFrames;
 
       if (fx.type === 'dogLaser') {
-        const a = fx.frames / fx.maxFrames;
+        const a = t;
         ctx.save();
         ctx.strokeStyle = `rgba(34, 211, 238, ${a * 0.55})`;
         ctx.lineWidth = 9 * a;
@@ -740,11 +889,51 @@ window.HD_SPRITES = (() => {
         ctx.lineWidth = 3 * a;
         ctx.stroke();
         ctx.restore();
-        fx.frames--;
-        if (fx.frames <= 0) effects.splice(i, 1);
-        continue;
-      }
-      if (fx.type === 'sentryBullets') {
+      } else if (fx.type === 'railBeam') {
+        ctx.save();
+        ctx.strokeStyle = `rgba(244, 63, 94, ${t * 0.72})`;
+        ctx.lineWidth = 14 * t + 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(fx.sx, fx.sy);
+        ctx.lineTo(fx.tx, fx.ty);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${t})`;
+        ctx.lineWidth = 4.5 * t + 1;
+        ctx.stroke();
+        ctx.restore();
+      } else if (fx.type === 'plasmaBolt') {
+        const prog = 1 - t;
+        const bx = fx.sx + prog * (fx.tx - fx.sx);
+        const by = fx.sy + prog * (fx.ty - fx.sy);
+        ctx.save();
+        ctx.fillStyle = '#22d3ee';
+        ctx.strokeStyle = '#07090e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (fx.type === 'breakerSpread') {
+        const prog = 1 - t;
+        [-14, 0, 14].forEach(offY => {
+          const bx = fx.sx + prog * (fx.tx - fx.sx);
+          const by = fx.sy + prog * (fx.ty + offY - fx.sy);
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.fillStyle = '#ff8a1e';
+          ctx.strokeStyle = '#07090e';
+          ctx.lineWidth = 2;
+          ctx.fillRect(-10, -3, 20, 6);
+          ctx.strokeRect(-10, -3, 20, 6);
+          ctx.restore();
+        });
+      } else if (fx.type === 'sentryBullets') {
         const prog = 1 - t;
         const bx = fx.sx + prog * (fx.tx - fx.sx);
         const by = fx.sy + prog * (fx.ty - fx.sy);
@@ -755,6 +944,54 @@ window.HD_SPRITES = (() => {
         ctx.lineWidth = 2;
         ctx.fillRect(-14, -3, 28, 6);
         ctx.strokeRect(-14, -3, 28, 6);
+        ctx.restore();
+      } else if (fx.type === 'sentryAc') {
+        const prog = 1 - t;
+        const bx = fx.sx + prog * (fx.tx - fx.sx);
+        const by = fx.sy + prog * (fx.ty - fx.sy);
+        const ang = Math.atan2(fx.ty - fx.sy, fx.tx - fx.sx);
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#ff8a1e';
+        ctx.strokeStyle = '#07090e';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(-20, -6, 40, 12);
+        ctx.strokeRect(-20, -6, 40, 12);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-12, -2.5, 24, 5);
+        ctx.restore();
+      } else if (fx.type === 'sentryFlame') {
+        const ang = Math.atan2(fx.ty - fx.sy, fx.tx - fx.sx);
+        const dist = Math.min(230, Math.hypot(fx.tx - fx.sx, fx.ty - fx.sy));
+        ctx.save();
+        ctx.translate(fx.sx, fx.sy);
+        ctx.rotate(ang);
+        ctx.globalAlpha = Math.min(0.92, t + 0.15);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.lineTo(dist, -34 * (1 - t * 0.3));
+        ctx.lineTo(dist, 34 * (1 - t * 0.3));
+        ctx.lineTo(0, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.moveTo(0, -4);
+        ctx.lineTo(dist * 0.78, -20);
+        ctx.lineTo(dist * 0.78, 20);
+        ctx.lineTo(0, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffe81f';
+        ctx.beginPath();
+        ctx.moveTo(0, -2);
+        ctx.lineTo(dist * 0.45, -10);
+        ctx.lineTo(dist * 0.45, 10);
+        ctx.lineTo(0, 2);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
       } else if (fx.type === 'bullets' || fx.type === 'autocannon') {
         drawStarburst(mx, my, fx.type === 'autocannon' ? 20 : 14, 6, 6, '#ffe81f', '#07090e');
@@ -782,7 +1019,6 @@ window.HD_SPRITES = (() => {
         ctx.translate(bx, by);
         ctx.rotate(ang);
         if (fx.isBot) {
-          // Crimson Automaton laser bolt
           const bw2 = fx.isBoss ? 42 : 28;
           const bh2 = fx.isBoss ? 11 : 7;
           ctx.fillStyle = '#ef4444';
@@ -793,7 +1029,6 @@ window.HD_SPRITES = (() => {
           ctx.fillStyle = '#fecaca';
           ctx.fillRect(-bw2 / 2 + 3, -bh2 / 4, bw2 - 6, bh2 / 2);
         } else {
-          // Neon Terminid acid glob
           const rad = fx.isBoss ? 14 : 9;
           ctx.fillStyle = '#84cc16';
           ctx.strokeStyle = '#07090e';
@@ -862,7 +1097,7 @@ window.HD_SPRITES = (() => {
     for (let i = shells.length - 1; i >= 0; i--) {
       const sh = shells[i];
       sh.x += sh.vx; sh.y += sh.vy; sh.vy += 0.32; sh.life--;
-      ctx.fillStyle = '#ffe81f';
+      ctx.fillStyle = sh.color || '#ffe81f';
       ctx.strokeStyle = '#07090e';
       ctx.lineWidth = 1.5;
       ctx.fillRect(Math.round(sh.x), Math.round(sh.y), 6, 4);

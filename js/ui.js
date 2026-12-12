@@ -549,7 +549,7 @@ window.HD_UI = (() => {
       const eq = tabCfg.eq(item.id);
       const tile = document.createElement('div');
       tile.className = 'inv-tile' + (eq ? ' equipped' : '') + (!owned ? ' locked' : '') + (selectedArmoryItem === item.id ? ' selected' : '');
-      const visual = armoryTab === 'skins' && assets[item.spriteKey]
+      const visual = (item.spriteKey && assets[item.spriteKey])
         ? `<img class="inv-tile-sprite" src="${assets[item.spriteKey]}" alt="${item.name}" />`
         : ico(item.icon, item.color, 28);
       const gLv = ['weapons', 'armors', 'capes'].includes(armoryTab) ? window.HD_ENGINE.getGearLevel(item.id) : 0;
@@ -581,7 +581,7 @@ window.HD_UI = (() => {
     } else if (armoryTab === 'capes') {
       metaLine = sel.bonusText;
     } else {
-      metaLine = `POWER ${sel.power}  CHARGE ${sel.maxCharge}`;
+      metaLine = `PWR ${sel.power} · CHG ${sel.maxCharge}` + (sel.desc ? ` | ${sel.desc}` : '');
     }
 
     const btnLabel = armoryTab === 'stratagems'
@@ -932,8 +932,9 @@ window.HD_UI = (() => {
   function playCombatEvents(events) {
     events.forEach(ev => {
       if (ev.type === 'playerFire') {
-        window.HD_AUDIO.playShoot(ev.isCrit);
-        window.HD_SPRITES.triggerPlayerFire(ev.dmg, ev.isCrit, ev.target);
+        if (ev.weaponId === 'railgun' || ev.weaponId === 'scorcher') window.HD_AUDIO.playLaser();
+        else window.HD_AUDIO.playShoot(ev.isCrit);
+        window.HD_SPRITES.triggerPlayerFire(ev.dmg, ev.isCrit, ev.target, ev.weaponId);
       } else if (ev.type === 'skill') {
         if (ev.skillId === 'cluster') window.HD_AUDIO.playExplosion();
         else if (ev.skillId === 'arc') window.HD_AUDIO.playLaser();
@@ -959,8 +960,10 @@ window.HD_UI = (() => {
         window.HD_AUDIO.playEnemyHit();
         window.HD_SPRITES.triggerSeafHit(ev.dmg, ev.wiped, ev.attackers);
       } else if (ev.type === 'sentryFire') {
-        window.HD_AUDIO.playShoot(false);
-        window.HD_SPRITES.triggerSentryFire(ev.dmg, ev.target);
+        if (ev.sentryType === 'tesla') window.HD_AUDIO.playLaser();
+        else if (ev.sentryType === 'autocannon') window.HD_AUDIO.playExplosion();
+        else window.HD_AUDIO.playShoot(false);
+        window.HD_SPRITES.triggerSentryFire(ev.dmg, ev.target, ev.sentryType, ev.targets);
       } else if (ev.type === 'sentryHit') {
         if (ev.destroyed) window.HD_AUDIO.playExplosion();
         else window.HD_AUDIO.playEnemyHit();

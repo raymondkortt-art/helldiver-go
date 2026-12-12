@@ -1,5 +1,5 @@
-// Helldiver Go! v0.9.14 — Offline-First Service Worker
-const CACHE_NAME = 'helldiver-go-v0.9.18';
+// Helldiver Go! v0.9.19 — Offline-First Service Worker
+const CACHE_NAME = 'helldiver-go-v0.9.19';
 
 const PRECACHE_URLS = [
   './',
@@ -16,6 +16,13 @@ const PRECACHE_URLS = [
   './assets/ally_seaf.webp',
   './assets/ally_rover.webp',
   './assets/ally_sentry.webp',
+  './assets/sentry_ac.webp',
+  './assets/sentry_tesla.webp',
+  './assets/sentry_flame.webp',
+  './assets/wp_liberator.webp',
+  './assets/wp_breaker.webp',
+  './assets/wp_scorcher.webp',
+  './assets/wp_railgun.webp',
   './assets/bug_heavy.webp',
   './assets/bot_heavy.webp',
   './assets/boss_strider.webp',
