@@ -64,10 +64,6 @@ window.HD_ENGINE = (() => {
     merged.boxes = Object.assign({ std: 0, super: 0 }, merged.boxes || {});
     merged.pity = Object.assign({ std: 0, super: 0 }, merged.pity || {});
     merged.totalCratesOpened = merged.totalCratesOpened || 0;
-    if (!merged.patrolLastClaim) merged.patrolLastClaim = Date.now() - 45 * 60 * 1000;
-    merged.quickPatrolDate = merged.quickPatrolDate || '';
-    merged.loginStreak = merged.loginStreak || 0;
-    merged.lastCheckinDate = merged.lastCheckinDate || '';
     merged.winStreak = merged.winStreak || 0;
     merged.autoMarch = !!merged.autoMarch;
     merged.slotLevels = Object.assign({ weapon: 0, armor: 0, cape: 0, booster: 0 }, merged.slotLevels || {});
@@ -1195,7 +1191,7 @@ window.HD_ENGINE = (() => {
       `Play free: https://raymondkortt-art.github.io/helldiver-go/`
     ].join('\n');
   }
-  // ==================== v0.9.25 RETENTION: AFK ORBITAL PATROL, 7-DAY CHECK-IN & ROULETTE ====================
+  // ==================== v0.9.25 RETENTION: AUTO-MARCH & ROULETTE ====================
   function getHighestUnlockedStage() {
     const stages = window.HD_DATA.STAGES || [];
     let best = stages[0];
@@ -1211,104 +1207,7 @@ window.HD_ENGINE = (() => {
     return save.autoMarch;
   }
 
-  function calcPatrolRewardsForMinutes(mins) {
-    const tier = Math.max(1, (save.clearedStages ? save.clearedStages.length : 0) + 1);
-    const hrs = mins / 60;
-    const req = Math.floor((28 + tier * 14) * hrs);
-    const common = Math.floor((3 + tier * 1.6) * hrs);
-    const rare = tier >= 3 ? Math.floor((1.1 + (tier - 2) * 0.55) * hrs) : 0;
-    const superSmp = tier >= 6 ? Math.floor((0.45 + (tier - 5) * 0.25) * hrs) : 0;
-    const stdBox = Math.floor(hrs / 2);
-    return { req, common, rare, superSmp, stdBox, tier };
-  }
 
-  function getPatrolStatus() {
-    const now = Date.now();
-    const last = save.patrolLastClaim || (now - 45 * 60 * 1000);
-    const elapsedMs = Math.max(0, now - last);
-    const maxMs = 12 * 3600 * 1000;
-    const clampedMs = Math.min(maxMs, elapsedMs);
-    const mins = Math.floor(clampedMs / 60000);
-    const rewards = calcPatrolRewardsForMinutes(mins);
-    const canClaim = mins >= 5 && (rewards.req > 0 || rewards.common > 0 || rewards.stdBox > 0);
-    const today = getTodayKey();
-    const quickAvailable = save.quickPatrolDate !== today;
-    const quickRewards = calcPatrolRewardsForMinutes(120);
-    return {
-      elapsedMs: clampedMs,
-      maxMs,
-      mins,
-      pct: Math.min(100, Math.round((clampedMs / maxMs) * 100)),
-      rewards,
-      canClaim,
-      quickAvailable,
-      quickRewards
-    };
-  }
-
-  function claimPatrol() {
-    const st = getPatrolStatus();
-    if (!st.canClaim) return null;
-    const r = st.rewards;
-    save.req += r.req;
-    save.samples += r.common;
-    save.samplesRare = (save.samplesRare || 0) + r.rare;
-    save.samplesSuper = (save.samplesSuper || 0) + r.superSmp;
-    save.boxes = save.boxes || { std: 0, super: 0 };
-    save.boxes.std = (save.boxes.std || 0) + r.stdBox;
-    save.patrolLastClaim = Date.now();
-    persist();
-    return r;
-  }
-
-  function claimQuickPatrol() {
-    const today = getTodayKey();
-    if (save.quickPatrolDate === today) return null;
-    const r = calcPatrolRewardsForMinutes(120);
-    save.req += r.req;
-    save.samples += r.common;
-    save.samplesRare = (save.samplesRare || 0) + r.rare;
-    save.samplesSuper = (save.samplesSuper || 0) + r.superSmp;
-    save.boxes = save.boxes || { std: 0, super: 0 };
-    save.boxes.std = (save.boxes.std || 0) + r.stdBox;
-    save.quickPatrolDate = today;
-    persist();
-    return r;
-  }
-
-  function getCheckinStatus() {
-    const today = getTodayKey();
-    const claimedToday = save.lastCheckinDate === today;
-    const streak = Math.max(0, Math.min(7, save.loginStreak || 0));
-    const nextDayIdx = claimedToday ? Math.max(0, streak - 1) : (streak >= 7 ? 0 : streak);
-    return {
-      today,
-      claimedToday,
-      canClaim: !claimedToday,
-      streak,
-      nextDayIdx,
-      rewards: window.HD_DATA.CHECKIN_REWARDS || []
-    };
-  }
-
-  function claimCheckin() {
-    const st = getCheckinStatus();
-    if (!st.canClaim || st.rewards.length === 0) return null;
-    const idx = st.streak >= 7 ? 0 : st.streak;
-    const rw = st.rewards[idx];
-    if (!rw) return null;
-    save.req += rw.req || 0;
-    save.samples += rw.smp || 0;
-    save.samplesRare = (save.samplesRare || 0) + (rw.rare || 0);
-    save.samplesSuper = (save.samplesSuper || 0) + (rw.sup || 0);
-    save.boxes = save.boxes || { std: 0, super: 0 };
-    save.boxes.std = (save.boxes.std || 0) + (rw.stdBox || 0);
-    save.boxes.super = (save.boxes.super || 0) + (rw.supBox || 0);
-    save.loginStreak = idx + 1;
-    save.lastCheckinDate = st.today;
-    persist();
-    return rw;
-  }
 
   function spinOrbitalRoulette() {
     if (!run || run.ended) return null;
@@ -2866,7 +2765,7 @@ window.HD_ENGINE = (() => {
     setStratMode, toggleSpeed, getDifficulty, setDifficulty, selectStage, isStageUnlocked, isStageCleared,
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
-    getHighestUnlockedStage, toggleAutoMarch, getPatrolStatus, claimPatrol, claimQuickPatrol, getCheckinStatus, claimCheckin, spinOrbitalRoulette,
+    getHighestUnlockedStage, toggleAutoMarch, spinOrbitalRoulette,
     startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist
   };

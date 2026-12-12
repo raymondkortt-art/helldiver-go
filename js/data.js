@@ -867,17 +867,6 @@ window.HD_DATA = {
       desc: 'SUPREME APEX: +15% ALL STATS (ATK/HP/DEF/SPD) & start every expedition with 1 FREE Skill Draft!' }
   ],
 
-  // 7-Day Super Earth Enlistment Check-In Rewards
-  CHECKIN_REWARDS: [
-    { day: 1, title: 'DROP POD KIT',      icon: '📦', label: '📦×2 Crates',               req: 80,  smp: 0,  rare: 0,  sup: 0, stdBox: 2, supBox: 0 },
-    { day: 2, title: 'REQ STIPEND',       icon: '⚡', label: '⚡250 + 🟢×20',              req: 250, smp: 20, rare: 0,  sup: 0, stdBox: 0, supBox: 0 },
-    { day: 3, title: 'SUPER ARMORY',      icon: '🎁', label: '🎁×1 Super Crate',           req: 0,   smp: 0,  rare: 0,  sup: 0, stdBox: 0, supBox: 1 },
-    { day: 4, title: 'RARE EXTRACTION',   icon: '🟠', label: '🟠×12 Rare Samples',         req: 150, smp: 0,  rare: 12, sup: 0, stdBox: 0, supBox: 0 },
-    { day: 5, title: 'ORBITAL RESUPPLY',  icon: '📦', label: '📦×3 + ⚡400 REQ',           req: 400, smp: 0,  rare: 0,  sup: 0, stdBox: 3, supBox: 0 },
-    { day: 6, title: 'SUPER SAMPLES',     icon: '🟣', label: '🟣×4 Super Samples',         req: 200, smp: 0,  rare: 6,  sup: 4, stdBox: 0, supBox: 0 },
-    { day: 7, title: 'DEMOCRACY JACKPOT', icon: '👑', label: '🎁×2 Super + ⚡500 + 🟣×4',  req: 500, smp: 30, rare: 8,  sup: 4, stdBox: 0, supBox: 2 }
-  ],
-
   // In-Run Orbital Drop Roulette Prizes (6 high-dopamine slots)
   ROULETTE_PRIZES: [
     { id: 'r_supbox',  icon: '🎁', label: 'SUPER CRATE ×1',    short: '🎁 SUPER',  color: '#ffe81f', tier: 'JACKPOT', desc: 'Permanent Super Armory Crate secured!' },

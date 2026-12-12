@@ -278,65 +278,7 @@ window.HD_UI = (() => {
       });
     }
 
-    // Patrol Modal Bindings
-    if ($('btn-patrol')) {
-      $('btn-patrol').addEventListener('click', () => {
-        window.HD_AUDIO.playClick();
-        renderPatrolModal();
-        $('modal-patrol').classList.add('open');
-      });
-    }
-    if ($('btn-patrol-close')) {
-      $('btn-patrol-close').addEventListener('click', () => {
-        window.HD_AUDIO.playClick();
-        $('modal-patrol').classList.remove('open');
-      });
-    }
-    if ($('btn-patrol-claim')) {
-      $('btn-patrol-claim').addEventListener('click', () => {
-        const r = window.HD_ENGINE.claimPatrol();
-        if (!r) return;
-        window.HD_AUDIO.playVictory();
-        updateHeader();
-        renderHub();
-        renderPatrolModal();
-      });
-    }
-    if ($('btn-patrol-quick')) {
-      $('btn-patrol-quick').addEventListener('click', () => {
-        const r = window.HD_ENGINE.claimQuickPatrol();
-        if (!r) return;
-        window.HD_AUDIO.playVictory();
-        updateHeader();
-        renderHub();
-        renderPatrolModal();
-      });
-    }
 
-    // 7-Day Check-In Modal Bindings
-    if ($('btn-checkin')) {
-      $('btn-checkin').addEventListener('click', () => {
-        window.HD_AUDIO.playClick();
-        renderCheckinModal();
-        $('modal-checkin').classList.add('open');
-      });
-    }
-    if ($('btn-checkin-close')) {
-      $('btn-checkin-close').addEventListener('click', () => {
-        window.HD_AUDIO.playClick();
-        $('modal-checkin').classList.remove('open');
-      });
-    }
-    if ($('btn-checkin-claim')) {
-      $('btn-checkin-claim').addEventListener('click', () => {
-        const rw = window.HD_ENGINE.claimCheckin();
-        if (!rw) return;
-        window.HD_AUDIO.playVictory();
-        updateHeader();
-        renderHub();
-        renderCheckinModal();
-      });
-    }
 
     // Auto-March Toggle Binding
     if ($('btn-auto-march')) {
@@ -578,54 +520,7 @@ window.HD_UI = (() => {
     if ($('modal-gacha')) $('modal-gacha').classList.remove('open');
   }
 
-  function renderPatrolModal() {
-    const st = window.HD_ENGINE.getPatrolStatus();
-    const h = Math.floor(st.mins / 60);
-    const m = st.mins % 60;
-    if ($('patrol-elapsed-lbl')) $('patrol-elapsed-lbl').textContent = `${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m / 12h 00m`;
-    if ($('patrol-tier-lbl')) $('patrol-tier-lbl').textContent = `SECTOR TIER ${st.rewards.tier}`;
-    if ($('patrol-bar-fill')) $('patrol-bar-fill').style.width = `${st.pct}%`;
-    const r = st.rewards;
-    const cards = [
-      { v: `+${r.req}`, l: '⚡ REQ' },
-      { v: `+${r.common}`, l: '🟢 COMMON' },
-      { v: r.stdBox > 0 ? `+${r.stdBox}` : (st.mins < 120 ? `${120 - st.mins}m` : '+0'), l: '📦 CRATE' }
-    ];
-    if (r.rare > 0) cards.push({ v: `+${r.rare}`, l: '🟠 RARE' });
-    if (r.superSmp > 0) cards.push({ v: `+${r.superSmp}`, l: '🟣 SUPER' });
-    if ($('patrol-loot-grid')) {
-      $('patrol-loot-grid').innerHTML = cards.map(c => `<div class="patrol-loot-card"><div class="patrol-loot-val">${c.v}</div><div class="patrol-loot-lbl">${c.l}</div></div>`).join('');
-    }
-    if ($('btn-patrol-claim')) {
-      $('btn-patrol-claim').disabled = !st.canClaim;
-      $('btn-patrol-claim').textContent = st.canClaim ? 'CLAIM PATROL LOOT' : 'PATROLLING... (5M MIN)';
-    }
-    if ($('btn-patrol-quick')) {
-      $('btn-patrol-quick').disabled = !st.quickAvailable;
-      $('btn-patrol-quick').textContent = st.quickAvailable
-        ? `⚡ QUICK PATROL (+2H: ⚡${st.quickRewards.req} · 🟢${st.quickRewards.common} · 📦1)`
-        : '✓ QUICK PATROL CLAIMED TODAY';
-    }
-  }
 
-  function renderCheckinModal() {
-    const st = window.HD_ENGINE.getCheckinStatus();
-    if ($('checkin-grid')) {
-      $('checkin-grid').innerHTML = st.rewards.map((rw, idx) => {
-        const isClaimed = idx < st.streak;
-        const isToday = st.canClaim && idx === st.nextDayIdx;
-        const cls = 'checkin-card' + (idx === 6 ? ' day7' : '') + (isClaimed ? ' claimed' : '') + (isToday ? ' today' : '');
-        if (idx === 6) {
-          return `<div class="${cls}"><div><div class="checkin-day">DAY 7 · GRAND DROP</div><div class="checkin-lbl">${rw.label}</div></div><div class="checkin-ico">${rw.icon}</div>${isClaimed ? '<span class="checkin-done-tag">✓</span>' : ''}</div>`;
-        }
-        return `<div class="${cls}"><div class="checkin-day">DAY ${rw.day}</div><div class="checkin-ico">${rw.icon}</div><div class="checkin-lbl">${rw.label}</div>${isClaimed ? '<span class="checkin-done-tag">✓</span>' : ''}</div>`;
-      }).join('');
-    }
-    if ($('btn-checkin-claim')) {
-      $('btn-checkin-claim').disabled = !st.canClaim;
-      $('btn-checkin-claim').textContent = st.canClaim ? `CLAIM DAY ${st.nextDayIdx + 1} DROP!` : '✓ CHECKED IN TODAY';
-    }
-  }
 
   function openRouletteModal() {
     stopAutoMarch();
@@ -882,10 +777,6 @@ window.HD_UI = (() => {
       depBtn.classList.remove('locked-jump');
       depBtn.innerHTML = ico('orbital', '#0a0c10', 19) + ` <span>${gMode === 'endless' ? 'DROP ∞ ENDLESS' : (gMode === 'daily' ? 'DROP DAILY OP' : 'DROP IN')}</span>`;
     }
-    const pSt = window.HD_ENGINE.getPatrolStatus();
-    if ($('patrol-dot')) $('patrol-dot').style.display = (pSt.canClaim || pSt.quickAvailable) ? 'block' : 'none';
-    const cSt = window.HD_ENGINE.getCheckinStatus();
-    if ($('checkin-dot')) $('checkin-dot').style.display = cSt.canClaim ? 'block' : 'none';
     if ($('hub-streak-pill')) {
       const ws = s.winStreak || 0;
       if (ws > 0) {

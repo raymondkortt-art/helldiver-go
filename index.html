@@ -51,10 +51,6 @@
             <div id="hub-cp-pill" class="cp-badge">CP <strong>0</strong></div>
             <div id="hub-streak-pill" class="streak-pill" style="display:none;">🔥×1</div>
           </div>
-          <div class="hub-quick-actions">
-            <button id="btn-patrol" class="hub-act-btn patrol" title="Orbital Patrol AFK Loot">🛰️ PATROL<span id="patrol-dot" class="notif-dot" style="display:none;"></span></button>
-            <button id="btn-checkin" class="hub-act-btn checkin" title="7-Day Enlistment Rewards">📅 7-DAY<span id="checkin-dot" class="notif-dot" style="display:none;"></span></button>
-          </div>
         </div>
 
         <!-- 3 Game Modes: 8-Stage Campaign | Endless Defense | Worldwide Daily Op -->
@@ -360,50 +356,6 @@
       </div>
     </div>
 
-    <!-- MODAL: ORBITAL PATROL (AFK OFFLINE SUPPLY) -->
-    <div id="modal-patrol" class="modal-backdrop">
-      <div class="modal-box saves-modal-box">
-        <div class="modal-hazard"></div>
-        <div class="modal-body">
-          <div class="saves-modal-head">
-            <div class="modal-title">🛰️ ORBITAL PATROL</div>
-            <button id="btn-patrol-close" class="hw-icon-btn" title="Close">✕</button>
-          </div>
-          <div id="patrol-sub" class="modal-sub">Super Destroyer patrols automatically while you're offline (max 12h).</div>
-          <div class="patrol-timer-box">
-            <div class="patrol-timer-row">
-              <span id="patrol-elapsed-lbl" class="patrol-elapsed">00h 45m / 12h 00m</span>
-              <span id="patrol-tier-lbl" class="patrol-tier">SECTOR TIER 1</span>
-            </div>
-            <div class="patrol-bar-bg"><div id="patrol-bar-fill" class="patrol-bar-fill" style="width:10%"></div></div>
-          </div>
-          <div id="patrol-loot-grid" class="patrol-loot-grid"></div>
-          <div class="modal-actions">
-            <button id="btn-patrol-claim" class="hw-btn">CLAIM PATROL</button>
-          </div>
-          <button id="btn-patrol-quick" class="hw-btn sm secondary quick-patrol-btn">⚡ QUICK PATROL (+2H INSTANT · FREE 1/DAY)</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL: 7-DAY SUPER EARTH ENLISTMENT CHECK-IN -->
-    <div id="modal-checkin" class="modal-backdrop">
-      <div class="modal-box saves-modal-box">
-        <div class="modal-hazard"></div>
-        <div class="modal-body">
-          <div class="saves-modal-head">
-            <div class="modal-title">📅 7-DAY MAJOR ORDER</div>
-            <button id="btn-checkin-close" class="hw-icon-btn" title="Close">✕</button>
-          </div>
-          <div id="checkin-sub" class="modal-sub">Check in daily for free Supply Crates, Super Samples & REQ!</div>
-          <div id="checkin-grid" class="checkin-grid"></div>
-          <div class="modal-actions">
-            <button id="btn-checkin-claim" class="hw-btn">CLAIM TODAY'S DROP</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- MODAL: IN-RUN ORBITAL DROP ROULETTE -->
     <div id="modal-roulette" class="modal-backdrop">
       <div class="modal-box gacha-modal-box">
@@ -432,7 +384,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.25 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.26 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -461,7 +413,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.25';
+      window.HD_APP_VERSION = 'v0.9.26';
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -490,7 +442,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.25 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.25 · OFFLINE MODE ✓');
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.26 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.26 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }
