@@ -219,6 +219,38 @@ window.HD_UI = (() => {
       window.HD_ENGINE.setStratMode('tap');
       renderBattle();
     });
+    const battleCanvas = $('battle-canvas');
+    if (battleCanvas) {
+      battleCanvas.addEventListener('click', ev => {
+        const run = window.HD_ENGINE.getRun();
+        if (!run || run.ended || run.phase !== 'combat') return;
+        const hit = window.HD_SPRITES.hitTestEnemy(ev.clientX, ev.clientY, run);
+        if (!hit) return;
+        const locked = window.HD_ENGINE.setLockedTarget(hit.uid);
+        if (locked) {
+          if (window.HD_AUDIO.playTargetLock) window.HD_AUDIO.playTargetLock();
+          window.HD_SPRITES.triggerTargetLockPing(locked);
+        } else {
+          window.HD_AUDIO.playClick();
+        }
+        renderBattle();
+      });
+    }
+    if ($('btn-target-lock')) {
+      $('btn-target-lock').addEventListener('click', () => {
+        const run = window.HD_ENGINE.getRun();
+        if (!run || run.ended || run.phase !== 'combat') return;
+        const locked = window.HD_ENGINE.cycleLockedTarget();
+        if (locked) {
+          if (window.HD_AUDIO.playTargetLock) window.HD_AUDIO.playTargetLock();
+          window.HD_SPRITES.triggerTargetLockPing(locked);
+        } else {
+          window.HD_AUDIO.playClick();
+        }
+        renderBattle();
+      });
+    }
+
     $('btn-speed').addEventListener('click', () => {
       window.HD_AUDIO.playClick();
       window.HD_ENGINE.toggleSpeed();
@@ -1148,6 +1180,27 @@ window.HD_UI = (() => {
         $('combo-badge').textContent = `COMBO ×${run.combo} (+${bonusPct}%)`;
       } else {
         $('combo-badge').style.display = 'none';
+      }
+    }
+    const lockBtn = $('btn-target-lock');
+    const lockBadge = $('target-lock-badge');
+    const lockedTgt = inCombat ? window.HD_ENGINE.getLockedTarget() : null;
+    if (lockBtn) {
+      lockBtn.style.display = (inCombat && alive.length > 0) ? 'inline-flex' : 'none';
+      lockBtn.classList.toggle('locked', !!lockedTgt);
+      lockBtn.textContent = lockedTgt ? 'LOCKED' : 'LOCK';
+    }
+    if (lockBadge) {
+      if (inCombat && lockedTgt) {
+        lockBadge.style.display = 'inline-flex';
+        lockBadge.className = 'target-lock-badge active';
+        lockBadge.textContent = `LOCK: ${lockedTgt.name.toUpperCase()}`;
+      } else if (inCombat && alive.length > 1) {
+        lockBadge.style.display = 'inline-flex';
+        lockBadge.className = 'target-lock-badge hint';
+        lockBadge.textContent = 'TAP ENEMY TO LOCK';
+      } else {
+        lockBadge.style.display = 'none';
       }
     }
     const trBar = $('enemy-traits-bar');

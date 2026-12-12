@@ -170,6 +170,40 @@ window.HD_SPRITES = (() => {
     return { x: 380, y: 210 };
   }
 
+  function hitTestEnemy(clientX, clientY, state) {
+    if (!canvas || !state || state.phase !== 'combat' || !state.enemies) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+    const lx = ((clientX - rect.left) / rect.width) * W;
+    const ly = ((clientY - rect.top) / rect.height) * H;
+    const alive = state.enemies.filter(e => e.hp > 0);
+    let best = null;
+    let bestDist = Infinity;
+    alive.forEach(e => {
+      const cx = typeof e._vx === 'number' ? e._vx : getEnemyPos(e, alive).x;
+      const cy = (typeof e._vy === 'number' ? e._vy : getEnemyPos(e, alive).y) - (e.isBoss ? 64 : 46);
+      const rx = e.isBoss ? 76 : 58;
+      const ry = e.isBoss ? 86 : 68;
+      const dx = lx - cx;
+      const dy = ly - cy;
+      if (Math.abs(dx) <= rx && Math.abs(dy) <= ry) {
+        const d = dx * dx + dy * dy;
+        if (d < bestDist) {
+          bestDist = d;
+          best = e;
+        }
+      }
+    });
+    return best;
+  }
+
+  function triggerTargetLockPing(enemy) {
+    if (!enemy) return;
+    const pt = targetXY(enemy);
+    spawnShockwave(pt.x, pt.y, enemy.isBoss ? 74 : 54, '#ffe81f', 16);
+    addFloatText(pt.x, pt.y - 44, 'LOCKED!', '#ffe81f', false);
+  }
+
   function spawnParticles(x, y, color, count, speed = 5.2, sizeMax = 6.5) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -1350,6 +1384,64 @@ window.HD_SPRITES = (() => {
       if (bossBanner.frame <= 0) bossBanner = null;
     }
 
+    // 5e. Manual Target-Lock Reticle Overlay
+    if (state && state.phase === 'combat' && state.lockedTargetUid != null && state.enemies) {
+      const locked = state.enemies.find(e => e.uid === state.lockedTargetUid && e.hp > 0);
+      if (locked) {
+        const pt = targetXY(locked);
+        const rad = locked.isBoss ? 46 : 33;
+        const pulse = 1 + Math.sin(tick * 0.22) * 0.06;
+        const r = rad * pulse;
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+
+        // Rotating dashed outer lock ring
+        ctx.save();
+        ctx.rotate(tick * 0.045);
+        ctx.strokeStyle = 'rgba(255, 232, 31, 0.92)';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([9, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4 Crimson-Gold Tactical Corner Brackets
+        const b = r + 5;
+        const arm = 10;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-b, -b + arm); ctx.lineTo(-b, -b); ctx.lineTo(-b + arm, -b);
+        ctx.moveTo(b - arm, -b);  ctx.lineTo(b, -b);  ctx.lineTo(b, -b + arm);
+        ctx.moveTo(-b, b - arm);  ctx.lineTo(-b, b);  ctx.lineTo(-b + arm, b);
+        ctx.moveTo(b - arm, b);   ctx.lineTo(b, b);   ctx.lineTo(b, b - arm);
+        ctx.stroke();
+
+        // Center crosshair pips
+        ctx.strokeStyle = '#ffe81f';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-8, 0); ctx.lineTo(-3, 0);
+        ctx.moveTo(3, 0);  ctx.lineTo(8, 0);
+        ctx.moveTo(0, -8); ctx.lineTo(0, -3);
+        ctx.moveTo(0, 3);  ctx.lineTo(0, 8);
+        ctx.stroke();
+
+        // Crisp [LOCKED] tag
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+        ctx.strokeStyle = '#ffe81f';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-30, -b - 18, 60, 14);
+        ctx.strokeRect(-30, -b - 18, 60, 14);
+        ctx.font = '900 9px "Arial Black", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffe81f';
+        ctx.fillText('LOCKED', 0, -b - 8);
+        ctx.restore();
+      }
+    }
+
     // 6. Bold Floating Damage Popups
     ctx.textAlign = 'center';
     for (let i = floatTexts.length - 1; i >= 0; i--) {
@@ -1370,7 +1462,7 @@ window.HD_SPRITES = (() => {
   }
 
   return {
-    init, render, triggerMarch, triggerHellpodDrop, triggerSupplyDrop, triggerEventOutcome, triggerBossEntrance,
+    init, render, hitTestEnemy, triggerTargetLockPing, triggerMarch, triggerHellpodDrop, triggerSupplyDrop, triggerEventOutcome, triggerBossEntrance,
     triggerPlayerFire, triggerDieSkillVfx, triggerBurnTick,
     triggerStratagemVfx, triggerEnemyAttack, triggerSentryFire, triggerSentryHit, triggerGuardDogFire, triggerSeafFire, triggerSeafHit
   };

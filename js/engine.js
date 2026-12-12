@@ -203,6 +203,7 @@ window.HD_ENGINE = (() => {
         waveIdx: run.waveIdx,
         waveDef: run.waveDef,
         enemies: run.enemies,
+        lockedTargetUid: run.lockedTargetUid ?? null,
         sentry: run.sentry,
         seafSquad: run.seafSquad,
         guardDog: run.guardDog,
@@ -289,6 +290,7 @@ window.HD_ENGINE = (() => {
       run.waveIdx = typeof snap.waveIdx === 'number' ? snap.waveIdx : -1;
       run.waveDef = snap.waveDef || null;
       run.enemies = Array.isArray(snap.enemies) ? snap.enemies : [];
+      run.lockedTargetUid = snap.lockedTargetUid ?? null;
       run.sentry = snap.sentry || null;
       run.seafSquad = snap.seafSquad || null;
       run.guardDog = snap.guardDog || null;
@@ -763,6 +765,56 @@ window.HD_ENGINE = (() => {
     return run.enemies.filter(e => e.hp > 0).sort((a, b) => a.laneX - b.laneX);
   }
 
+  function getLockedTarget() {
+    if (!run || run.lockedTargetUid == null) return null;
+    const found = run.enemies.find(e => e.uid === run.lockedTargetUid && e.hp > 0);
+    if (!found) {
+      run.lockedTargetUid = null;
+      return null;
+    }
+    return found;
+  }
+
+  function getPrimaryTarget() {
+    const locked = getLockedTarget();
+    if (locked) return locked;
+    const alive = livingEnemies();
+    return alive[0] || null;
+  }
+
+  function setLockedTarget(uid) {
+    if (!run || run.phase !== 'combat') return null;
+    if (uid == null || run.lockedTargetUid === uid) {
+      run.lockedTargetUid = null;
+      saveRunSnapshot();
+      return null;
+    }
+    const found = run.enemies.find(e => e.uid === uid && e.hp > 0);
+    if (!found) {
+      run.lockedTargetUid = null;
+      return null;
+    }
+    run.lockedTargetUid = found.uid;
+    saveRunSnapshot();
+    return found;
+  }
+
+  function cycleLockedTarget() {
+    if (!run || run.phase !== 'combat') return null;
+    const alive = livingEnemies();
+    if (alive.length === 0) { run.lockedTargetUid = null; return null; }
+    if (alive.length === 1) {
+      run.lockedTargetUid = run.lockedTargetUid === alive[0].uid ? null : alive[0].uid;
+      saveRunSnapshot();
+      return getLockedTarget();
+    }
+    const curIdx = alive.findIndex(e => e.uid === run.lockedTargetUid);
+    const nextIdx = (curIdx + 1) % alive.length;
+    run.lockedTargetUid = alive[nextIdx].uid;
+    saveRunSnapshot();
+    return alive[nextIdx];
+  }
+
   // ==================== START STAGE RUN (1 STAGE = 1 LEVEL) ====================
   function startRun(stageId, modeOpt) {
     const mode = modeOpt || getGameMode();
@@ -850,6 +902,7 @@ window.HD_ENGINE = (() => {
       waveIdx: -1,
       waveDef: null,
       enemies: [],
+      lockedTargetUid: null,
       activeEvent: null,
       stratagems,
       earnedReq: 0,
@@ -1233,6 +1286,7 @@ window.HD_ENGINE = (() => {
     run.diveCd = 0;
     if (run.startWaveRage > 0) run.rage = Math.min(run.rageMax, run.rage + run.startWaveRage);
     run.sentry = null;
+    run.lockedTargetUid = null;
     const bonusWaveShield = (run.runSkills.sk_thorns || 0) * 12 + (hasSynergy('syn_immortal') ? 12 : 0);
     run.shield = Math.max(run.shield, run.startShield) + bonusWaveShield;
     const stHpM = (run.mode === 'endless') ? 1 : (run.stage.stageHpMult || 1);
@@ -1702,7 +1756,7 @@ window.HD_ENGINE = (() => {
 
     // ===== B0. HOVERING GUARD DOG ROVER ACTION (SPD 140+ LASER DRONE) =====
     if (act.kind === 'guardDog' && run.guardDog) {
-      const target = livingEnemies()[0];
+      const target = getPrimaryTarget();
       if (target) {
         const dmg = Math.round(run.guardDog.atk * (0.95 + Math.random() * 0.14));
         const res = damageEnemy(target, dmg, { pierce: true, multiHit: true, trueStrike: true, canInterrupt: true }, events);
@@ -1721,7 +1775,7 @@ window.HD_ENGINE = (() => {
 
     // ===== B1. RESCUED SEAF SQUAD ACTION =====
     if (act.kind === 'seaf' && run.seafSquad && run.seafSquad.hp > 0) {
-      const target = livingEnemies()[0];
+      const target = getPrimaryTarget();
       if (target) {
         const dmg = Math.round(run.seafSquad.atk * run.seafSquad.count * (0.92 + Math.random() * 0.16));
         target.hp = Math.max(0, target.hp - dmg);
@@ -1778,7 +1832,7 @@ window.HD_ENGINE = (() => {
     const doubleLv = run.runSkills.sk_double || 0;
     const shots = (doubleLv > 0 && Math.random() < Math.min(0.85, doubleLv * 0.30)) ? 2 : 1;
     for (let s = 0; s < shots; s++) {
-      const target = livingEnemies()[0];
+      const target = getPrimaryTarget();
       if (!target) break;
       const canCrit = target.shield <= 0;
       const isCrit = canCrit && (Math.random() < run.critChance);
@@ -1800,7 +1854,7 @@ window.HD_ENGINE = (() => {
       }
       // SYNERGY: BULLETSTORM (Autocannon + Double Tap)
       if (hasSynergy('syn_barrage') && livingEnemies().length > 0) {
-        const bt = livingEnemies()[0];
+        const bt = getPrimaryTarget();
         const bDmg = Math.round(curAtk * 0.55);
         bt.hp = Math.max(0, bt.hp - bDmg); bt.hurtFrames = 9;
         run.combo += 1;
@@ -1819,7 +1873,7 @@ window.HD_ENGINE = (() => {
 
     run.playerTurnCount = (run.playerTurnCount || 0) + 1;
     if (run.hasOverdrive && run.playerTurnCount % 3 === 0 && livingEnemies().length > 0) {
-      const ot = livingEnemies()[0];
+      const ot = getPrimaryTarget();
       const odDmg = Math.round(curAtk * 1.40 * (run.critMult || 1.75));
       ot.hp = Math.max(0, ot.hp - odDmg); ot.hurtFrames = 12;
       events.push({ type: 'skinSkill', vfx: 'gatling', text: `OVERDRIVE -${odDmg}!`, targets: [ot] });
@@ -1834,7 +1888,7 @@ window.HD_ENGINE = (() => {
 
     // 2. Roguelite Proc Skills (from EXP Level-Ups!)
     if ((run.runSkills.sk_ac || 0) > 0 && livingEnemies().length > 0) {
-      const t = livingEnemies()[0];
+      const t = getPrimaryTarget();
       const dmg = Math.round(curAtk * (0.55 + (run.runSkills.sk_ac - 1) * 0.30));
       t.hp = Math.max(0, t.hp - dmg); t.hurtFrames = 10;
       events.push({ type: 'skill', skillId: 'autocannon', dmg, targets: [t] });
@@ -1846,7 +1900,7 @@ window.HD_ENGINE = (() => {
       events.push({ type: 'skill', skillId: 'cluster', dmg, targets: ts });
     }
     if ((run.runSkills.sk_napalm || 0) > 0 && livingEnemies().length > 0) {
-      const t = livingEnemies()[0];
+      const t = getPrimaryTarget();
       const burnAdd = Math.round((8 + run.runSkills.sk_napalm * 6) * run.skin.burnBonus);
       const dmg = Math.round(curAtk * 0.32);
       t.hp = Math.max(0, t.hp - dmg); t.burn += burnAdd; t.hurtFrames = 9;
@@ -1870,7 +1924,7 @@ window.HD_ENGINE = (() => {
       run.rage = 0;
       const sk = run.skin;
       if (sk.id === 'b01') {
-        const t = livingEnemies()[0];
+        const t = getPrimaryTarget();
         const dmg = Math.round(curAtk * 2.5);
         t.hp = Math.max(0, t.hp - dmg); t.hurtFrames = 12;
         events.push({ type: 'skinSkill', vfx: 'gatling', text: `BARRAGE -${dmg}`, targets: [t] });
@@ -1994,7 +2048,7 @@ window.HD_ENGINE = (() => {
       targets.forEach(e => damageEnemy(e, pwr, { pierce: true, aoe: true, breaksArmor: true, canInterrupt: true }, null));
       text = `${slot.def.short} -${pwr}`;
     } else {
-      const t = livingEnemies()[0];
+      const t = getPrimaryTarget();
       if (t) {
         damageEnemy(t, pwr, { pierce: true, trueStrike: true, breaksArmor: true, canInterrupt: true }, null);
         targets = [t];
@@ -2086,7 +2140,7 @@ window.HD_ENGINE = (() => {
   }
 
   return {
-    getSave, getRun, livingEnemies,
+    getSave, getRun, livingEnemies, getPrimaryTarget, getLockedTarget, setLockedTarget, cycleLockedTarget,
     getSkillRank, getSkillCost, isSkillReqMet, isSkillActive, getEffectiveSkillRank, switchSkillBranch, getTotalSkillRanks, getTotalMaxRanks, getBranchRanks, previewSkillUpgrade, respecSkills, getSpeedInitiatives, canUpgradeSkill, upgradeSkill,
     getActiveSlot, listSaveSlots, switchSaveSlot, resetSaveSlot, exportSaveCode, importSaveCode, hasSavedRun, getSavedRunMeta, resumeSavedRun, clearRunSnapshot, saveRunSnapshot,
     getEquippedSkin, getEquippedWeapon, getEquippedArmor, getEquippedCape, getLoadoutStats, getCombatPower, previewLoadoutWith,
