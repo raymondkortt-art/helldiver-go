@@ -265,6 +265,11 @@ window.HD_ENGINE = (() => {
         draftRerolls: run.draftRerolls,
         runSkills: run.runSkills,
         awakenedSynergies: run.awakenedSynergies || [],
+        eventAtkBonus: run.eventAtkBonus || 0,
+        eventSpdBonus: run.eventSpdBonus || 0,
+        eventStratBonus: run.eventStratBonus || 0,
+        eventCounts: run.eventCounts || {},
+        lastEventId: run.lastEventId || null,
         day: run.day,
         maxDays: run.maxDays,
         phase: run.phase,
@@ -356,6 +361,11 @@ window.HD_ENGINE = (() => {
       run.draftRerolls = typeof snap.draftRerolls === 'number' ? snap.draftRerolls : 1;
       run.runSkills = snap.runSkills || {};
       run.awakenedSynergies = snap.awakenedSynergies || [];
+      run.eventAtkBonus = snap.eventAtkBonus || 0;
+      run.eventSpdBonus = snap.eventSpdBonus || 0;
+      run.eventStratBonus = snap.eventStratBonus || 0;
+      run.eventCounts = snap.eventCounts || {};
+      run.lastEventId = snap.lastEventId || null;
       run.day = snap.day || 0;
       run.maxDays = snap.maxDays || run.stage.days;
       run.phase = snap.phase || 'adventure';
@@ -1225,19 +1235,19 @@ window.HD_ENGINE = (() => {
     if (p.id === 'r_supbox') {
       run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
     } else if (p.id === 'r_atk') {
-      run.atkMult += 0.35;
+      applyEventAtk(0.15);
     } else if (p.id === 'r_stdbox') {
       run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
     } else if (p.id === 'r_aegis') {
-      healPlayer(run.maxHp);
-      run.shield += 60;
+      healPlayer(Math.round(run.maxHp * 0.60));
+      run.shield += 45;
     } else if (p.id === 'r_levelup') {
       run.level += 1;
       run.pendingLevelUps += 1;
       leveled = true;
     } else if (p.id === 'r_loot') {
-      run.earnedReq += 180;
-      run.earnedSamples += 8;
+      run.earnedReq += 120;
+      run.earnedSamples += 5;
     }
     run.pendingRoulette = false;
     run.feed.push({
@@ -1376,6 +1386,11 @@ window.HD_ENGINE = (() => {
       bracing: false,
       draftRerolls: 1,
       awakenedSynergies: [],
+      eventAtkBonus: 0,
+      eventSpdBonus: 0,
+      eventStratBonus: 0,
+      eventCounts: {},
+      lastEventId: null,
 
       maxHp: Math.round(st.maxHp * (mut ? mut.hpMult : 1)),
       hp: Math.round(st.maxHp * (mut ? mut.hpMult : 1)),
@@ -1451,19 +1466,71 @@ window.HD_ENGINE = (() => {
     ) || null;
   }
 
+  const EVENT_ATK_CAP = 0.60;
+  const EVENT_SPD_CAP = 45;
+  const EVENT_STRAT_CAP = 0.45;
+
+  function applyEventAtk(delta) {
+    if (!run || delta <= 0) return { applied: 0, capped: false };
+    const cur = run.eventAtkBonus || 0;
+    const rem = Math.max(0, EVENT_ATK_CAP - cur);
+    const add = Math.min(delta, rem);
+    if (add > 0) {
+      run.atkMult = Number((run.atkMult + add).toFixed(4));
+      run.eventAtkBonus = Number((cur + add).toFixed(4));
+    }
+    if (add < delta) {
+      run.earnedReq += 25;
+      return { applied: add, capped: true };
+    }
+    return { applied: add, capped: false };
+  }
+
+  function applyEventSpd(delta) {
+    if (!run || delta <= 0) return { applied: 0, capped: false };
+    const cur = run.eventSpdBonus || 0;
+    const rem = Math.max(0, EVENT_SPD_CAP - cur);
+    const add = Math.min(delta, rem);
+    if (add > 0) {
+      run.spd += add;
+      run.eventSpdBonus = cur + add;
+    }
+    if (add < delta) {
+      run.earnedReq += 25;
+      return { applied: add, capped: true };
+    }
+    return { applied: add, capped: false };
+  }
+
+  function applyEventStrat(delta) {
+    if (!run || delta <= 0) return { applied: 0, capped: false };
+    const cur = run.eventStratBonus || 0;
+    const rem = Math.max(0, EVENT_STRAT_CAP - cur);
+    const add = Math.min(delta, rem);
+    if (add > 0) {
+      run.stratPower = Number((run.stratPower + add).toFixed(4));
+      run.eventStratBonus = Number((cur + add).toFixed(4));
+    }
+    if (add < delta) {
+      run.earnedReq += 25;
+      return { applied: add, capped: true };
+    }
+    return { applied: add, capped: false };
+  }
+
   function getEffectiveRunAtk() {
     if (!run) return 0;
     const missingPct = Math.max(0, (run.maxHp - run.hp) / Math.max(1, run.maxHp)) * 100;
-    const berserkMult = (run.runSkills.sk_berserk || 0) > 0 ? (1 + missingPct * 0.012 * run.runSkills.sk_berserk) : 1;
-    const comboMult = 1 + Math.min(0.45, (run.combo || 0) * 0.03);
+    const berserkMult = (run.runSkills.sk_berserk || 0) > 0 ? (1 + missingPct * 0.0075 * run.runSkills.sk_berserk) : 1;
+    const comboMult = 1 + Math.min(0.30, (run.combo || 0) * 0.02);
     return Math.round(run.baseAtk * run.atkMult * berserkMult * comboMult);
   }
 
   function getEffectiveRunSpd() {
     if (!run) return 100;
     const missingPct = Math.max(0, (run.maxHp - run.hp) / Math.max(1, run.maxHp)) * 100;
-    const berserkSpd = (run.runSkills.sk_berserk || 0) > 0 ? Math.round(missingPct * run.runSkills.sk_berserk) : 0;
-    return run.spd + berserkSpd;
+    const berserkSpd = (run.runSkills.sk_berserk || 0) > 0 ? Math.round(missingPct * 0.4 * run.runSkills.sk_berserk) : 0;
+    return Math.min(300, run.spd + berserkSpd);
   }
 
   function healPlayer(amount) {
@@ -1502,11 +1569,11 @@ window.HD_ENGINE = (() => {
     run.runSkills[skillId] = (run.runSkills[skillId] || 0) + 1;
     if (run.pendingLevelUps > 0) run.pendingLevelUps -= 1;
 
-    if (skillId === 'sk_atk') run.atkMult += 0.22;
-    else if (skillId === 'sk_strat') { run.stratPower += 0.30; run.chargeMult += 0.20; }
+    if (skillId === 'sk_atk') run.atkMult += 0.15;
+    else if (skillId === 'sk_strat') { run.stratPower += 0.20; run.chargeMult += 0.15; }
     else if (skillId === 'sk_hp') { run.maxHp += 35; healPlayer(45); }
     else if (skillId === 'sk_rage') { run.rageMult += 0.35; }
-    else if (skillId === 'sk_speed') { run.spd += 50; if (run.phase === 'combat') buildRoundQueue(); }
+    else if (skillId === 'sk_speed') { run.spd += 25; if (run.phase === 'combat') buildRoundQueue(); }
     else if (skillId === 'sk_crit_storm') { run.critChance = Math.min(0.95, run.critChance + 0.15); }
     else if (skillId === 'sk_thorns') { run.shield += 12; }
 
@@ -1537,7 +1604,7 @@ window.HD_ENGINE = (() => {
 
   function getSpeedInitiatives(spd) {
     const s = Math.max(10, Math.round(spd || 100));
-    const moves = s >= 150 ? 1 + Math.floor((s - 100) / 50) : 1;
+    const moves = s >= 220 ? 3 : (s >= 150 ? 2 : 1);
     const out = [];
     for (let m = 0; m < moves; m++) {
       out.push(Number((s * Math.pow(0.5, m)).toFixed(1)));
@@ -1604,7 +1671,7 @@ window.HD_ENGINE = (() => {
     // 1. Helldiver actions (uses live Speed including Berserk!)
     const effSpd = getEffectiveRunSpd();
     getSpeedInitiatives(effSpd).forEach((init, idx) => {
-      q.push({ kind: 'player', label: idx === 0 ? 'HD' : `HD×${idx + 1}`, spd: effSpd, initiative: init, isExtraMove: idx > 0, prio: 3 });
+      q.push({ kind: 'player', label: idx === 0 ? 'HD' : `HD×${idx + 1}`, spd: effSpd, initiative: init, isExtraMove: idx > 0, moveIdx: idx, prio: 3 });
     });
     // 2. Hovering Guard Dog Rover actions (untargetable shoulder drone!)
     if (run.guardDog) {
@@ -1902,11 +1969,17 @@ window.HD_ENGINE = (() => {
 
     const expRes = gainExp(12);
     const allEvs = window.HD_DATA.ADVENTURE_EVENTS;
-    const rareEvs = allEvs.filter(e => e.isRare);
-    const normalEvs = allEvs.filter(e => !e.isRare);
+    const counts = run.eventCounts || (run.eventCounts = {});
+    const eligible = e => (!e.maxPerRun || (counts[e.id] || 0) < e.maxPerRun);
+    const rareEvs = allEvs.filter(e => e.isRare && eligible(e));
+    const normalEvs = allEvs.filter(e => !e.isRare && eligible(e));
     const rareChance = 0.14 + (run.difficulty && run.difficulty.id === 'helldive' ? 0.06 : (run.difficulty && run.difficulty.id === 'hard' ? 0.03 : 0));
-    const pool = (rareEvs.length > 0 && rfn() < rareChance) ? rareEvs : normalEvs;
+    let pool = (rareEvs.length > 0 && rfn() < rareChance) ? rareEvs : normalEvs;
+    const noRepeat = pool.filter(e => e.id !== run.lastEventId);
+    if (noRepeat.length > 0) pool = noRepeat;
     const ev = pool[Math.floor(rfn() * pool.length)];
+    counts[ev.id] = (counts[ev.id] || 0) + 1;
+    run.lastEventId = ev.id;
     run.activeEvent = ev;
     run.feed.push({
       day: run.day,
@@ -1929,20 +2002,21 @@ window.HD_ENGINE = (() => {
       bonusExp = 30;
       run.earnedReq += 35; run.earnedSamples += 2;
     } else if (ch.effect === 'dmg_risk') {
-      bonusExp = 45;
-      run.atkMult += 0.18;
-      run.hp = Math.max(1, run.hp - 12);
+      bonusExp = 40;
+      applyEventAtk(0.08);
+      const hpCost = Math.max(12, Math.round(run.maxHp * 0.14));
+      run.hp = Math.max(1, run.hp - hpCost);
     } else if (ch.effect === 'heal_shield') {
       bonusExp = 25;
       run.hp = Math.min(run.maxHp, run.hp + 35);
       run.shield += 20;
     } else if (ch.effect === 'exp_atk') {
-      bonusExp = 45;
-      run.atkMult += 0.14;
+      bonusExp = 35;
+      applyEventAtk(0.06);
     } else if (ch.effect === 'strat_boost') {
       bonusExp = 30;
-      run.stratPower += 0.25;
-      run.stratagems.forEach(s => { s.charge = Math.min(s.def.maxCharge, s.charge + Math.round(s.def.maxCharge * 0.5)); });
+      applyEventStrat(0.12);
+      run.stratagems.forEach(s => { s.charge = Math.min(s.def.maxCharge, s.charge + Math.round(s.def.maxCharge * 0.35)); });
     } else if (ch.effect === 'exp_big') {
       bonusExp = 55;
       run.earnedSamples += 3;
@@ -1951,7 +2025,7 @@ window.HD_ENGINE = (() => {
       run.shield += 40;
     } else if (ch.effect === 'dmg_safe') {
       bonusExp = 30;
-      run.atkMult += 0.20;
+      applyEventAtk(0.08);
     } else if (ch.effect === 'sample_exp') {
       bonusExp = 50;
       run.earnedSamples += 4;
@@ -1959,9 +2033,9 @@ window.HD_ENGINE = (() => {
       bonusExp = 25;
       if (run.stratagems[0]) run.stratagems[0].charge = run.stratagems[0].def.maxCharge;
     } else if (ch.effect === 'all_boost') {
-      bonusExp = 40;
-      run.atkMult += 0.12;
-      run.hp = Math.min(run.maxHp, run.hp + 25);
+      bonusExp = 35;
+      applyEventAtk(0.06);
+      run.hp = Math.min(run.maxHp, run.hp + 18);
     } else if (ch.effect === 'bunker_loot') {
       bonusExp = 25;
       run.earnedReq += 45;
@@ -1976,8 +2050,9 @@ window.HD_ENGINE = (() => {
         return { choice: ch, leveled: true, jackpot: true };
       } else {
         bonusExp = 30;
-        run.hp = Math.max(1, run.hp - 16);
-        run.feed.push({ day: run.day, type: 'combat', title: 'BOOBY-TRAPPED POD!', text: 'Micro-charge detonated (-16 HP), but salvaged +30 EXP!' });
+        const hpCost = Math.max(14, Math.round(run.maxHp * 0.14));
+        run.hp = Math.max(1, run.hp - hpCost);
+        run.feed.push({ day: run.day, type: 'combat', title: 'BOOBY-TRAPPED POD!', text: `Micro-charge detonated (-${hpCost} HP), but salvaged +30 EXP!` });
         const expRes = gainExp(bonusExp);
         return { choice: ch, leveled: expRes.leveled };
       }
@@ -1989,28 +2064,28 @@ window.HD_ENGINE = (() => {
       run.shield += 30;
     } else if (ch.effect === 'devil_pact') {
       bonusExp = 25;
-      const loss = Math.max(15, Math.round(run.maxHp * 0.20));
+      const loss = Math.max(18, Math.round(run.maxHp * 0.20));
       run.maxHp = Math.max(50, run.maxHp - loss);
       run.hp = Math.min(run.hp, run.maxHp);
-      run.atkMult += 0.42;
-      run.spd += 50;
+      applyEventAtk(0.18);
+      applyEventSpd(20);
     } else if (ch.effect === 'free_skill') {
       bonusExp = 15;
       run.pendingLevelUps += 1;
     } else if (ch.effect === 'angel_heal') {
       bonusExp = 20;
-      healPlayer(Math.round(run.maxHp * 0.60));
-      run.shield += 45;
+      healPlayer(Math.round(run.maxHp * 0.45));
+      run.shield += 30;
     } else if (ch.effect === 'market_buy') {
-      if (save.req + run.earnedReq >= 40) {
-        if (run.earnedReq >= 40) run.earnedReq -= 40;
-        else { const rem = 40 - run.earnedReq; run.earnedReq = 0; save.req = Math.max(0, save.req - rem); persist(); }
+      if (save.req + run.earnedReq >= 60) {
+        if (run.earnedReq >= 60) run.earnedReq -= 60;
+        else { const rem = 60 - run.earnedReq; run.earnedReq = 0; save.req = Math.max(0, save.req - rem); persist(); }
         bonusExp = 15;
-        run.atkMult += 0.18;
+        applyEventAtk(0.08);
         run.pendingLevelUps += 1;
       } else {
         bonusExp = 30;
-        run.feed.push({ day: run.day, type: 'event', title: 'NOT ENOUGH REQ', text: 'Needed 40 REQ — salvaged +30 EXP instead.' });
+        run.feed.push({ day: run.day, type: 'event', title: 'NOT ENOUGH REQ', text: 'Needed 60 REQ — salvaged +30 EXP instead.' });
         const expRes = gainExp(bonusExp);
         return { choice: ch, leveled: expRes.leveled };
       }
@@ -2019,11 +2094,12 @@ window.HD_ENGINE = (() => {
       run.earnedSamples += 3;
     } else if (ch.effect === 'speed_boost') {
       bonusExp = 20;
-      run.spd += 50;
-      run.hp = Math.max(1, run.hp - 10);
+      applyEventSpd(15);
+      const hpCost = Math.max(10, Math.round(run.maxHp * 0.12));
+      run.hp = Math.max(1, run.hp - hpCost);
     } else if (ch.effect === 'flank_atk') {
       bonusExp = 25;
-      run.atkMult += 0.15;
+      run.shield += 18;
     } else if (ch.effect === 'recruit_seaf') {
       bonusExp = 20;
       const sq = recruitSeafSoldier(0);
@@ -2092,9 +2168,10 @@ window.HD_ENGINE = (() => {
         return { choice: ch, leveled: expRes.leveled || run.pendingLevelUps > 0, jackpot: true };
       } else {
         bonusExp = 25;
-        run.hp = Math.max(1, run.hp - 18);
+        const hpCost = Math.max(15, Math.round(run.maxHp * 0.15));
+        run.hp = Math.max(1, run.hp - hpCost);
         run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
-        run.feed.push({ day: run.day, type: 'combat', title: 'PLASMA SURGE (-18 HP)', text: 'Took shock damage, but still grabbed +1📦 Standard Supply Crate!' });
+        run.feed.push({ day: run.day, type: 'combat', title: `PLASMA SURGE (-${hpCost} HP)`, text: 'Took shock damage, but still grabbed +1📦 Standard Supply Crate!' });
         const expRes = gainExp(bonusExp);
         saveRunSnapshot();
         return { choice: ch, leveled: expRes.leveled || run.pendingLevelUps > 0 };
@@ -2206,7 +2283,8 @@ window.HD_ENGINE = (() => {
       const effDef = Math.max(0, run.def - (run.acidStacks || 0) * 3);
       const superMult = wasSuper ? 2.1 : 1.0;
       const braceMult = run.bracing ? 0.50 : 1.0;
-      const rawDmg = Math.max(4, Math.round((e.atk * superMult - effDef) * braceMult * (0.92 + Math.random() * 0.16)));
+      const dmgAfterDef = Math.max(e.atk * superMult * 0.22, e.atk * superMult - effDef * 0.85);
+      const rawDmg = Math.max(4, Math.round(dmgAfterDef * braceMult * (0.92 + Math.random() * 0.16)));
 
       // If Gatling Sentry is deployed on the frontline, enemies target it first!
       if (run.sentry && run.sentry.hp > 0) {
@@ -2379,7 +2457,9 @@ window.HD_ENGINE = (() => {
     // ===== C. HELLDIVER ACTION =====
     if ((run.diveCd || 0) > 0) run.diveCd -= 1;
     if (run.skin.regenPerTurn > 0) healPlayer(run.skin.regenPerTurn);
-    const curAtk = getEffectiveRunAtk();
+    const moveIdx = act.moveIdx || 0;
+    const moveScale = moveIdx === 0 ? 1.0 : (moveIdx === 1 ? 0.75 : 0.60);
+    const curAtk = Math.max(1, Math.round(getEffectiveRunAtk() * moveScale));
     const wpPierces = run.weapon && (run.weapon.id === 'railgun' || run.weapon.id === 'scorcher');
 
     // 1. Primary Weapon Shot (+ Double Tap + Democracy Execute + Armor Pierce + Interrupt on Crit!)
@@ -2391,14 +2471,14 @@ window.HD_ENGINE = (() => {
       const canCrit = target.shield <= 0;
       const isCrit = canCrit && (Math.random() < run.critChance);
       const execMult = ((run.runSkills.sk_exec || 0) > 0 && (target.hp / Math.max(1, target.maxHp)) < 0.45)
-        ? (1 + 0.65 * run.runSkills.sk_exec) : 1;
+        ? (1 + 0.45 * run.runSkills.sk_exec) : 1;
       const raw = Math.round(curAtk * execMult * (isCrit ? (run.critMult || 1.75) : 1.0) * (0.94 + Math.random() * 0.12));
       const hitRes = damageEnemy(target, raw, { pierce: wpPierces, multiHit: shots > 1, canInterrupt: isCrit }, events);
       if (!hitRes.evaded) {
         run.combo = (run.combo || 0) + 1;
         events.push({ type: 'playerFire', dmg: hitRes.dmg, isCrit, target, weaponId: run.weapon ? run.weapon.id : 'liberator' });
       }
-      if ((run.runSkills.sk_vamp || 0) > 0) healPlayer(run.runSkills.sk_vamp * 8);
+      if ((run.runSkills.sk_vamp || 0) > 0) healPlayer(run.runSkills.sk_vamp * 6);
       if (isCrit && (run.runSkills.sk_crit_storm || 0) > 0 && livingEnemies().length > 0) {
         const zt = livingEnemies()[Math.floor(Math.random() * livingEnemies().length)];
         const zDmg = Math.round(curAtk * (0.55 + (run.runSkills.sk_crit_storm - 1) * 0.25));
@@ -2434,7 +2514,7 @@ window.HD_ENGINE = (() => {
     }
     if ((run.runSkills.sk_orbital_rain || 0) > 0 && run.playerTurnCount % 2 === 0 && livingEnemies().length > 0) {
       const ts = livingEnemies();
-      const oDmg = Math.round(curAtk * (0.95 + (run.runSkills.sk_orbital_rain - 1) * 0.35));
+      const oDmg = Math.round(curAtk * (0.80 + (run.runSkills.sk_orbital_rain - 1) * 0.30));
       ts.forEach(t => { t.hp = Math.max(0, t.hp - oDmg); t.hurtFrames = 12; });
       run.combo += 1;
       events.push({ type: 'skinSkill', vfx: 'orbital', text: `BARRAGE -${oDmg}!`, targets: ts });
@@ -2443,7 +2523,7 @@ window.HD_ENGINE = (() => {
     // 2. Roguelite Proc Skills (from EXP Level-Ups!)
     if ((run.runSkills.sk_ac || 0) > 0 && livingEnemies().length > 0) {
       const t = getPrimaryTarget();
-      const dmg = Math.round(curAtk * (0.55 + (run.runSkills.sk_ac - 1) * 0.30));
+      const dmg = Math.round(curAtk * (0.45 + (run.runSkills.sk_ac - 1) * 0.25));
       t.hp = Math.max(0, t.hp - dmg); t.hurtFrames = 10;
       events.push({ type: 'skill', skillId: 'autocannon', dmg, targets: [t] });
     }

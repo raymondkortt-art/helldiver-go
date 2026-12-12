@@ -56,8 +56,8 @@ window.HD_DATA = {
     {
       id: 'stage_2',
       level: 2,
-      stageHpMult: 1.55,
-      stageAtkMult: 1.35,
+      stageHpMult: 1.25,
+      stageAtkMult: 1.15,
       name: 'Malevelon Creek',
       faction: 'AUTOMATONS',
       factionColor: '#f87171',
@@ -94,8 +94,8 @@ window.HD_DATA = {
     {
       id: 'stage_3',
       level: 3,
-      stageHpMult: 1.75,
-      stageAtkMult: 1.48,
+      stageHpMult: 1.35,
+      stageAtkMult: 1.22,
       name: 'Hellmire Caldera',
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
@@ -131,8 +131,8 @@ window.HD_DATA = {
     {
       id: 'stage_4',
       level: 4,
-      stageHpMult: 1.95,
-      stageAtkMult: 1.60,
+      stageHpMult: 1.40,
+      stageAtkMult: 1.25,
       name: 'Cyberstan Citadel',
       faction: 'AUTOMATONS',
       factionColor: '#ef4444',
@@ -168,8 +168,8 @@ window.HD_DATA = {
     {
       id: 'stage_5',
       level: 5,
-      stageHpMult: 2.10,
-      stageAtkMult: 1.70,
+      stageHpMult: 1.35,
+      stageAtkMult: 1.20,
       name: 'Meridia Supercolony',
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
@@ -182,9 +182,9 @@ window.HD_DATA = {
       unlockReq: 'stage_4',
       waves: [
         { name: 'Spore Stalkers', rewardReq: 62, rewardSmp: 4, units: [
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 380, atk: 34, exp: 58 },
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 380, atk: 34, exp: 58 },
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 380, atk: 34, exp: 58 }
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 320, atk: 26, exp: 58 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 320, atk: 26, exp: 58 },
+          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 320, atk: 26, exp: 58 }
         ]},
         { name: 'Bile Phalanx', rewardReq: 74, rewardSmp: 4, units: [
           { name: 'Bile Guard', sprite: 'bug_heavy', spd: 60, hp: 690, atk: 40, exp: 86 },
@@ -206,8 +206,8 @@ window.HD_DATA = {
     {
       id: 'stage_6',
       level: 6,
-      stageHpMult: 2.25,
-      stageAtkMult: 1.80,
+      stageHpMult: 1.30,
+      stageAtkMult: 1.18,
       name: 'Vernen Wells Foundry',
       faction: 'AUTOMATONS',
       factionColor: '#f87171',
@@ -243,8 +243,8 @@ window.HD_DATA = {
     {
       id: 'stage_7',
       level: 7,
-      stageHpMult: 2.40,
-      stageAtkMult: 1.90,
+      stageHpMult: 1.25,
+      stageAtkMult: 1.15,
       name: 'Oshaune Spore Abyss',
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
@@ -280,8 +280,8 @@ window.HD_DATA = {
     {
       id: 'stage_8',
       level: 8,
-      stageHpMult: 2.60,
-      stageAtkMult: 2.05,
+      stageHpMult: 1.20,
+      stageAtkMult: 1.12,
       name: 'Super Earth Final Stand',
       faction: 'INVASION',
       factionColor: '#ffe81f',
@@ -560,22 +560,22 @@ window.HD_DATA = {
 
   // EXP Level-Up Roguelite Skills (17 Skills: COMMON / RARE / SKILL / MYTHIC!)
   LEVEL_UP_SKILLS: [
-    { id: 'sk_orbital_rain', name: 'Orbital Barrage',    rarity: 'MYTHIC', icon: 'orbital', color: '#f43f5e', desc: 'Every 2nd turn calls a mini Orbital Shell hitting ALL enemies (95% ATK)' },
-    { id: 'sk_berserk',      name: 'Last Stand Fury',    rarity: 'MYTHIC', icon: 'fire',    color: '#f43f5e', desc: 'Gain +1.2% ATK & +1 SPD for every 1% HP missing in battle' },
+    { id: 'sk_orbital_rain', name: 'Orbital Barrage',    rarity: 'MYTHIC', icon: 'orbital', color: '#f43f5e', desc: 'Every 2nd turn calls a mini Orbital Shell hitting ALL enemies (80% ATK)' },
+    { id: 'sk_berserk',      name: 'Last Stand Fury',    rarity: 'MYTHIC', icon: 'fire',    color: '#f43f5e', desc: 'Gain +0.75% ATK & +0.4 SPD for every 1% HP missing in battle' },
     { id: 'sk_crit_storm',   name: 'Weakpoint Overload', rarity: 'MYTHIC', icon: 'crit',    color: '#f43f5e', desc: '+15% Crit Chance; Crits zap a random enemy with 55% ATK Arc Lightning' },
     { id: 'sk_counter',      name: 'Reactive Counter',   rarity: 'RARE',   icon: 'sword',   color: '#ff8a1e', desc: '40% chance to immediately counter-fire (95% ATK) when hit!' },
-    { id: 'sk_exec',         name: 'Democracy Execute',  rarity: 'RARE',   icon: 'skull',   color: '#ef4444', desc: 'Deal +65% bonus damage to enemies below 45% HP' },
+    { id: 'sk_exec',         name: 'Democracy Execute',  rarity: 'RARE',   icon: 'skull',   color: '#ef4444', desc: 'Deal +45% bonus damage to enemies below 45% HP' },
     { id: 'sk_thorns',       name: 'Shrapnel Armor',     rarity: 'COMMON', icon: 'shield',  color: '#93c5fd', desc: 'Reflect 35% ATK to attackers & gain +12 Shield each wave' },
-    { id: 'sk_ac',       name: 'Autocannon Pod',    rarity: 'SKILL', icon: 'rifle',   color: '#ff8a1e', desc: 'Fires an extra heavy shell every turn (+55% ATK)' },
+    { id: 'sk_ac',       name: 'Autocannon Pod',    rarity: 'SKILL', icon: 'rifle',   color: '#ff8a1e', desc: 'Fires an extra heavy shell every turn (+45% ATK)' },
     { id: 'sk_cluster',  name: 'Cluster Bomblets',  rarity: 'SKILL', icon: 'cluster', color: '#ef4444', desc: 'Attacks trigger splash explosives to ALL enemies' },
     { id: 'sk_napalm',   name: 'Napalm Rounds',     rarity: 'SKILL', icon: 'fire',    color: '#34d399', desc: 'Ignites enemies for stacking Burn damage each turn' },
     { id: 'sk_arc',      name: 'Arc Lightning',     rarity: 'SKILL', icon: 'charge',  color: '#22d3ee', desc: 'Zaps up to 3 enemies with Chain Lightning each turn' },
-    { id: 'sk_speed',    name: 'Combat Stim Speed', rarity: 'RARE',  icon: 'charge',  color: '#22d3ee', desc: '+50 Speed this stage (every +50 SPD grants +1 extra move at ×0.5!)' },
+    { id: 'sk_speed',    name: 'Combat Stim Speed', rarity: 'RARE',  icon: 'charge',  color: '#22d3ee', desc: '+25 Speed this stage (150 SPD = 2 moves, 220 SPD = 3 moves max)' },
     { id: 'sk_double',   name: 'Double Tap',        rarity: 'RARE',  icon: 'sword',   color: '#ffe81f', desc: '+30% chance to fire your Primary Weapon twice' },
-    { id: 'sk_vamp',     name: 'Vampiric Stims',    rarity: 'RARE',  icon: 'stim',    color: '#34d399', desc: 'Heal +8 HP every time you attack in combat' },
+    { id: 'sk_vamp',     name: 'Vampiric Stims',    rarity: 'RARE',  icon: 'stim',    color: '#34d399', desc: 'Heal +6 HP every time you attack in combat' },
     { id: 'sk_rage',     name: 'Democracy Rage',    rarity: 'RARE',  icon: 'skull',   color: '#ff8a1e', desc: '+35% Rage gain for faster Skin Ultimate Skills' },
-    { id: 'sk_atk',      name: 'High-Velocity Ammo',rarity: 'COMMON',icon: 'rifle',   color: '#ffe81f', desc: '+22% Weapon ATK for this stage' },
-    { id: 'sk_strat',    name: 'Orbital Uplink',    rarity: 'COMMON',icon: 'orbital', color: '#22d3ee', desc: '+30% Stratagem Power & +20% Charge speed' },
+    { id: 'sk_atk',      name: 'High-Velocity Ammo',rarity: 'COMMON',icon: 'rifle',   color: '#ffe81f', desc: '+15% Weapon ATK for this stage' },
+    { id: 'sk_strat',    name: 'Orbital Uplink',    rarity: 'COMMON',icon: 'orbital', color: '#22d3ee', desc: '+20% Stratagem Power & +15% Charge speed' },
     { id: 'sk_hp',       name: 'Reinforced Stims',  rarity: 'COMMON',icon: 'shield',  color: '#34d399', desc: '+35 Max HP & immediately heal 45 HP' }
   ],
 
@@ -587,7 +587,7 @@ window.HD_DATA = {
       text: 'A half-buried 500kg Hellbomb is humming gently in the mud.',
       choices: [
         { label: 'SALVAGE CORE', desc: '+30 EXP, +35 REQ & +2 SMP', effect: 'loot_big' },
-        { label: 'SHOOT IT!', desc: '+45 EXP & +18% ATK, -12 HP', effect: 'dmg_risk' }
+        { label: 'SHOOT IT!', desc: '+40 EXP & +8% ATK, -14% HP', effect: 'dmg_risk' }
       ]
     },
     {
@@ -596,7 +596,7 @@ window.HD_DATA = {
       text: 'A bruised SEAF trooper waves a box of Super-Stims from a trench.',
       choices: [
         { label: 'TAKE STIM PACK', desc: '+25 EXP, Heal +35 HP & +20 Shield', effect: 'heal_shield' },
-        { label: 'COMBAT DRILL', desc: '+45 EXP & +14% ATK', effect: 'exp_atk' }
+        { label: 'COMBAT DRILL', desc: '+35 EXP & +6% ATK', effect: 'exp_atk' }
       ]
     },
     {
@@ -604,7 +604,7 @@ window.HD_DATA = {
       title: 'SEAF RADAR STATION',
       text: 'You align the dish until it pings. Orbital targeting locks in!',
       choices: [
-        { label: 'OVERCLOCK ORBITALS', desc: '+30 EXP, +25% Strat Power & +50% Charge', effect: 'strat_boost' },
+        { label: 'OVERCLOCK ORBITALS', desc: '+30 EXP, +12% Strat Power & +35% Charge', effect: 'strat_boost' },
         { label: 'DATA DOWNLOAD', desc: '+55 EXP & +3 Samples', effect: 'exp_big' }
       ]
     },
@@ -614,7 +614,7 @@ window.HD_DATA = {
       text: 'A fresh Resupply Pod crashes down inches from your cape.',
       choices: [
         { label: 'SHIELD BATTERY', desc: '+25 EXP & +40 Shield', effect: 'shield_big' },
-        { label: 'AP MAGAZINE', desc: '+30 EXP & +20% ATK', effect: 'dmg_safe' }
+        { label: 'AP MAGAZINE', desc: '+30 EXP & +8% ATK', effect: 'dmg_safe' }
       ]
     },
     {
@@ -631,7 +631,7 @@ window.HD_DATA = {
       title: 'FLAG OF SUPER EARTH',
       text: 'A tattered Super Earth banner still stands tall. You salute instinctively.',
       choices: [
-        { label: 'SALUTE FOR LIBERTY', desc: '+40 EXP, +12% ATK & +25 HP', effect: 'all_boost' },
+        { label: 'SALUTE FOR LIBERTY', desc: '+35 EXP, +6% ATK & +18 HP', effect: 'all_boost' },
         { label: 'RAID BUNKER', desc: '+25 EXP, +45 REQ & +20 Shield', effect: 'bunker_loot' }
       ]
     },
@@ -640,43 +640,47 @@ window.HD_DATA = {
       title: 'MYSTERY DROP POD',
       text: 'A classified black-ops pod hums with unstable energy. Could be Mythic tech—or a trap!',
       choices: [
-        { label: 'CRACK IT OPEN! (55%)', desc: '55% FREE SKILL + 45 REQ | 45% Trap -16 HP', effect: 'gamble_pod' },
+        { label: 'CRACK IT OPEN! (55%)', desc: '55% FREE SKILL + 45 REQ | 45% Trap -14% HP', effect: 'gamble_pod' },
         { label: 'SALVAGE SAFELY', desc: '+25 EXP & Heal +25 HP', effect: 'safe_heal' }
       ]
     },
     {
       id: 'traitor_pact',
+      maxPerRun: 1,
       title: 'FORBIDDEN OVERCLOCK',
       text: 'An experimental dark-fluid injector offers terrifying combat power at a steep cost.',
       choices: [
-        { label: 'INJECT DARK FLUID', desc: '-20% Max HP → +42% ATK & +50 SPD!', effect: 'devil_pact' },
+        { label: 'INJECT DARK FLUID', desc: '-20% Max HP → +18% ATK & +20 SPD!', effect: 'devil_pact' },
         { label: 'DESTROY VIAL', desc: '+30 EXP & +25 Shield', effect: 'safe_shield' }
       ]
     },
     {
       id: 'angel_drop',
+      maxPerRun: 1,
       title: 'EAGLE ANGEL SUPPLY',
       text: 'Eagle-1 swoops overhead and drops a golden Super Earth Blessing crate!',
       choices: [
         { label: 'COMBAT MASTERY', desc: 'Instant FREE Level-Up Skill Draft!', effect: 'free_skill' },
-        { label: 'FULL TRIAGE', desc: 'Heal 60% Max HP & +45 Shield', effect: 'angel_heal' }
+        { label: 'FULL TRIAGE', desc: 'Heal 45% Max HP & +30 Shield', effect: 'angel_heal' }
       ]
     },
     {
       id: 'black_market',
+      maxPerRun: 2,
       title: 'ROGUE QUARTERMASTER',
       text: 'A masked trader opens a trunk of Prototype Super Destroyer weapons.',
       choices: [
-        { label: 'BUY PROTO (-40 REQ)', desc: 'FREE Skill Draft & +18% ATK (Needs 40 REQ)', effect: 'market_buy' },
+        { label: 'BUY PROTO (-60 REQ)', desc: 'FREE Skill Draft & +8% ATK (Needs 60 REQ)', effect: 'market_buy' },
         { label: 'CONFISCATE INTEL', desc: '+40 EXP & +3 Samples', effect: 'market_intel' }
       ]
     },
     {
       id: 'speed_lab',
+      maxPerRun: 2,
       title: 'STIM OVERCLOCK LAB',
       text: 'A field medic offers prototype adrenal thrusters for hyper-speed combat turns.',
       choices: [
-        { label: 'HYPER-STIM (+50 SPD)', desc: '+50 Speed this stage & +20 EXP, -10 HP', effect: 'speed_boost' },
+        { label: 'HYPER-STIM (+15 SPD)', desc: '+15 Speed this stage & +20 EXP, -12% HP', effect: 'speed_boost' },
         { label: 'SHIELD CANISTER', desc: '+25 EXP & +35 Shield', effect: 'safe_shield' }
       ]
     },
@@ -686,7 +690,7 @@ window.HD_DATA = {
       text: 'High-value hostile patrol detected nearby! Huge bounty if you engage right now.',
       choices: [
         { label: 'HUNT ELITE!', desc: 'Instant Bonus Fight: +65 REQ, +4 SMP & +80 EXP!', effect: 'elite_hunt' },
-        { label: 'FLANK AROUND', desc: '+25 EXP & +15% ATK', effect: 'flank_atk' }
+        { label: 'FLANK AROUND', desc: '+25 EXP & +18 Shield', effect: 'flank_atk' }
       ]
     },
     {
@@ -713,7 +717,7 @@ window.HD_DATA = {
       text: 'Two loyal SEAF Soldiers salute as you pass their trench line.',
       choices: [
         { label: 'LEAD THEM FORWARD!', desc: 'Recruit SEAF Trooper & Heal Squad +30 HP!', effect: 'recruit_seaf_heal' },
-        { label: 'TAKE INTEL MAPS',    desc: '+50 EXP & +14% ATK', effect: 'exp_atk' }
+        { label: 'TAKE INTEL MAPS',    desc: '+45 EXP & +6% ATK', effect: 'exp_atk' }
       ]
     },
     {
@@ -751,7 +755,7 @@ window.HD_DATA = {
       title: '★ RARE: CLASSIFIED CACHE',
       text: 'An encrypted Super Destroyer gear crate is pulsing with unstable plasma locks.',
       choices: [
-        { label: 'OVERRIDE LOCK (65%)', desc: '65% +1🎁 Super Crate | 35% -18 HP & +1📦 Crate', effect: 'rare_crate_gamble' },
+        { label: 'OVERRIDE LOCK (65%)', desc: '65% +1🎁 Super Crate | 35% -15% HP & +1📦 Crate', effect: 'rare_crate_gamble' },
         { label: 'EXTRACT SAFELY',      desc: '+1📦 Standard Crate & +35 REQ', effect: 'rare_crate_req' }
       ]
     }
@@ -870,11 +874,11 @@ window.HD_DATA = {
   // In-Run Orbital Drop Roulette Prizes (6 high-dopamine slots)
   ROULETTE_PRIZES: [
     { id: 'r_supbox',  icon: '🎁', label: 'SUPER CRATE ×1',    short: '🎁 SUPER',  color: '#ffe81f', tier: 'JACKPOT', desc: 'Permanent Super Armory Crate secured!' },
-    { id: 'r_atk',     icon: '⚔️', label: '+35% OVERCLOCK',    short: '+35% ATK',  color: '#ef4444', tier: 'MYTHIC',  desc: 'Massive +35% ATK surge for this entire run!' },
+    { id: 'r_atk',     icon: '⚔️', label: '+15% OVERCLOCK',    short: '+15% ATK',  color: '#ef4444', tier: 'MYTHIC',  desc: 'Tactical +15% ATK surge for this entire run!' },
     { id: 'r_stdbox',  icon: '📦', label: 'SUPPLY CRATE ×1',   short: '📦 CRATE',  color: '#38bdf8', tier: 'RARE',    desc: 'Permanent Standard Supply Crate secured!' },
-    { id: 'r_aegis',   icon: '🛡️', label: 'AEGIS + FULL HEAL', short: 'FULL HEAL', color: '#34d399', tier: 'EPIC',    desc: 'Heal 100% Max HP + gain +60 Energy Shield!' },
+    { id: 'r_aegis',   icon: '🛡️', label: 'AEGIS + 60% HEAL',  short: '60% HEAL',  color: '#34d399', tier: 'EPIC',    desc: 'Heal 60% Max HP + gain +45 Energy Shield!' },
     { id: 'r_levelup', icon: '⚡', label: 'BONUS SKILL DRAFT', short: 'LV UP!',    color: '#c084fc', tier: 'EPIC',    desc: 'Instant Level-Up Skill Draft right now!' },
-    { id: 'r_loot',    icon: '💰', label: '+180 REQ & +8 SMP', short: '+180 REQ',  color: '#ff8a1e', tier: 'RARE',    desc: 'Permanent Requisition & Sample extraction!' }
+    { id: 'r_loot',    icon: '💰', label: '+120 REQ & +5 SMP', short: '+120 REQ',  color: '#ff8a1e', tier: 'RARE',    desc: 'Permanent Requisition & Sample extraction!' }
   ],
 
   HERO_QUIPS: [
