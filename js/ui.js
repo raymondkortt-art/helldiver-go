@@ -115,7 +115,35 @@ window.HD_UI = (() => {
         openCrateReveal(lastGachaType, lastGachaCount);
       });
     }
-    if ($('btn-result-crates')) {
+    if ($('result-dmg-chart')) {
+      $('result-dmg-chart').innerHTML = buildDamageChartHtml(run.dmgStats);
+    }
+    const coachEl = $('result-coach');
+    if (coachEl && window.HD_ENGINE.getPostRunCoach) {
+      const coach = window.HD_ENGINE.getPostRunCoach(victory);
+      if (coach.tips.length > 0) {
+        coachEl.style.display = 'block';
+        coachEl.innerHTML = `
+          <div class="coach-title">${victory ? 'NEXT OBJECTIVE' : 'TACTICAL DEBRIEF'}</div>
+          ${coach.tips.map(t => `<div class="coach-tip">• ${t}</div>`).join('')}
+          ${coach.action ? `<button type="button" id="btn-coach-action" class="hw-btn sm coach-action-btn">${coach.action.label}</button>` : ''}
+        `;
+        const cBtn = $('btn-coach-action');
+        if (cBtn && coach.action) {
+          cBtn.addEventListener('click', () => {
+            window.HD_AUDIO.playClick();
+            $('modal-result').classList.remove('open');
+            if (coach.action.nav === 'armory' && coach.action.subtab) {
+              armorySubTab = coach.action.subtab;
+            }
+            switchScreen(coach.action.nav);
+          });
+        }
+      } else {
+        coachEl.style.display = 'none';
+      }
+    }
+        if ($('btn-result-crates')) {
       $('btn-result-crates').addEventListener('click', () => {
         window.HD_AUDIO.playClick();
         $('modal-result').classList.remove('open');
@@ -402,6 +430,29 @@ window.HD_UI = (() => {
     });
 
     $('btn-next-day').addEventListener('click', handleNextDay);
+    if ($('run-skills-row')) {
+      $('run-skills-row').addEventListener('click', () => openBuildModal());
+    }
+    if ($('enemy-traits-bar')) {
+      $('enemy-traits-bar').addEventListener('click', () => openEnemyIntelModal());
+    }
+    if ($('btn-field-guide')) {
+      $('btn-field-guide').addEventListener('click', () => openFieldGuideModal());
+    }
+    if ($('btn-build-close')) {
+      $('btn-build-close').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-build').classList.remove('open');
+        resumeCombatAfterModal();
+      });
+    }
+    if ($('btn-intel-close')) {
+      $('btn-intel-close').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        $('modal-intel').classList.remove('open');
+        resumeCombatAfterModal();
+      });
+    }
     if ($('btn-dive-brace')) {
       $('btn-dive-brace').addEventListener('click', () => {
         const res = window.HD_ENGINE.triggerDiveBrace();
@@ -762,6 +813,20 @@ window.HD_UI = (() => {
     }).join('');
     $('hub-loadout-chips').innerHTML = `<span class="dock-slot primary">${ico(loadout.weapon.icon, loadout.weapon.color, 15)} ${loadout.weapon.short}</span>${stratSlots}`;
 
+    const cpBadge = $('hub-cp-readiness');
+    if (cpBadge && window.HD_ENGINE.getRecommendedCP) {
+      if (gMode === 'endless') {
+        cpBadge.className = 'cp-readiness-pill fair';
+        cpBadge.textContent = 'SCALING ∞';
+      } else {
+        const tgtStage = gMode === 'daily' ? window.HD_ENGINE.getDailyInfo().stage : stage;
+        const tgtDiff = gMode === 'campaign' ? (window.HD_ENGINE.getDifficulty ? window.HD_ENGINE.getDifficulty().id : 'cadet') : 'cadet';
+        const info = window.HD_ENGINE.getRecommendedCP(tgtStage.level, tgtDiff);
+        const recStr = info.recCP >= 1000 ? `${(info.recCP / 1000).toFixed(1)}k` : `${info.recCP}`;
+        cpBadge.className = `cp-readiness-pill ${info.cls}`;
+        cpBadge.textContent = `${info.label} · REC ${recStr}`;
+      }
+    }
     if ($('hub-cp-pill')) $('hub-cp-pill').innerHTML = `CP <strong>${window.HD_ENGINE.getCombatPower(loadout)}</strong>`;
     $('hub-ship-stats').innerHTML = `
       <div class="stat-pill"><span class="sp-k">ATK</span><strong class="sp-v">${loadout.atk}</strong></div>
@@ -1772,7 +1837,7 @@ window.HD_UI = (() => {
         if (alive.some(e => e.cloaked)) pills.push('<span class="et-pill cloak">CLOAK (AOE/ROVER)</span>');
         if (alive.some(e => e.regenPct > 0)) pills.push('<span class="et-pill regen">REPAIR (BURN STOPS)</span>');
         trBar.style.display = pills.length ? 'flex' : 'none';
-        trBar.innerHTML = pills.slice(0, 3).join('');
+        trBar.innerHTML = pills.slice(0, 3).join('') + (pills.length ? '<span class="et-pill intel-cue">? INTEL</span>' : '');
       } else {
         trBar.style.display = 'none';
       }
@@ -1843,9 +1908,9 @@ window.HD_UI = (() => {
         const rar = def.rarity === 'MYTHIC' ? 'mythic' : (def.rarity === 'SKILL' ? 'skill' : (def.rarity === 'RARE' ? 'rare' : 'common'));
         return `<div class="run-skill-tile rar-${rar}" title="${def.name} Lv.${run.runSkills[k]}: ${def.desc}">${ico(def.icon, def.color, 17)}<span class="rst-lv">L${run.runSkills[k]}</span></div>`;
       }).join('');
-      skRow.innerHTML = swHtml + synHtml + skHtml;
+      skRow.innerHTML = `<button type="button" class="run-build-pill">📊 BUILD</button>` + swHtml + synHtml + skHtml;
     } else {
-      skRow.innerHTML = `<span class="run-skill-empty">CALL SUPPORT POD OR FIND IN EVENTS · EXP → SKILLS</span>`;
+      skRow.innerHTML = `<button type="button" class="run-build-pill">📊 BUILD</button><span class="run-skill-empty">TAP BUILD FOR SYNERGIES &amp; DPS · EXP → SKILLS</span>`;
     }
 
     // Expedition Feed
@@ -1964,6 +2029,163 @@ window.HD_UI = (() => {
         }
       }
     }
+  }
+
+
+  function buildDamageChartHtml(dmgStats) {
+    const ds = dmgStats || { primary: 0, support: 0, stratagem: 0, skills: 0, allies: 0, maxHit: 0, hits: 0, crits: 0, dmgTaken: 0 };
+    const total = ds.primary + ds.support + ds.stratagem + ds.skills + ds.allies;
+    if (total <= 0) return '<div class="dmg-empty">No combat damage dealt yet.</div>';
+    const rows = [
+      { label: 'PRIMARY', val: ds.primary, color: '#ffe81f' },
+      { label: 'SUPPORT', val: ds.support, color: '#38bdf8' },
+      { label: 'STRATAGEMS', val: ds.stratagem, color: '#fb923c' },
+      { label: 'SKILLS / DOT', val: ds.skills, color: '#c084fc' },
+      { label: 'ALLIES / PODS', val: ds.allies, color: '#34d399' },
+    ].filter(r => r.val > 0).sort((a, b) => b.val - a.val);
+    const critRate = ds.hits > 0 ? Math.round((ds.crits / ds.hits) * 100) : 0;
+    return `
+      <div class="dmg-chart-head">
+        <span>DAMAGE TELEMETRY</span>
+        <strong>${total.toLocaleString()} DMG · MAX ${ds.maxHit} · CRIT ${critRate}%</strong>
+      </div>
+      ${rows.map(r => {
+        const pct = Math.max(2, Math.round((r.val / total) * 100));
+        return `<div class="dmg-bar-row">
+          <span class="dmg-bar-lbl">${r.label}</span>
+          <div class="dmg-bar-track"><div class="dmg-bar-fill" style="width:${pct}%;background:${r.color}"></div></div>
+          <span class="dmg-bar-val">${r.val.toLocaleString()} <small>${pct}%</small></span>
+        </div>`;
+      }).join('')}
+    `;
+  }
+
+  let modalPausedCombat = false;
+  function pauseCombatForModal() {
+    const run = window.HD_ENGINE.getRun();
+    if (run && run.phase === 'combat' && !run.ended && combatTimer) {
+      stopCombatLoop();
+      modalPausedCombat = true;
+    }
+  }
+  function resumeCombatAfterModal() {
+    if (modalPausedCombat) {
+      modalPausedCombat = false;
+      const run = window.HD_ENGINE.getRun();
+      if (run && run.phase === 'combat' && !run.ended && !$('modal-draft').classList.contains('open')) {
+        scheduleAutoCombatStep();
+      }
+    }
+  }
+
+  function openBuildModal() {
+    const run = window.HD_ENGINE.getRun();
+    if (!run) return;
+    pauseCombatForModal();
+    window.HD_AUDIO.playClick();
+    const box = $('build-modal-content');
+    const syns = window.HD_ENGINE.getSynergyProgress ? window.HD_ENGINE.getSynergyProgress() : [];
+    const swDef = run.supportWeapon && window.HD_ENGINE.getSupportWeaponDef ? window.HD_ENGINE.getSupportWeaponDef(run.supportWeapon.id) : null;
+    const skKeys = Object.keys(run.runSkills || {});
+    const caps = run.eventCaps || { atk: 0, spd: 0, strat: 0 };
+
+    const synHtml = syns.map(sy => `
+      <div class="syn-prog-card ${sy.active ? 'active' : ''}" style="border-color:${sy.active ? sy.color : 'rgba(255,255,255,0.12)'}">
+        <div class="syn-prog-top">
+          <span style="color:${sy.color};font-weight:900">${sy.name}</span>
+          <span class="syn-prog-count ${sy.active ? 'done' : ''}">${sy.active ? 'ACTIVE ★' : `${sy.ownedCount}/${sy.totalReq}`}</span>
+        </div>
+        <div class="syn-prog-desc">${sy.desc}</div>
+        ${!sy.active && sy.missingNames.length ? `<div class="syn-prog-need">Need: ${sy.missingNames.join(' + ')}</div>` : ''}
+      </div>
+    `).join('');
+
+    const swHtml = swDef
+      ? `<div class="build-item-row" style="border-left:3px solid ${swDef.color}">
+           <div class="build-item-head"><strong style="color:${swDef.color}">SUP · ${swDef.name} (LV.${run.supportWeapon.level}/3)</strong></div>
+           <div class="build-item-desc">${swDef.desc}</div>
+         </div>`
+      : `<div class="build-empty-note">No Support Weapon deployed yet. Call a blue SUP Stratagem Pod or find one in Field Events!</div>`;
+
+    const skHtml = skKeys.length
+      ? skKeys.map(k => {
+          const def = window.HD_DATA.LEVEL_UP_SKILLS.find(x => x.id === k);
+          if (!def) return '';
+          return `<div class="build-item-row">
+            <div class="build-item-head"><strong style="color:${def.color}">${def.name}</strong><span class="build-lv-tag">LV.${run.runSkills[k]}</span></div>
+            <div class="build-item-desc">${def.desc}</div>
+          </div>`;
+        }).join('')
+      : `<div class="build-empty-note">No Level-Up skills drafted yet.</div>`;
+
+    box.innerHTML = `
+      <div class="build-sec">${buildDamageChartHtml(run.dmgStats)}</div>
+      <div class="build-sec">
+        <div class="build-sec-title">EVENT BUFF CAPS (THIS RUN)</div>
+        <div class="cap-pill-row">
+          <span class="cap-pill">ATK +${Math.round((caps.atk || 0) * 100)}%/60%</span>
+          <span class="cap-pill">SPD +${Math.round(caps.spd || 0)}/45</span>
+          <span class="cap-pill">STRAT +${Math.round((caps.strat || 0) * 100)}%/45%</span>
+        </div>
+      </div>
+      <div class="build-sec">
+        <div class="build-sec-title">BUILD SYNERGIES (DRAFT MATCHING SKILLS)</div>
+        <div class="syn-prog-grid">${synHtml}</div>
+      </div>
+      <div class="build-sec">
+        <div class="build-sec-title">SUPPORT WEAPON</div>
+        ${swHtml}
+      </div>
+      <div class="build-sec">
+        <div class="build-sec-title">ACTIVE RUN SKILLS (${skKeys.length})</div>
+        <div class="build-skills-list">${skHtml}</div>
+      </div>
+    `;
+    $('modal-build').classList.add('open');
+  }
+
+  function openEnemyIntelModal() {
+    const run = window.HD_ENGINE.getRun();
+    if (!run || !run.enemies) return;
+    const guides = window.HD_ENGINE.getEnemyTraitGuide ? window.HD_ENGINE.getEnemyTraitGuide(run.enemies) : [];
+    if (guides.length === 0) return;
+    pauseCombatForModal();
+    window.HD_AUDIO.playClick();
+    $('intel-modal-title').textContent = 'HOSTILE TACTICAL INTEL';
+    $('intel-modal-sub').textContent = 'Active enemy traits & how to counter them:';
+    $('intel-modal-content').innerHTML = guides.map(g => `
+      <div class="intel-card" style="border-left:3px solid ${g.color}">
+        <div class="intel-card-title" style="color:${g.color}">${g.title}</div>
+        <div class="intel-card-eff">${g.effect}</div>
+        <div class="intel-card-ctr"><strong>COUNTER:</strong> ${g.counter}</div>
+      </div>
+    `).join('');
+    $('modal-intel').classList.add('open');
+  }
+
+  function openFieldGuideModal() {
+    window.HD_AUDIO.playClick();
+    $('intel-modal-title').textContent = 'HELLDIVER FIELD GUIDE';
+    $('intel-modal-sub').textContent = 'Essential tactics for Cadets & Veterans';
+    $('intel-modal-content').innerHTML = `
+      <div class="intel-card" style="border-left:3px solid #ffe81f">
+        <div class="intel-card-title" style="color:#ffe81f">1. EXPLORE &amp; AUTO-MARCH</div>
+        <div class="intel-card-eff">Tap <strong>NEXT DAY</strong> to advance or toggle <strong>⏩ AUTO</strong> to breeze through safe days. AUTO pauses automatically on 2-Choice Events, Level-Ups, and Combat.</div>
+      </div>
+      <div class="intel-card" style="border-left:3px solid #ef4444">
+        <div class="intel-card-title" style="color:#ef4444">2. DIVE &amp; TARGET LOCK</div>
+        <div class="intel-card-eff">Tap any enemy on the battlefield (or <strong>LOCK</strong>) to focus fire. When an enemy flashes <strong>⚠ CHARGING</strong> or stacks <strong>ACID</strong>, tap <strong>⚠ DIVE!</strong> for 50% DR, Shield, Acid Purge &amp; Counter-Shot.</div>
+      </div>
+      <div class="intel-card" style="border-left:3px solid #38bdf8">
+        <div class="intel-card-title" style="color:#38bdf8">3. SUPPORT WEAPONS &amp; SYNERGIES</div>
+        <div class="intel-card-eff">Call blue <strong>SUP</strong> Stratagem Pods (like MG-43) or find Crashed Pods in Events to equip heavy Support Weapons (Lv.1→3). Tap <strong>📊 BUILD</strong> anytime in-run to check Synergy recipes &amp; live DPS!</div>
+      </div>
+      <div class="intel-card" style="border-left:3px solid #34d399">
+        <div class="intel-card-title" style="color:#34d399">4. SAMPLES &amp; CRATE PROGRESSION</div>
+        <div class="intel-card-eff">🟢 Common drops everywhere · 🟠 Rare drops in <strong>Stage 3+ / HARD+</strong> · 🟣 Super drops in <strong>Stage 6+ / Stage 3+ HELLDIVE</strong>. Open Supply Crates in Armory and merge 3 identical items into a higher tier!</div>
+      </div>
+    `;
+    $('modal-intel').classList.add('open');
   }
 
   function showResultModal(victory) {

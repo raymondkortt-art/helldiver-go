@@ -272,6 +272,7 @@ window.HD_ENGINE = (() => {
         eventSpdBonus: run.eventSpdBonus || 0,
         eventStratBonus: run.eventStratBonus || 0,
         eventCounts: run.eventCounts || {},
+      dmgStats: run.dmgStats || { primary: 0, support: 0, stratagem: 0, skills: 0, allies: 0, maxHit: 0, hits: 0, crits: 0, dmgTaken: 0, turns: 0 },
         lastEventId: run.lastEventId || null,
         day: run.day,
         maxDays: run.maxDays,
@@ -1396,19 +1397,19 @@ window.HD_ENGINE = (() => {
     if (def.mode === 'mg') {
       const t = getPrimaryTarget();
       if (t) {
-        const hit = damageEnemy(t, baseDmg, { multiHit: true }, events);
+        const hit = damageEnemy(t, baseDmg, { multiHit: true, src: 'support' }, events);
         mainDmg = hit.dmg;
         targets = [t];
       }
     } else if (def.mode === 'ac') {
       const t = getPrimaryTarget();
       if (t) {
-        const hit = damageEnemy(t, baseDmg, { pierce: true, breaksArmor: true, canInterrupt: true }, events);
+        const hit = damageEnemy(t, baseDmg, { pierce: true, breaksArmor: true, canInterrupt: true, src: 'support' }, events);
         mainDmg = hit.dmg;
         targets = [t];
         const splash = Math.max(3, Math.round(curAtk * 0.22 * lvMult));
         alive.filter(e => e.uid !== t.uid && e.hp > 0).forEach(e => {
-          damageEnemy(e, splash, { aoe: true }, events);
+          damageEnemy(e, splash, { aoe: true, src: 'support' }, events);
           targets.push(e);
         });
       }
@@ -1416,20 +1417,20 @@ window.HD_ENGINE = (() => {
       targets = alive.slice(0, 3);
       const burnAdd = Math.round((9 + lv * 4 + (run.stage.level || 1) * 2) * (run.skin.burnBonus || 1));
       targets.forEach(t => {
-        damageEnemy(t, baseDmg, { aoe: true }, events);
+        damageEnemy(t, baseDmg, { aoe: true, src: 'support' }, events);
         if (t.hp > 0) t.burn = (t.burn || 0) + burnAdd;
       });
     } else if (def.mode === 'arc') {
       targets = alive.slice(0, 3);
       targets.forEach(t => {
-        damageEnemy(t, baseDmg, { aoe: true, trueStrike: true }, events);
+        damageEnemy(t, baseDmg, { aoe: true, trueStrike: true, src: 'support' }, events);
       });
     } else if (def.mode === 'rail') {
       const t = getPrimaryTarget();
       if (t) {
         isCrit = t.shield <= 0 && Math.random() < Math.min(0.85, (run.critChance || 0.1) + 0.20);
         const railRaw = Math.round(baseDmg * (isCrit ? (run.critMult || 1.75) : 1.0));
-        const hit = damageEnemy(t, railRaw, { pierce: true, breaksArmor: true, canInterrupt: true }, events);
+        const hit = damageEnemy(t, railRaw, { pierce: true, breaksArmor: true, canInterrupt: true, src: 'support', isCrit: true }, events);
         mainDmg = hit.dmg;
         targets = [t];
       }
@@ -1526,6 +1527,7 @@ window.HD_ENGINE = (() => {
       eventSpdBonus: 0,
       eventStratBonus: 0,
       eventCounts: {},
+      dmgStats: { primary: 0, support: 0, stratagem: 0, skills: 0, allies: 0, maxHit: 0, hits: 0, crits: 0, dmgTaken: 0, turns: 0 },
       lastEventId: null,
 
       maxHp: Math.round(st.maxHp * (mut ? mut.hpMult : 1)),
@@ -1907,6 +1909,17 @@ window.HD_ENGINE = (() => {
     return en;
   }
 
+  function recordDmg(bucket, amount, isCrit) {
+    if (!run || !amount || amount <= 0) return;
+    if (!run.dmgStats) run.dmgStats = { primary: 0, support: 0, stratagem: 0, skills: 0, allies: 0, maxHit: 0, hits: 0, crits: 0, dmgTaken: 0, turns: 0 };
+    const b = bucket && (bucket in run.dmgStats) ? bucket : 'primary';
+    const val = Math.round(amount);
+    run.dmgStats[b] += val;
+    run.dmgStats.hits += 1;
+    if (isCrit) run.dmgStats.crits += 1;
+    if (val > run.dmgStats.maxHit) run.dmgStats.maxHit = val;
+  }
+
   function damageEnemy(target, rawDmg, opts, events) {
     if (!target || target.hp <= 0) return { dmg: 0, evaded: false };
     const o = opts || {};
@@ -1953,6 +1966,7 @@ window.HD_ENGINE = (() => {
       dmg = leftover;
       if (dmg <= 0) {
         target.hurtFrames = 8;
+        recordDmg(o.src || 'primary', absorbed, !!o.isCrit);
         return { dmg: absorbed, shielded: true };
       }
     }
@@ -1963,6 +1977,7 @@ window.HD_ENGINE = (() => {
     }
 
     target.hp = Math.max(0, target.hp - dmg);
+    recordDmg(o.src || 'primary', dmg, !!o.isCrit);
     target.hurtFrames = 10;
 
     // Boss Enrage trigger (<40% HP)
@@ -2377,6 +2392,7 @@ window.HD_ENGINE = (() => {
   }
 
   function stepAutoCombat() {
+    if (run && run.dmgStats) run.dmgStats.turns += 1;
     if (!run || run.ended || run.phase !== 'combat') return null;
     if (livingEnemies().length === 0) return { waveCleared: true, turn: 'player', events: [] };
 
@@ -2493,7 +2509,7 @@ window.HD_ENGINE = (() => {
         hpLost -= used;
         if (used > 0) absorbed = true;
       }
-      run.hp = Math.max(0, run.hp - hpLost);
+      run.hp = Math.max(0, run.hp - hpLost); if (run.dmgStats) run.dmgStats.dmgTaken += hpLost;
       events.push({
         type: 'enemyHit',
         dmg: hpLost,
@@ -2529,13 +2545,13 @@ window.HD_ENGINE = (() => {
       // Shrapnel Armor (Thorns) reflection
       if ((run.runSkills.sk_thorns || 0) > 0 && e.hp > 0) {
         const refl = Math.max(4, Math.round(getEffectiveRunAtk() * 0.35 * run.runSkills.sk_thorns));
-        e.hp = Math.max(0, e.hp - refl); e.hurtFrames = 8;
+        e.hp = Math.max(0, e.hp - refl); recordDmg('skills', refl, false); e.hurtFrames = 8;
         events.push({ type: 'skill', skillId: 'autocannon', dmg: refl, targets: [e] });
       }
       // Reactive Counter-Fire!
       if ((run.runSkills.sk_counter || 0) > 0 && e.hp > 0 && Math.random() < Math.min(0.85, 0.40 + (run.runSkills.sk_counter - 1) * 0.20)) {
         const cDmg = Math.round(getEffectiveRunAtk() * (0.95 + (run.runSkills.sk_counter - 1) * 0.25));
-        e.hp = Math.max(0, e.hp - cDmg); e.hurtFrames = 11;
+        e.hp = Math.max(0, e.hp - cDmg); recordDmg('primary', cDmg, false); e.hurtFrames = 11;
         run.combo = (run.combo || 0) + 1;
         events.push({ type: 'playerFire', dmg: cDmg, isCrit: true, target: e, weaponId: run.weapon ? run.weapon.id : 'liberator' });
       }
@@ -2551,7 +2567,7 @@ window.HD_ENGINE = (() => {
       const target = getPrimaryTarget();
       if (target) {
         const dmg = Math.round(run.guardDog.atk * (0.95 + Math.random() * 0.14));
-        const res = damageEnemy(target, dmg, { pierce: true, multiHit: true, trueStrike: true, canInterrupt: true }, events);
+        const res = damageEnemy(target, dmg, { pierce: true, multiHit: true, trueStrike: true, canInterrupt: true, src: 'allies' }, events);
         if (target.shield <= 0) {
           const burnAdd = Math.round((6 + run.guardDog.level * 4) * run.skin.burnBonus);
           target.burn += burnAdd;
@@ -2570,7 +2586,7 @@ window.HD_ENGINE = (() => {
       const target = getPrimaryTarget();
       if (target) {
         const dmg = Math.round(run.seafSquad.atk * run.seafSquad.count * (0.92 + Math.random() * 0.16));
-        target.hp = Math.max(0, target.hp - dmg);
+        target.hp = Math.max(0, target.hp - dmg); recordDmg('allies', dmg, false);
         target.hurtFrames = 9;
         run.seafSquad.fireFrames = 10;
         run.combo = (run.combo || 0) + 1;
@@ -2589,19 +2605,19 @@ window.HD_ENGINE = (() => {
         const dmg = Math.round(run.sentry.atk * (0.94 + Math.random() * 0.14));
         let targets = [aliveNow[0]];
         if (sType === 'autocannon') {
-          damageEnemy(aliveNow[0], dmg, { pierce: true, breaksArmor: true, canInterrupt: true }, events);
+          damageEnemy(aliveNow[0], dmg, { pierce: true, breaksArmor: true, canInterrupt: true, src: 'allies' }, events);
         } else if (sType === 'tesla') {
           targets = aliveNow.slice(0, 3);
-          targets.forEach(t => damageEnemy(t, dmg, { aoe: true, trueStrike: true }, events));
+          targets.forEach(t => damageEnemy(t, dmg, { aoe: true, trueStrike: true, src: 'allies' }, events));
         } else if (sType === 'flame') {
           targets = aliveNow.slice(0, 3);
           const burnAdd = Math.round((10 + run.stage.level * 3) * run.skin.burnBonus);
           targets.forEach(t => {
-            damageEnemy(t, dmg, { aoe: true }, events);
+            damageEnemy(t, dmg, { aoe: true, src: 'allies' }, events);
             if (t.hp > 0) t.burn = (t.burn || 0) + burnAdd;
           });
         } else {
-          damageEnemy(aliveNow[0], dmg, { multiHit: true }, events);
+          damageEnemy(aliveNow[0], dmg, { multiHit: true, src: 'allies' }, events);
         }
         run.sentry.fireFrames = 10;
         run.combo = (run.combo || 0) + 1;
@@ -2633,7 +2649,7 @@ window.HD_ENGINE = (() => {
       const execMult = ((run.runSkills.sk_exec || 0) > 0 && (target.hp / Math.max(1, target.maxHp)) < 0.45)
         ? (1 + 0.45 * run.runSkills.sk_exec) : 1;
       const raw = Math.round(curAtk * execMult * (isCrit ? (run.critMult || 1.75) : 1.0) * (0.94 + Math.random() * 0.12));
-      const hitRes = damageEnemy(target, raw, { pierce: wpPierces, multiHit: shots > 1, canInterrupt: isCrit }, events);
+      const hitRes = damageEnemy(target, raw, { pierce: wpPierces, multiHit: shots > 1, canInterrupt: isCrit, src: 'primary', isCrit }, events);
       if (!hitRes.evaded) {
         run.combo = (run.combo || 0) + 1;
         events.push({ type: 'playerFire', dmg: hitRes.dmg, isCrit, target, weaponId: run.weapon ? run.weapon.id : 'liberator' });
@@ -2642,7 +2658,7 @@ window.HD_ENGINE = (() => {
       if (isCrit && (run.runSkills.sk_crit_storm || 0) > 0 && livingEnemies().length > 0) {
         const zt = livingEnemies()[Math.floor(Math.random() * livingEnemies().length)];
         const zDmg = Math.round(curAtk * (0.55 + (run.runSkills.sk_crit_storm - 1) * 0.25));
-        zt.hp = Math.max(0, zt.hp - zDmg); zt.hurtFrames = 9;
+        zt.hp = Math.max(0, zt.hp - zDmg); recordDmg('skills', zDmg, false); zt.hurtFrames = 9;
         run.combo += 1;
         events.push({ type: 'skill', skillId: 'arc', dmg: zDmg, targets: [zt] });
       }
@@ -2650,7 +2666,7 @@ window.HD_ENGINE = (() => {
       if (hasSynergy('syn_barrage') && livingEnemies().length > 0) {
         const bt = getPrimaryTarget();
         const bDmg = Math.round(curAtk * 0.55);
-        bt.hp = Math.max(0, bt.hp - bDmg); bt.hurtFrames = 9;
+        bt.hp = Math.max(0, bt.hp - bDmg); recordDmg('skills', bDmg, false); bt.hurtFrames = 9;
         run.combo += 1;
         events.push({ type: 'skill', skillId: 'autocannon', dmg: bDmg, targets: [bt] });
       }
@@ -2665,7 +2681,7 @@ window.HD_ENGINE = (() => {
     if (act.isExtraMove && hasSynergy('syn_tesla') && livingEnemies().length > 0) {
       const ts = livingEnemies().slice(0, 3);
       const tDmg = Math.round(curAtk * 0.65);
-      ts.forEach(t => { t.hp = Math.max(0, t.hp - tDmg); t.hurtFrames = 10; });
+      ts.forEach(t => { t.hp = Math.max(0, t.hp - tDmg); recordDmg('skills', tDmg, false); t.hurtFrames = 10; });
       run.combo += 1;
       events.push({ type: 'skinSkill', vfx: 'rail', text: `OVERCLOCK -${tDmg}!`, targets: ts });
     }
@@ -2674,13 +2690,13 @@ window.HD_ENGINE = (() => {
     if (run.hasOverdrive && run.playerTurnCount % 3 === 0 && livingEnemies().length > 0) {
       const ot = getPrimaryTarget();
       const odDmg = Math.round(curAtk * 1.40 * (run.critMult || 1.75));
-      ot.hp = Math.max(0, ot.hp - odDmg); ot.hurtFrames = 12;
+      ot.hp = Math.max(0, ot.hp - odDmg); recordDmg('skills', odDmg, false); ot.hurtFrames = 12;
       events.push({ type: 'skinSkill', vfx: 'gatling', text: `OVERDRIVE -${odDmg}!`, targets: [ot] });
     }
     if ((run.runSkills.sk_orbital_rain || 0) > 0 && run.playerTurnCount % 2 === 0 && livingEnemies().length > 0) {
       const ts = livingEnemies();
       const oDmg = Math.round(curAtk * (0.80 + (run.runSkills.sk_orbital_rain - 1) * 0.30));
-      ts.forEach(t => { t.hp = Math.max(0, t.hp - oDmg); t.hurtFrames = 12; });
+      ts.forEach(t => { t.hp = Math.max(0, t.hp - oDmg); recordDmg('skills', oDmg, false); t.hurtFrames = 12; });
       run.combo += 1;
       events.push({ type: 'skinSkill', vfx: 'orbital', text: `BARRAGE -${oDmg}!`, targets: ts });
     }
@@ -2760,7 +2776,7 @@ window.HD_ENGINE = (() => {
     livingEnemies().forEach(e => {
       if (e.burn > 0) {
         const bd = e.burn;
-        e.hp = Math.max(0, e.hp - bd);
+        e.hp = Math.max(0, e.hp - bd); recordDmg('skills', bd, false);
         e.burn = Math.max(0, Math.floor(e.burn * 0.72));
         e.hurtFrames = 7;
         burnEvents.push({ enemy: e, dmg: bd });
@@ -2772,7 +2788,7 @@ window.HD_ENGINE = (() => {
         const totalBurn = burnEvents.reduce((s, b) => s + b.dmg, 0);
         const blast = Math.max(8, Math.round(totalBurn * 0.45));
         const ts = livingEnemies();
-        ts.forEach(t => { t.hp = Math.max(0, t.hp - blast); t.hurtFrames = 10; });
+        ts.forEach(t => { t.hp = Math.max(0, t.hp - blast); recordDmg('skills', blast, false); t.hurtFrames = 10; });
         events.push({ type: 'skill', skillId: 'cluster', dmg: blast, targets: ts });
       }
     }
@@ -2823,7 +2839,7 @@ window.HD_ENGINE = (() => {
       if (gd.upgraded && livingEnemies().length > 0) {
         targets = livingEnemies();
         const sweep = Math.round(gd.dog.atk * 1.15);
-        targets.forEach(e => { e.hp = Math.max(0, e.hp - sweep); e.burn += 8; e.hurtFrames = 11; });
+        targets.forEach(e => { e.hp = Math.max(0, e.hp - sweep); recordDmg('stratagem', sweep, false); e.burn += 8; e.hurtFrames = 11; });
         text = `ROVER LV.${gd.dog.level} -${sweep}!`;
       } else {
         text = `GUARD DOG ONLINE!`;
@@ -2865,12 +2881,12 @@ window.HD_ENGINE = (() => {
       text = `+${pwr} SHD`;
     } else if (slot.def.type === 'aoe') {
       targets = livingEnemies();
-      targets.forEach(e => damageEnemy(e, pwr, { pierce: true, aoe: true, breaksArmor: true, canInterrupt: true }, null));
+      targets.forEach(e => damageEnemy(e, pwr, { pierce: true, aoe: true, breaksArmor: true, canInterrupt: true, src: 'stratagem' }, null));
       text = `${slot.def.short} -${pwr}`;
     } else {
       const t = getPrimaryTarget();
       if (t) {
-        damageEnemy(t, pwr, { pierce: true, trueStrike: true, breaksArmor: true, canInterrupt: true }, null);
+        damageEnemy(t, pwr, { pierce: true, trueStrike: true, breaksArmor: true, canInterrupt: true, src: 'stratagem' }, null);
         targets = [t];
       }
       text = `${slot.def.short} -${pwr}`;
@@ -3018,6 +3034,108 @@ window.HD_ENGINE = (() => {
     persist();
   }
 
+
+  // =========================================================================
+  // P0/P1 TACTICAL ANALYTICS: Recommended CP, Synergy Progress, Enemy Intel & Post-Run Coach
+  // =========================================================================
+  const STAGE_REC_CP = [0, 1150, 1550, 2050, 2700, 3500, 4500, 5800, 7400];
+
+  function getRecommendedCP(stageLevel, diffId) {
+    const lv = Math.max(1, Math.min(8, stageLevel || 1));
+    const base = STAGE_REC_CP[lv] || 320;
+    const dMult = diffId === 'helldive' ? 1.55 : (diffId === 'hard' ? 1.25 : 1.0);
+    const recCP = Math.round(base * dMult);
+    const curCP = getCombatPower();
+    const ratio = curCP / Math.max(1, recCP);
+    let label = 'SAFE', cls = 'safe';
+    if (ratio < 0.72) { label = 'LETHAL'; cls = 'lethal'; }
+    else if (ratio < 0.92) { label = 'RISKY'; cls = 'risky'; }
+    else if (ratio < 1.15) { label = 'FAIR'; cls = 'fair'; }
+    return { curCP, recCP, ratio, label, cls };
+  }
+
+  function getSynergyProgress() {
+    if (!run) return [];
+    const skMap = run.runSkills || {};
+    const allSkills = window.HD_DATA.LEVEL_UP_SKILLS || [];
+    return (window.HD_DATA.SYNERGIES || []).map(sy => {
+      const reqList = sy.req || [];
+      const owned = reqList.filter(id => (skMap[id] || 0) > 0);
+      const missing = reqList.filter(id => !(skMap[id] || 0)).map(id => {
+        const def = allSkills.find(x => x.id === id);
+        return def ? def.name : id;
+      });
+      return {
+        ...sy,
+        ownedCount: owned.length,
+        totalReq: reqList.length,
+        active: owned.length >= reqList.length,
+        missingNames: missing,
+      };
+    });
+  }
+
+  function getEnemyTraitGuide(enemies) {
+    const alive = (enemies || []).filter(e => e.hp > 0);
+    const items = [];
+    if (alive.some(e => e.charging)) {
+      items.push({ key: 'charge', title: '⚠ SUPER CHARGE', color: '#ef4444', effect: 'Enemy is charging a devastating 2.1× strike next turn!', counter: 'Tap DIVE (50% DR + Counter) or hit with Crit / Railgun / Stratagem to INTERRUPT & STUN.' });
+    }
+    if (alive.some(e => e.shield > 0)) {
+      items.push({ key: 'shield', title: 'ENERGY AEGIS SHIELD', color: '#38bdf8', effect: 'Absorbs incoming hits before HP takes damage.', counter: 'Rapid / Multi-hit weapons (Liberator, MG-43, Gatling) deal 2× Shield Shred & STUN on break.' });
+    }
+    if (alive.some(e => e.armor > 0 && !e.armorBroken)) {
+      items.push({ key: 'armor', title: 'HEAVY ARMOR PLATING', color: '#f59e0b', effect: 'Reduces non-piercing primary damage significantly.', counter: 'Use AC-8 Autocannon, RS-422 Railgun, Orbital/500kg Stratagems, or Armor-Piercing weapons to SHATTER.' });
+    }
+    if (alive.some(e => e.cloaked)) {
+      items.push({ key: 'cloak', title: 'OPTICAL CLOAK', color: '#a855f7', effect: '50% chance to evade single-target attacks.', counter: 'AoE attacks, ARC-3 Arc Thrower, Guard Dog Rover, or Stratagems bypass & REVEAL cloak.' });
+    }
+    if ((run && run.acidStacks > 0) || alive.some(e => e.appliesAcid)) {
+      items.push({ key: 'acid', title: 'ACID CORROSION', color: '#a3e635', effect: 'Shreds your DEF per stack (-10% DEF each).', counter: 'Tap DIVE to immediately PURGE all Acid stacks and gain shield.' });
+    }
+    if (alive.some(e => (e.regenPct || e.regen || 0) > 0)) {
+      items.push({ key: 'regen', title: 'AUTO-REPAIR / REGEN', color: '#34d399', effect: 'Regenerates HP every turn unless suppressed.', counter: 'Apply BURN (FLAM-40 / Napalm / Incendiary) to cut enemy healing in half!' });
+    }
+    if (alive.some(e => e.enraged)) {
+      items.push({ key: 'enrage', title: 'BOSS ENRAGED (<40% HP)', color: '#ff5252', effect: '+25% SPD and +20% ATK until eliminated.', counter: 'Save your Stratagem burst & DIVE for the final 40% execution phase.' });
+    }
+    return items;
+  }
+
+  function getPostRunCoach(victory) {
+    const tips = [];
+    let action = null; // { label, nav, subtab }
+    const totalCrates = ((save.boxes && save.boxes.std) || 0) + ((save.boxes && save.boxes.super) || 0);
+    if (totalCrates > 0) {
+      tips.push(`You have ${totalCrates} unopened Supply Crate${totalCrates > 1 ? 's' : ''} ready to boost your CP!`);
+      action = { label: `📦 OPEN ${totalCrates} CRATE${totalCrates > 1 ? 'S' : ''}`, nav: 'armory', subtab: 'crates' };
+    }
+    if (!victory && run) {
+      const cpInfo = getRecommendedCP(run.stage.level, (run.difficulty && run.difficulty.id) || 'cadet');
+      if (cpInfo.ratio < 0.88) {
+        tips.push(`Your CP (${cpInfo.curCP}) is below recommended (${cpInfo.recCP}) for Stage ${run.stage.level}. Enhance Gear Slots or farm earlier stages for Crates.`);
+      }
+      if ((save.equippedStratagems || []).length < 3 && save.req >= 350 && save.samples >= 8) {
+        tips.push('You can afford to unlock a 3rd Stratagem (Gatling Sentry / Stims) in Armory → Stratagems!');
+        if (!action) action = { label: '⚡ UNLOCK STRATAGEM', nav: 'armory', subtab: 'stratagems' };
+      } else if (save.req >= 260 && save.samples >= 4) {
+        tips.push('You have enough REQ & Samples to upgrade your Orbital Talent Matrix or Gear Slots.');
+        if (!action) action = { label: '🧬 UPGRADE TALENTS', nav: 'skills', subtab: null };
+      }
+      if (run.acidStacks >= 2) {
+        tips.push('Tip: Tap DIVE when afflicted with Acid or when enemies show ⚠ CHARGING to cut damage by 50% and purge Acid.');
+      }
+    } else if (victory && run) {
+      if (run.stage.level >= 2 && (save.samplesRare || 0) < 4) {
+        tips.push('Ready for 🟠 Rare Samples? Try HARD difficulty or Stage 3+ to unlock Tier-3 Talents & Gear +5.');
+      } else if (run.stage.level >= 5 && (save.samplesSuper || 0) < 2) {
+        tips.push('Need 🟣 Super Samples? Challenge Stage 6+ or Stage 3+ on HELLDIVE difficulty!');
+      }
+    }
+    if (!victory && tips.length === 0) tips.push('Tap 📊 BUILD during runs to complete 2-skill Synergies, and save ⚠ DIVE for enemy Super Charges!');
+    return { tips: tips.slice(0, 2), action };
+  }
+
   return {
     getSave, getRun, livingEnemies, getPrimaryTarget, getLockedTarget, setLockedTarget, cycleLockedTarget,
     getSkillRank, getSkillCost, isSkillReqMet, isSkillActive, getEffectiveSkillRank, switchSkillBranch, getTotalSkillRanks, getTotalMaxRanks, getBranchRanks, previewSkillUpgrade, respecSkills, getSpeedInitiatives, canUpgradeSkill, upgradeSkill,
@@ -3031,7 +3149,7 @@ window.HD_ENGINE = (() => {
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
     getHighestUnlockedStage, toggleAutoMarch, spinOrbitalRoulette,
-    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace, getSupportWeaponDef,
+    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace, getSupportWeaponDef, getRecommendedCP, getSynergyProgress, getEnemyTraitGuide, getPostRunCoach,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist
   };
 })();

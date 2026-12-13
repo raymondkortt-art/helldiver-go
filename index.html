@@ -50,6 +50,7 @@
             <img id="hub-logo-img" class="pixel-sprite hub-logo" alt="Helldiver Go!" />
             <div id="hub-cp-pill" class="cp-badge">CP <strong>0</strong></div>
             <div id="hub-streak-pill" class="streak-pill" style="display:none;">🔥×1</div>
+            <button id="btn-field-guide" class="guide-pill-btn" title="Field Guide & Controls">? GUIDE</button>
           </div>
         </div>
 
@@ -66,6 +67,7 @@
           <div id="chapter-card" class="mission-plate">
             <div class="mission-plate-top">
               <span id="chapter-faction" class="mission-faction">STAGE 1</span>
+              <span id="hub-cp-readiness" class="cp-readiness-pill safe">SAFE</span>
               <span id="chapter-stars" class="mission-stars">LV.1</span>
             </div>
             <div id="chapter-name" class="mission-name">CRIMSICA OUTSKIRTS</div>
@@ -314,6 +316,8 @@
           <div id="result-title" class="modal-title">STAGE CLEARED</div>
           <div id="result-sub" class="modal-sub">Democracy has been delivered!</div>
           <div id="result-stats" class="result-stats"></div>
+          <div id="result-dmg-chart" class="result-dmg-chart"></div>
+          <div id="result-coach" class="result-coach" style="display:none;"></div>
           <div class="modal-actions">
             <button id="btn-result-hub" class="hw-btn secondary">DESTROYER</button>
             <button id="btn-result-again" class="hw-btn">NEXT / REPLAY</button>
@@ -373,6 +377,36 @@
       </div>
     </div>
 
+
+    <!-- MODAL: TACTICAL BUILD, SYNERGY & LIVE DAMAGE INSPECTOR (P0/P1) -->
+    <div id="modal-build" class="modal-backdrop">
+      <div class="modal-box saves-modal-box build-modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div class="saves-modal-head">
+            <div class="modal-title">TACTICAL BUILD &amp; DPS</div>
+            <button id="btn-build-close" class="hw-icon-btn" title="Close">✕</button>
+          </div>
+          <div id="build-modal-content" class="build-modal-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ENEMY INTEL & QUICK FIELD GUIDE (P0/P1) -->
+    <div id="modal-intel" class="modal-backdrop">
+      <div class="modal-box saves-modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div class="saves-modal-head">
+            <div id="intel-modal-title" class="modal-title">TACTICAL INTEL</div>
+            <button id="btn-intel-close" class="hw-icon-btn" title="Close">✕</button>
+          </div>
+          <div id="intel-modal-sub" class="modal-sub">Enemy abilities &amp; direct counters</div>
+          <div id="intel-modal-content" class="intel-modal-content"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: 3-SLOT SAVE MANAGER & BACKUP CODE -->
     <div id="modal-saves" class="modal-backdrop">
       <div class="modal-box saves-modal-box">
@@ -384,7 +418,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.30 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.31 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -413,7 +447,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.30';
+      window.HD_APP_VERSION = 'v0.9.31';
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -442,7 +476,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.30 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.30 · OFFLINE MODE ✓');
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.31 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.31 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }
