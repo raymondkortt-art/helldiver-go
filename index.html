@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HELLDIVER GO! — For Super Earth!</title>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="preload" as="image" href="assets/helldiver.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/logo_title.webp" />
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Helldiver Go!">
@@ -47,7 +49,7 @@
       <div class="hub-inner">
         <div class="hub-top-cluster">
           <div class="hub-brand-mini">
-            <img id="hub-logo-img" class="pixel-sprite hub-logo" alt="Helldiver Go!" />
+            <img id="hub-logo-img" class="pixel-sprite hub-logo" src="assets/logo_title.webp" decoding="async" fetchpriority="high" alt="Helldiver Go!" />
             <div id="hub-cp-pill" class="cp-badge">CP <strong>0</strong></div>
             <div id="hub-streak-pill" class="streak-pill" style="display:none;">🔥×1</div>
             <button id="btn-field-guide" class="guide-pill-btn" title="Field Guide & Controls">? GUIDE</button>
@@ -89,7 +91,7 @@
         <div class="hub-stage">
           <div class="hero-pedestal-glow"></div>
           <div id="hero-quip-bubble" class="hero-quip-bubble" style="display:none;">FOR SUPER EARTH!</div>
-          <img id="hub-hero-img" class="pixel-sprite hub-hero-sprite" alt="Helldiver" />
+          <img id="hub-hero-img" class="pixel-sprite hub-hero-sprite" src="assets/helldiver.webp" decoding="async" fetchpriority="high" alt="Helldiver" />
           <div class="hero-ground-shadow"></div>
           <div id="hub-skin-badge" class="skin-ability-pill">B-01 TACTICAL • LIBERATOR BARRAGE</div>
           <div id="hub-loadout-chips" class="hub-loadout-dock"></div>
@@ -420,7 +422,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.32 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.33 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -449,7 +451,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.32';
+      window.HD_APP_VERSION = 'v0.9.33';
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -478,7 +480,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.32 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.32 · OFFLINE MODE ✓');
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.33 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.33 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }

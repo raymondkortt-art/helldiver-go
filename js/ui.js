@@ -115,35 +115,7 @@ window.HD_UI = (() => {
         openCrateReveal(lastGachaType, lastGachaCount);
       });
     }
-    if ($('result-dmg-chart')) {
-      $('result-dmg-chart').innerHTML = buildDamageChartHtml(run.dmgStats);
-    }
-    const coachEl = $('result-coach');
-    if (coachEl && window.HD_ENGINE.getPostRunCoach) {
-      const coach = window.HD_ENGINE.getPostRunCoach(victory);
-      if (coach.tips.length > 0) {
-        coachEl.style.display = 'block';
-        coachEl.innerHTML = `
-          <div class="coach-title">${victory ? 'NEXT OBJECTIVE' : 'TACTICAL DEBRIEF'}</div>
-          ${coach.tips.map(t => `<div class="coach-tip">• ${t}</div>`).join('')}
-          ${coach.action ? `<button type="button" id="btn-coach-action" class="hw-btn sm coach-action-btn">${coach.action.label}</button>` : ''}
-        `;
-        const cBtn = $('btn-coach-action');
-        if (cBtn && coach.action) {
-          cBtn.addEventListener('click', () => {
-            window.HD_AUDIO.playClick();
-            $('modal-result').classList.remove('open');
-            if (coach.action.nav === 'armory' && coach.action.subtab) {
-              armorySubTab = coach.action.subtab;
-            }
-            switchScreen(coach.action.nav);
-          });
-        }
-      } else {
-        coachEl.style.display = 'none';
-      }
-    }
-        if ($('btn-result-crates')) {
+    if ($('btn-result-crates')) {
       $('btn-result-crates').addEventListener('click', () => {
         window.HD_AUDIO.playClick();
         $('modal-result').classList.remove('open');
@@ -744,8 +716,8 @@ window.HD_UI = (() => {
     const loadout = window.HD_ENGINE.getLoadoutStats();
 
     if (assets[st.bgKey]) $('hub-bg').style.backgroundImage = `url(${assets[st.bgKey]})`;
-    if (assets[loadout.skin.spriteKey]) $('hub-hero-img').src = assets[loadout.skin.spriteKey];
-    if (assets.logo_title && $('hub-logo-img')) $('hub-logo-img').src = assets.logo_title;
+    if (assets[loadout.skin.spriteKey] && $('hub-hero-img').getAttribute('src') !== assets[loadout.skin.spriteKey]) $('hub-hero-img').src = assets[loadout.skin.spriteKey];
+    if (assets.logo_title && $('hub-logo-img') && $('hub-logo-img').getAttribute('src') !== assets.logo_title) $('hub-logo-img').src = assets.logo_title;
 
     const gMode = window.HD_ENGINE.getGameMode();
     document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b.dataset.gmode === gMode));
@@ -824,7 +796,7 @@ window.HD_UI = (() => {
 
     const pePill = $('hub-planet-effect');
     if (pePill && window.HD_ENGINE.getPlanetEffect) {
-      const peStage = (gmode === 'daily') ? window.HD_ENGINE.getDailyInfo().stage : stage;
+      const peStage = (gMode === 'daily') ? window.HD_ENGINE.getDailyInfo().stage : st;
       const pe = window.HD_ENGINE.getPlanetEffect(peStage);
       if (pe) {
         pePill.style.display = 'inline-flex';
@@ -840,7 +812,7 @@ window.HD_UI = (() => {
         cpBadge.className = 'cp-readiness-pill fair';
         cpBadge.textContent = 'SCALING ∞';
       } else {
-        const tgtStage = gMode === 'daily' ? window.HD_ENGINE.getDailyInfo().stage : stage;
+        const tgtStage = gMode === 'daily' ? window.HD_ENGINE.getDailyInfo().stage : st;
         const tgtDiff = gMode === 'campaign' ? (window.HD_ENGINE.getDifficulty ? window.HD_ENGINE.getDifficulty().id : 'cadet') : 'cadet';
         const info = window.HD_ENGINE.getRecommendedCP(tgtStage.level, tgtDiff);
         const recStr = info.recCP >= 1000 ? `${(info.recCP / 1000).toFixed(1)}k` : `${info.recCP}`;
@@ -2268,6 +2240,35 @@ window.HD_UI = (() => {
       <div class="result-row"><span>SAMPLES EARNED:</span><strong>+${run.earnedSamples}🟢${(run.earnedRare || 0) > 0 ? `  +${run.earnedRare}🟠` : ''}${(run.earnedSuper || 0) > 0 ? `  +${run.earnedSuper}🟣` : ''}</strong></div>
       ${((run.earnedBoxesStd || 0) + (run.earnedBoxesSuper || 0)) > 0 ? `<div class="result-row crate-res-row"><span>SUPPLY CRATES:</span><strong>${(run.earnedBoxesStd || 0) > 0 ? `+${run.earnedBoxesStd}📦 ` : ''}${(run.earnedBoxesSuper || 0) > 0 ? `+${run.earnedBoxesSuper}🎁` : ''}</strong></div>` : ''}
     `;
+    if ($('result-dmg-chart')) {
+      $('result-dmg-chart').innerHTML = buildDamageChartHtml(run.dmgStats);
+    }
+    const coachEl = $('result-coach');
+    if (coachEl && window.HD_ENGINE.getPostRunCoach) {
+      const coach = window.HD_ENGINE.getPostRunCoach(victory);
+      if (coach.tips.length > 0) {
+        coachEl.style.display = 'block';
+        coachEl.innerHTML = `
+          <div class="coach-title">${victory ? 'NEXT OBJECTIVE' : 'TACTICAL DEBRIEF'}</div>
+          ${coach.tips.map(t => `<div class="coach-tip">• ${t}</div>`).join('')}
+          ${coach.action ? `<button type="button" id="btn-coach-action" class="hw-btn sm coach-action-btn">${coach.action.label}</button>` : ''}
+        `;
+        const cBtn = $('btn-coach-action');
+        if (cBtn && coach.action) {
+          cBtn.addEventListener('click', () => {
+            window.HD_AUDIO.playClick();
+            $('modal-result').classList.remove('open');
+            if (coach.action.nav === 'armory' && coach.action.subtab) {
+              armoryTab = coach.action.subtab;
+              document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.armory === armoryTab));
+            }
+            switchScreen(coach.action.nav);
+          });
+        }
+      } else {
+        coachEl.style.display = 'none';
+      }
+    }
     if ($('btn-result-crates')) {
       const totWon = (run.earnedBoxesStd || 0) + (run.earnedBoxesSuper || 0);
       $('btn-result-crates').style.display = totWon > 0 ? 'inline-flex' : 'none';
