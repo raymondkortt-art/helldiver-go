@@ -439,6 +439,15 @@ window.HD_UI = (() => {
     if ($('btn-field-guide')) {
       $('btn-field-guide').addEventListener('click', () => openFieldGuideModal());
     }
+    if ($('hub-planet-effect')) {
+      $('hub-planet-effect').addEventListener('click', () => openPlanetEffectModal(null));
+    }
+    if ($('battle-planet-effect')) {
+      $('battle-planet-effect').addEventListener('click', () => {
+        const r = window.HD_ENGINE.getRun();
+        openPlanetEffectModal(r ? r.stage : null);
+      });
+    }
     if ($('btn-build-close')) {
       $('btn-build-close').addEventListener('click', () => {
         window.HD_AUDIO.playClick();
@@ -813,6 +822,18 @@ window.HD_UI = (() => {
     }).join('');
     $('hub-loadout-chips').innerHTML = `<span class="dock-slot primary">${ico(loadout.weapon.icon, loadout.weapon.color, 15)} ${loadout.weapon.short}</span>${stratSlots}`;
 
+    const pePill = $('hub-planet-effect');
+    if (pePill && window.HD_ENGINE.getPlanetEffect) {
+      const peStage = (gmode === 'daily') ? window.HD_ENGINE.getDailyInfo().stage : stage;
+      const pe = window.HD_ENGINE.getPlanetEffect(peStage);
+      if (pe) {
+        pePill.style.display = 'inline-flex';
+        pePill.style.borderColor = pe.color;
+        pePill.innerHTML = `<span style="color:${pe.color}">${pe.icon} ${pe.name}</span> · ${pe.shortTag}`;
+      } else {
+        pePill.style.display = 'none';
+      }
+    }
     const cpBadge = $('hub-cp-readiness');
     if (cpBadge && window.HD_ENGINE.getRecommendedCP) {
       if (gMode === 'endless') {
@@ -1827,6 +1848,17 @@ window.HD_UI = (() => {
         lockBadge.style.display = 'none';
       }
     }
+    const bpe = $('battle-planet-effect');
+    if (bpe) {
+      const pe = run && run.planetEffect;
+      if (pe) {
+        bpe.style.display = 'inline-flex';
+        bpe.style.borderColor = pe.color;
+        bpe.innerHTML = `<span style="color:${pe.color}">${pe.icon} ${pe.name}</span> <span style="opacity:.75">ⓘ</span>`;
+      } else {
+        bpe.style.display = 'none';
+      }
+    }
     const trBar = $('enemy-traits-bar');
     if (trBar) {
       if (inCombat && alive.length > 0) {
@@ -2160,6 +2192,34 @@ window.HD_UI = (() => {
         <div class="intel-card-ctr"><strong>COUNTER:</strong> ${g.counter}</div>
       </div>
     `).join('');
+    $('modal-intel').classList.add('open');
+  }
+
+  function openPlanetEffectModal(stageOpt) {
+    const gmode = window.HD_ENGINE.getGameMode();
+    const stg = stageOpt || (gmode === 'daily'
+      ? window.HD_ENGINE.getDailyInfo().stage
+      : (window.HD_DATA.STAGES[hubStageIdx] || window.HD_DATA.STAGES[0]));
+    const pe = window.HD_ENGINE.getPlanetEffect(stg);
+    if (!pe) return;
+    if (stageOpt) pauseCombatForModal();
+    window.HD_AUDIO.playClick();
+    $('intel-modal-title').textContent = `${pe.icon} ${pe.name}`;
+    $('intel-modal-sub').textContent = `PLANET: ${stg.name.toUpperCase()} (${stg.faction})`;
+    $('intel-modal-content').innerHTML = `
+      <div class="pe-card" style="border-color:${pe.color}55;">
+        <div class="pe-row-lbl" style="color:#f87171;">⚠ ENVIRONMENTAL HAZARD</div>
+        <div class="pe-row-txt">${pe.hazard}</div>
+      </div>
+      <div class="pe-card" style="border-color:${pe.color}55;">
+        <div class="pe-row-lbl" style="color:#34d399;">⚡ TACTICAL ADVANTAGE</div>
+        <div class="pe-row-txt">${pe.buff}</div>
+      </div>
+      <div class="pe-card" style="border-color:${pe.color}55;">
+        <div class="pe-row-lbl" style="color:#ffe81f;">🛡 RECOMMENDED COUNTERPLAY</div>
+        <div class="pe-row-txt">${pe.counter}</div>
+      </div>
+    `;
     $('modal-intel').classList.add('open');
   }
 

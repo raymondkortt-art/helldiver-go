@@ -72,6 +72,7 @@
             </div>
             <div id="chapter-name" class="mission-name">CRIMSICA OUTSKIRTS</div>
             <div id="chapter-lib" class="lib-text">10 DAYS • BOSS: BILE TITAN</div>
+            <button id="hub-planet-effect" class="planet-effect-pill" type="button" title="Tap for Planetary Hazard Briefing">⚡ ION STORM · Strat -15% · Crit +20%</button>
             <div id="chapter-reward" class="mission-rewards"></div>
           </div>
           <button id="btn-planet-next" class="arrow-btn" title="Next Stage">▶</button>
@@ -225,6 +226,7 @@
               <span id="lbl-enemy-hp" class="squad-num">96/96</span>
             </div>
             <div id="enemy-traits-bar" class="enemy-traits-bar" style="display:none;"></div>
+            <button id="battle-planet-effect" class="battle-planet-pill" type="button" style="display:none;" title="Tap for Planetary Hazard Briefing"></button>
             <div id="combo-badge" class="combo-badge" style="display:none;">COMBO ×0</div>
             <div id="target-lock-badge" class="target-lock-badge" style="display:none;">TAP ENEMY TO LOCK</div>
           </div>
@@ -418,7 +420,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.31 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.32 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -447,7 +449,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.31';
+      window.HD_APP_VERSION = 'v0.9.32';
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -476,7 +478,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.31 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.31 · OFFLINE MODE ✓');
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.32 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.32 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }

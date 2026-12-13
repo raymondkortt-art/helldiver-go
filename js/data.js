@@ -15,9 +15,94 @@ window.HD_DATA = {
   },
 
   // 1 Stage = 1 Level Progression
+
+  PLANET_EFFECTS: {
+    ion_storm: {
+      id: 'ion_storm',
+      icon: '⚡',
+      name: 'ION STORM',
+      color: '#38bdf8',
+      shortTag: 'Strat Charge -15% · Crit & Arc +20% DMG',
+      hazard: 'Stratagem charge rate reduced by 15% due to atmospheric interference.',
+      buff: 'Static-charged air boosts Critical Hits & Arc/Tesla damage by +20%.',
+      counter: 'Build Crit or Arc/Tesla synergies to turn the storm into free burst DPS.'
+    },
+    jungle_mist: {
+      id: 'jungle_mist',
+      icon: '🌫️',
+      name: 'JUNGLE MIST',
+      color: '#818cf8',
+      shortTag: '12% Fog Miss (0% Locked) · Player +12% Dodge',
+      hazard: 'Dense twilight fog gives unlocked primary shots a 12% miss chance.',
+      buff: 'Helldiver gains +12% Dodge against enemy attacks; Stratagems & Arc never miss.',
+      counter: 'Tap any enemy or press LOCK to engage Target Lock and bypass fog miss completely.'
+    },
+    fire_tornado: {
+      id: 'fire_tornado',
+      icon: '🔥',
+      name: 'FIRE TORNADOES',
+      color: '#f97316',
+      shortTag: 'Flame Sweep /3T · All Burn & Fire +30%',
+      hazard: 'Every 3rd turn a Fire Tornado scorches both sides for 6% Max HP.',
+      buff: 'All Burn, Flamethrower & Napalm damage is amplified by +30% and ignites enemies.',
+      counter: 'Use Shields or tap DIVE / BRACE on Tornado turns to cut scorch damage by 70%.'
+    },
+    extreme_cold: {
+      id: 'extreme_cold',
+      icon: '❄️',
+      name: 'EXTREME COLD',
+      color: '#67e8f9',
+      shortTag: 'All Units -15 SPD · Strat & Support +22%',
+      hazard: 'Sub-zero blizzards slow both Helldiver and enemies by -15 SPD.',
+      buff: 'Optimal weapon cooling grants +22% Stratagem & Support Weapon DMG and +15% Charge.',
+      counter: 'Bring heavy Support Weapons & Stratagems—enemies move slower while your ordnance hits harder.'
+    },
+    meteor_storm: {
+      id: 'meteor_storm',
+      icon: '☄️',
+      name: 'METEOR STORM',
+      color: '#c084fc',
+      shortTag: 'Meteor Stun /3T · +15% Crit Rate',
+      hazard: 'Every 3rd turn tremors jolt unshielded Helldivers for glancing impact damage.',
+      buff: 'Meteors slam a random enemy for 10% Max HP + STUN every 3rd turn, plus +15% Crit Rate.',
+      counter: 'Keep any Shield active to negate tremor chip damage while capitalizing on +15% Crit.'
+    },
+    acid_rain: {
+      id: 'acid_rain',
+      icon: '🧪',
+      name: 'ACID RAIN',
+      color: '#a3e635',
+      shortTag: 'Armor/DEF -25% Both · +10% ATK Both',
+      hazard: 'Corrosive rain melts 25% of Helldiver DEF and boosts enemy ATK by +10%.',
+      buff: 'Enemy Heavy Armor reduction is cut in half and Helldiver gains +10% ATK.',
+      counter: 'High-stakes glass-cannon fights—lean on Shields, DIVE/BRACE, and fast burst eliminations.'
+    },
+    toxic_spores: {
+      id: 'toxic_spores',
+      icon: '🍄',
+      name: 'TOXIC SPORES',
+      color: '#34d399',
+      shortTag: 'Healing -25% Both · +25 Wave Shield · +15% AoE',
+      hazard: 'Choking spore clouds reduce all HP healing & enemy Auto-Repair by 25%.',
+      buff: 'Pressurized filters grant +25 Shield every wave and boost AoE/Skill/Burn DMG by +15%.',
+      counter: 'Rely on Shields over raw HP healing and bring AoE/Burn to shred spore swarms.'
+    },
+    democratic_fervor: {
+      id: 'democratic_fervor',
+      icon: '🌟',
+      name: 'ORBITAL DEFENSE',
+      color: '#ffe81f',
+      shortTag: 'Strat +20% & +25% Chg · SEAF +25% · Foes +12%',
+      hazard: 'Invading forces enter Total War with +12% ATK and +15% SPD.',
+      buff: 'Super Earth orbital grid grants +25% Stratagem Charge, +20% Strat DMG, and +25% SEAF ATK.',
+      counter: 'Unleash rapid Stratagem Chains and SEAF allies to overwhelm the invasion fleet.'
+    }
+  },
+
   STAGES: [
     {
       id: 'stage_1',
+      planetEffect: 'ion_storm',
       level: 1,
       stageHpMult: 1.0,
       stageAtkMult: 1.0,
@@ -55,6 +140,7 @@ window.HD_DATA = {
     },
     {
       id: 'stage_2',
+      planetEffect: 'jungle_mist',
       level: 2,
       stageHpMult: 1.25,
       stageAtkMult: 1.15,
@@ -93,6 +179,7 @@ window.HD_DATA = {
     },
     {
       id: 'stage_3',
+      planetEffect: 'fire_tornado',
       level: 3,
       stageHpMult: 1.35,
       stageAtkMult: 1.22,
@@ -130,6 +217,7 @@ window.HD_DATA = {
     },
     {
       id: 'stage_4',
+      planetEffect: 'extreme_cold',
       level: 4,
       stageHpMult: 1.40,
       stageAtkMult: 1.25,
@@ -167,6 +255,7 @@ window.HD_DATA = {
     },
     {
       id: 'stage_5',
+      planetEffect: 'meteor_storm',
       level: 5,
       stageHpMult: 1.35,
       stageAtkMult: 1.20,
@@ -205,6 +294,7 @@ window.HD_DATA = {
     },
     {
       id: 'stage_6',
+      planetEffect: 'acid_rain',
       level: 6,
       stageHpMult: 1.30,
       stageAtkMult: 1.18,
@@ -242,6 +332,7 @@ window.HD_DATA = {
     },
     {
       id: 'stage_7',
+      planetEffect: 'toxic_spores',
       level: 7,
       stageHpMult: 1.25,
       stageAtkMult: 1.15,
@@ -279,6 +370,7 @@ window.HD_DATA = {
     },
     {
       id: 'stage_8',
+      planetEffect: 'democratic_fervor',
       level: 8,
       stageHpMult: 1.20,
       stageAtkMult: 1.12,

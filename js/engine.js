@@ -285,6 +285,7 @@ window.HD_ENGINE = (() => {
         seafSquad: run.seafSquad,
         guardDog: run.guardDog,
         supportWeapon: run.supportWeapon || null,
+        planetEffectId: run.planetEffect ? run.planetEffect.id : null,
         activeEventId: run.activeEvent ? run.activeEvent.id : '',
         stratCharges: run.stratagems.map(sl => ({ id: sl.def.id, charge: sl.charge })),
         earnedReq: run.earnedReq,
@@ -382,6 +383,7 @@ window.HD_ENGINE = (() => {
       run.seafSquad = snap.seafSquad || null;
       run.guardDog = snap.guardDog || null;
       run.supportWeapon = snap.supportWeapon || null;
+      if (snap.planetEffectId) run.planetEffect = getPlanetEffect(snap.planetEffectId);
       run.activeEvent = snap.activeEventId
         ? (window.HD_DATA.ADVENTURE_EVENTS.find(e => e.id === snap.activeEventId) || null)
         : null;
@@ -1456,6 +1458,22 @@ window.HD_ENGINE = (() => {
   }
 
   // ==================== START STAGE RUN (1 STAGE = 1 LEVEL) ====================
+  function getPlanetEffect(stageOrId) {
+    const map = window.HD_DATA.PLANET_EFFECTS || {};
+    if (!stageOrId) {
+      if (run && run.planetEffect) return run.planetEffect;
+      return map.ion_storm || null;
+    }
+    if (typeof stageOrId === 'string') {
+      if (map[stageOrId]) return map[stageOrId];
+      const stg = (window.HD_DATA.STAGES || []).find(s => s.id === stageOrId);
+      return (stg && map[stg.planetEffect]) || map.ion_storm || null;
+    }
+    if (stageOrId.planetEffect && typeof stageOrId.planetEffect === 'object') return stageOrId.planetEffect;
+    if (stageOrId.planetEffect && map[stageOrId.planetEffect]) return map[stageOrId.planetEffect];
+    return map.ion_storm || null;
+  }
+
   function startRun(stageId, modeOpt) {
     const mode = modeOpt || getGameMode();
     const daily = mode === 'daily' ? getDailyInfo() : null;
@@ -1470,9 +1488,18 @@ window.HD_ENGINE = (() => {
       return { def, charge: Math.round(def.maxCharge * st.startCharge) };
     });
     const runRng = daily ? makeSeededRng('HD_RUN_' + daily.dateKey) : Math.random;
+    const pEff = getPlanetEffect(stage);
+    const peId = pEff ? pEff.id : '';
+    const peAtkMult = (peId === 'acid_rain') ? 1.10 : 1.0;
+    const peSpdDelta = (peId === 'extreme_cold') ? -15 : 0;
+    const peCritBonus = (peId === 'meteor_storm') ? 0.15 : 0;
+    const peChargeMult = (peId === 'ion_storm') ? 0.85 : (peId === 'extreme_cold' ? 1.15 : (peId === 'democratic_fervor' ? 1.25 : 1.0));
+    const peStratBonus = (peId === 'extreme_cold') ? 0.22 : (peId === 'democratic_fervor' ? 0.20 : 0);
+    const peSeafBonus = (peId === 'democratic_fervor') ? 0.25 : 0;
 
     run = {
       mode,
+      planetEffect: pEff,
       dailyDate: daily ? daily.dateKey : '',
       mutator: mut,
       rng: runRng,
@@ -1484,10 +1511,10 @@ window.HD_ENGINE = (() => {
       weapon: st.weapon,
       armor: st.armor,
       cape: st.cape,
-      baseAtk: Math.round(st.atk * (mut ? mut.atkMult : 1)),
+      baseAtk: Math.round(st.atk * (mut ? mut.atkMult : 1) * peAtkMult),
       atkMult: 1,
       def: st.def,
-      spd: st.spd + (mut ? (mut.spdBonus || 0) : 0),
+      spd: Math.max(40, st.spd + (mut ? (mut.spdBonus || 0) : 0) + peSpdDelta),
       sentryHpMult: st.sentryHpMult,
       sentryAtkMult: st.sentryAtkMult,
       sentrySpdBonus: st.sentrySpdBonus,
@@ -1496,12 +1523,12 @@ window.HD_ENGINE = (() => {
       guardDog: null,
       supportWeapon: null,
       turnQueue: [],
-      critChance: st.critChance,
+      critChance: Math.min(0.95, st.critChance + peCritBonus),
       critMult: st.critMult,
       armorShredBonus: st.armorShredBonus || 0,
       droneAtkMult: st.droneAtkMult || 1,
       droneSpdBonus: st.droneSpdBonus || 0,
-      seafPowerMult: st.seafPowerMult || 1,
+      seafPowerMult: (st.seafPowerMult || 1) + peSeafBonus,
       diveShieldMult: st.diveShieldMult || 1,
       stratCritChance: st.stratCritChance || 0,
       stratShieldGain: st.stratShieldGain || 0,
@@ -1512,8 +1539,8 @@ window.HD_ENGINE = (() => {
       undyingReady: st.hasUndying,
       playerTurnCount: 0,
       expMult: st.expMult * diff.expMult,
-      stratPower: st.stratPower,
-      chargeMult: st.chargeMult,
+      stratPower: st.stratPower + peStratBonus,
+      chargeMult: st.chargeMult * peChargeMult,
       rageMult: st.rageMult * (mut ? mut.rageMult : 1),
       startShield: st.startShield + (mut ? (mut.shieldBonus || 0) : 0),
       lootMult: st.lootMult * diff.lootMult,
@@ -1673,6 +1700,9 @@ window.HD_ENGINE = (() => {
 
   function healPlayer(amount) {
     if (!run || amount <= 0) return 0;
+    if (run.planetEffect && run.planetEffect.id === 'toxic_spores') {
+      amount = Math.max(1, Math.round(amount * 0.75));
+    }
     const before = run.hp;
     const over = Math.max(0, (run.hp + amount) - run.maxHp);
     run.hp = Math.min(run.maxHp, run.hp + amount);
@@ -1949,7 +1979,20 @@ window.HD_ENGINE = (() => {
       if (events) events.push({ type: 'tactical', vfx: 'orbital', text: 'ARMOR BROKEN!', targets: [target] });
     }
 
+    const peId = (run && run.planetEffect) ? run.planetEffect.id : '';
+    // Jungle Mist: 12% miss on unlocked primary shots unless Target Locked, AoE, or True-Strike!
+    if (peId === 'jungle_mist' && o.src === 'primary' && !o.aoe && !o.trueStrike && (!run.lockedTargetUid || run.lockedTargetUid !== target.uid)) {
+      if (Math.random() < 0.12) {
+        if (events) events.push({ type: 'tactical', vfx: 'evade', text: 'MIST MISS!', targets: [target] });
+        return { dmg: 0, evaded: true };
+      }
+    }
+
     let dmg = Math.max(1, Math.round(rawDmg));
+    if (peId === 'ion_storm' && (o.isCrit || o.isArc)) dmg = Math.round(dmg * 1.20);
+    if (peId === 'fire_tornado' && o.isFire) dmg = Math.round(dmg * 1.30);
+    if (peId === 'toxic_spores' && (o.aoe || o.src === 'skills')) dmg = Math.round(dmg * 1.15);
+    if (peId === 'extreme_cold' && o.src === 'support') dmg = Math.round(dmg * 1.22);
 
     // Energy Aegis Shield absorbs first (Rapid/Multi-Hit deals 2x Shield Shred!)
     if (target.shield > 0) {
@@ -1971,9 +2014,10 @@ window.HD_ENGINE = (() => {
       }
     }
 
-    // Heavy Armor Plating damage reduction (bypassed by Pierce / Broken Armor)
+    // Heavy Armor Plating damage reduction (bypassed by Pierce / Broken Armor; Acid Rain halves armor!)
     if (target.armor > 0 && !target.armorBroken && !o.pierce) {
-      dmg = Math.max(2, Math.round(dmg * (1 - target.armor)));
+      const effArmor = (peId === 'acid_rain') ? (target.armor * 0.5) : target.armor;
+      dmg = Math.max(2, Math.round(dmg * (1 - effArmor)));
     }
 
     target.hp = Math.max(0, target.hp - dmg);
@@ -2004,13 +2048,17 @@ window.HD_ENGINE = (() => {
     if (run.startWaveRage > 0) run.rage = Math.min(run.rageMax, run.rage + run.startWaveRage);
     run.sentry = null;
     run.lockedTargetUid = null;
-    const bonusWaveShield = (run.runSkills.sk_thorns || 0) * 12 + (hasSynergy('syn_immortal') ? 12 : 0);
+    const peIdW = (run.planetEffect ? run.planetEffect.id : '');
+    const bonusWaveShield = (run.runSkills.sk_thorns || 0) * 12 + (hasSynergy('syn_immortal') ? 12 : 0) + (peIdW === 'toxic_spores' ? 25 : 0);
     run.shield = Math.max(run.shield, run.startShield) + bonusWaveShield;
     const stHpM = (run.mode === 'endless') ? 1 : (run.stage.stageHpMult || 1);
     const stAtkM = (run.mode === 'endless') ? 1 : (run.stage.stageAtkMult || 1);
+    const peEnAtk = (peIdW === 'acid_rain') ? 1.10 : (peIdW === 'democratic_fervor' ? 1.12 : 1.0);
+    const peEnSpdMult = (peIdW === 'democratic_fervor') ? 1.15 : 1.0;
+    const peEnSpdAdd = (peIdW === 'extreme_cold') ? -15 : 0;
     run.enemies = w.units.map((u, i) => {
       const mHp = Math.round(u.hp * diff.hpMult * stHpM);
-      const mAtk = Math.round(u.atk * diff.atkMult * stAtkM);
+      const mAtk = Math.round(u.atk * diff.atkMult * stAtkM * peEnAtk);
       return {
         uid: (customWaveOpt ? 900 : idx * 10) + i,
         name: u.name,
@@ -2018,7 +2066,7 @@ window.HD_ENGINE = (() => {
         maxHp: mHp,
         hp: mHp,
         atk: mAtk,
-        spd: u.spd || 70,
+        spd: Math.max(20, Math.round((u.spd || 70) * peEnSpdMult) + peEnSpdAdd),
         exp: u.exp || 24,
         isBoss: !!u.isBoss,
         isElite: !!u.isElite,
@@ -2433,7 +2481,8 @@ window.HD_ENGINE = (() => {
         if (e.burn > 0) {
           events.push({ type: 'tactical', vfx: 'evade', text: 'REPAIR HALTED!', targets: [e] });
         } else {
-          const rep = Math.max(8, Math.round(e.maxHp * e.regenPct));
+          const spRepMult = (run.planetEffect && run.planetEffect.id === 'toxic_spores') ? 0.75 : 1.0;
+          const rep = Math.max(6, Math.round(e.maxHp * e.regenPct * spRepMult));
           e.hp = Math.min(e.maxHp, e.hp + rep);
           events.push({ type: 'tactical', vfx: 'heal', text: `REPAIR +${rep}`, targets: [e] });
         }
@@ -2456,7 +2505,13 @@ window.HD_ENGINE = (() => {
       const wasSuper = !!e.charging;
       if (wasSuper) e.charging = false;
       e.lungeFrames = 14;
-      const effDef = Math.max(0, run.def - (run.acidStacks || 0) * 3);
+      const peIdAtk = (run.planetEffect ? run.planetEffect.id : '');
+      if (peIdAtk === 'jungle_mist' && !wasSuper && Math.random() < 0.12) {
+        events.push({ type: 'tactical', vfx: 'evade', text: 'MIST DODGE!', targets: [e] });
+        return { waveCleared: false, defeated: false, turn: 'enemy', actor: act, events };
+      }
+      const rawDef = (peIdAtk === 'acid_rain') ? Math.round(run.def * 0.75) : run.def;
+      const effDef = Math.max(0, rawDef - (run.acidStacks || 0) * 3);
       const superMult = wasSuper ? 2.1 : 1.0;
       const braceMult = run.bracing ? 0.50 : 1.0;
       const dmgAfterDef = Math.max(e.atk * superMult * 0.22, e.atk * superMult - effDef * 0.85);
@@ -2687,6 +2742,40 @@ window.HD_ENGINE = (() => {
     }
 
     run.playerTurnCount = (run.playerTurnCount || 0) + 1;
+    const peTurnId = (run.planetEffect ? run.planetEffect.id : '');
+    // PERIODIC PLANETARY HAZARDS (Every 3rd Helldiver Turn!)
+    if (peTurnId === 'fire_tornado' && run.playerTurnCount % 3 === 0 && livingEnemies().length > 0) {
+      const fEnemies = livingEnemies();
+      fEnemies.forEach(t => {
+        const fd = Math.max(8, Math.round(t.maxHp * 0.06));
+        t.hp = Math.max(0, t.hp - fd);
+        t.burn = (t.burn || 0) + Math.max(8, Math.round(curAtk * 0.25));
+        t.hurtFrames = 10;
+        recordDmg('skills', fd, false);
+      });
+      let pBurn = Math.max(4, Math.round(run.maxHp * 0.06));
+      if (run.bracing) pBurn = Math.max(1, Math.round(pBurn * 0.30));
+      if (run.shield > 0) {
+        const used = Math.min(run.shield, pBurn);
+        run.shield -= used; pBurn -= used;
+      }
+      if (pBurn > 0) { run.hp = Math.max(1, run.hp - pBurn); if (run.dmgStats) run.dmgStats.dmgTaken += pBurn; }
+      events.push({ type: 'skinSkill', vfx: 'napalm', text: '🔥 FIRE TORNADO!', targets: fEnemies });
+    } else if (peTurnId === 'meteor_storm' && run.playerTurnCount % 3 === 0 && livingEnemies().length > 0) {
+      const fEnemies = livingEnemies();
+      const mt = fEnemies[Math.floor(Math.random() * fEnemies.length)];
+      const md = Math.max(12, Math.round(mt.maxHp * 0.10));
+      mt.hp = Math.max(0, mt.hp - md);
+      mt.stunned = true;
+      mt.hurtFrames = 12;
+      recordDmg('skills', md, false);
+      if (run.shield <= 0) {
+        const jolt = Math.max(3, Math.round(run.maxHp * 0.03));
+        run.hp = Math.max(1, run.hp - jolt);
+        if (run.dmgStats) run.dmgStats.dmgTaken += jolt;
+      }
+      events.push({ type: 'skinSkill', vfx: 'bomb500', text: `☄️ METEOR -${md} STUN!`, targets: [mt] });
+    }
     if (run.hasOverdrive && run.playerTurnCount % 3 === 0 && livingEnemies().length > 0) {
       const ot = getPrimaryTarget();
       const odDmg = Math.round(curAtk * 1.40 * (run.critMult || 1.75));
@@ -2723,7 +2812,8 @@ window.HD_ENGINE = (() => {
     }
     if ((run.runSkills.sk_arc || 0) > 0 && livingEnemies().length > 0) {
       const ts = livingEnemies().slice(0, 3);
-      const dmg = Math.round(curAtk * (0.45 + (run.runSkills.sk_arc - 1) * 0.24));
+      const arcPeMult = (peTurnId === 'ion_storm') ? 1.20 : (peTurnId === 'toxic_spores' ? 1.15 : 1.0);
+      const dmg = Math.round(curAtk * (0.45 + (run.runSkills.sk_arc - 1) * 0.24) * arcPeMult);
       ts.forEach(t => { t.hp = Math.max(0, t.hp - dmg); t.hurtFrames = 10; });
       events.push({ type: 'skill', skillId: 'arc', dmg, targets: ts });
     }
@@ -3149,7 +3239,7 @@ window.HD_ENGINE = (() => {
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
     getHighestUnlockedStage, toggleAutoMarch, spinOrbitalRoulette,
-    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace, getSupportWeaponDef, getRecommendedCP, getSynergyProgress, getEnemyTraitGuide, getPostRunCoach,
+    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace, getSupportWeaponDef, getRecommendedCP, getSynergyProgress, getEnemyTraitGuide, getPostRunCoach, getPlanetEffect,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist
   };
 })();

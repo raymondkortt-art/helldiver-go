@@ -571,29 +571,68 @@ window.HD_SPRITES = (() => {
       ctx.fillRect(0, 0, W, H);
     }
 
-    // Subtle atmospheric motes
-    if (ambients.length < 14 && Math.random() < 0.22) {
-      const col = planet.id === 'crimsica' ? '#fde047' : (planet.id === 'malevelon' ? '#f87171' : '#fb923c');
-      ambients.push({
-        x: Math.random() * W,
-        y: 40 + Math.random() * 210,
-        vx: -0.4 - Math.random() * 0.6,
-        vy: planet.id === 'hellmire' ? -(0.4 + Math.random() * 0.8) : (0.15 + Math.random() * 0.35),
-        r: 1.8 + Math.random() * 2.2,
-        life: 80 + Math.floor(Math.random() * 80),
-        maxLife: 160,
-        color: col
-      });
+    // Bespoke 8-Planet Environmental Weather & Atmospheric VFX
+    const pid = planet.id || 'crimsica';
+    const maxP = (pid === 'cyberstan' || pid === 'vernen') ? 26 : 18;
+    if (ambients.length < maxP && Math.random() < 0.35) {
+      if (pid === 'cyberstan') {
+        ambients.push({ kind: 'snow', x: Math.random() * (W + 60), y: -8, vx: -1.1 - Math.random() * 0.8, vy: 1.4 + Math.random() * 1.1, r: 1.6 + Math.random() * 2.0, life: 160, maxLife: 160, color: '#e0f2fe' });
+      } else if (pid === 'vernen') {
+        ambients.push({ kind: 'rain', x: Math.random() * (W + 40), y: -12, vx: -1.4, vy: 5.5 + Math.random() * 2.0, r: 1.2, life: 60, maxLife: 60, color: '#a3e635' });
+      } else if (pid === 'hellmire') {
+        ambients.push({ kind: 'ember', x: Math.random() * W, y: H - 20, vx: (Math.random() - 0.5) * 1.4, vy: -(1.2 + Math.random() * 1.6), r: 1.8 + Math.random() * 2.4, life: 110, maxLife: 110, color: Math.random() < 0.5 ? '#fb923c' : '#fde047' });
+      } else if (pid === 'malevelon') {
+        ambients.push({ kind: 'mist', x: W + 40, y: 50 + Math.random() * 190, vx: -(0.5 + Math.random() * 0.5), vy: 0, r: 34 + Math.random() * 28, life: 220, maxLife: 220, color: '#818cf8' });
+      } else if (pid === 'meridia') {
+        const isMeteor = Math.random() < 0.25;
+        ambients.push(isMeteor
+          ? { kind: 'meteor', x: Math.random() * W + 60, y: -10, vx: -3.2, vy: 3.4, r: 2.8, life: 55, maxLife: 55, color: '#e879f9' }
+          : { kind: 'spore', x: Math.random() * W, y: 30 + Math.random() * 220, vx: -0.3, vy: -0.25, r: 2.0 + Math.random() * 1.8, life: 120, maxLife: 120, color: '#c084fc' });
+      } else if (pid === 'oshaune') {
+        ambients.push({ kind: 'spore', x: Math.random() * W, y: 40 + Math.random() * 210, vx: -0.35 + Math.random() * 0.2, vy: -0.15 + Math.random() * 0.3, r: 2.2 + Math.random() * 2.4, life: 140, maxLife: 140, color: '#34d399' });
+      } else if (pid === 'superearth') {
+        ambients.push({ kind: 'ember', x: Math.random() * W, y: 20 + Math.random() * 220, vx: -0.45, vy: 0.35 + Math.random() * 0.4, r: 1.8 + Math.random() * 2.0, life: 120, maxLife: 120, color: '#ffe81f' });
+      } else {
+        ambients.push({ kind: 'ion', x: Math.random() * W, y: 30 + Math.random() * 210, vx: -0.5, vy: 0.2, r: 1.8 + Math.random() * 2.0, life: 95, maxLife: 95, color: '#38bdf8' });
+      }
+    }
+    // Subtle Ion Storm horizon flash or Super Earth orbital beam
+    if (pid === 'crimsica' && tick % 190 === 0) {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+      ctx.fillRect(0, 0, W, H);
+    } else if (pid === 'superearth') {
+      ctx.save();
+      ctx.globalAlpha = 0.06 + 0.03 * Math.sin(tick * 0.04);
+      ctx.fillStyle = '#ffe81f';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.72, 0); ctx.lineTo(W * 0.80, 0); ctx.lineTo(W * 0.62, H); ctx.lineTo(W * 0.50, H);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
     for (let i = ambients.length - 1; i >= 0; i--) {
       const a = ambients[i];
       a.x += a.vx; a.y += a.vy; a.life--;
-      ctx.globalAlpha = Math.min(0.6, (a.life / a.maxLife) * 0.85);
-      ctx.fillStyle = a.color;
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-      ctx.fill();
-      if (a.life <= 0) ambients.splice(i, 1);
+      const alpha = Math.min(0.65, (a.life / a.maxLife) * 0.85);
+      if (a.kind === 'rain') {
+        ctx.globalAlpha = alpha * 0.75;
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + a.vx * 2.2, a.y + a.vy * 2.2); ctx.stroke();
+      } else if (a.kind === 'meteor') {
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - a.vx * 4.5, a.y - a.vy * 4.5); ctx.stroke();
+      } else if (a.kind === 'mist') {
+        ctx.globalAlpha = alpha * 0.14;
+        ctx.fillStyle = a.color;
+        ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * 2.1, a.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = a.color;
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (a.life <= 0 || a.y > H + 20 || a.x < -80) ambients.splice(i, 1);
     }
     ctx.globalAlpha = 1;
 
