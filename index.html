@@ -154,7 +154,7 @@
       <div id="armory-inspector" class="inspector-console"></div>
     </main>
 
-    <!-- SCREEN 3: SUPER DESTROYER ORBITAL TALENT MATRIX (v0.9.34 100x REDESIGN) -->
+    <!-- SCREEN 3: SUPER DESTROYER ORBITAL TALENT MATRIX (v0.9.35 100x REDESIGN) -->
     <main id="screen-skills" class="screen">
       <div class="skills-header-bar">
         <div class="skills-title-group">
@@ -460,7 +460,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.34 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.35 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -489,7 +489,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.34';
+      window.HD_APP_VERSION = 'v0.9.35';
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -518,7 +518,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.34 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.34 · OFFLINE MODE ✓');
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.35 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.35 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }

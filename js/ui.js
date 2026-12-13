@@ -475,13 +475,40 @@ window.HD_UI = (() => {
     startLoop();
   }
 
+  let renderErrCount = 0;
   function startLoop() {
     function frame() {
-      const run = window.HD_ENGINE.getRun();
-      if (currentTab === 'battle' && run) window.HD_SPRITES.render(run);
       rafId = requestAnimationFrame(frame);
+      try {
+        const run = window.HD_ENGINE.getRun();
+        if (currentTab === 'battle' && run) {
+          window.HD_SPRITES.render(run);
+          renderErrCount = 0;
+        }
+      } catch (err) {
+        renderErrCount++;
+        console.error('[HD_SPRITES] Render error recovered:', err);
+        if (window.HD_SPRITES && window.HD_SPRITES.resetVfx) window.HD_SPRITES.resetVfx();
+      }
     }
     if (!rafId) rafId = requestAnimationFrame(frame);
+  }
+
+  function ensureLoopAlive() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    startLoop();
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') ensureLoopAlive();
+    });
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pageshow', () => ensureLoopAlive());
   }
 
   function stopAutoMarch() {
@@ -541,6 +568,7 @@ window.HD_UI = (() => {
   function switchScreen(name) {
     if (name !== 'battle') stopCombatLoop();
     currentTab = name;
+    if (name === 'battle' && !rafId) startLoop();
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     $('screen-' + name).classList.add('active');
     $('bottom-nav').classList.toggle('hidden', name === 'battle');

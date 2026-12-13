@@ -93,13 +93,29 @@ window.HD_SPRITES = (() => {
     preloadAssets();
   }
 
+  function resetVfx() {
+    particles.length = 0;
+    shells.length = 0;
+    floatTexts.length = 0;
+    effects.length = 0;
+    shockwaves.length = 0;
+    shakeFrames = 0;
+    flashFrames = 0;
+    playerRecoil = 0;
+    playerHurt = 0;
+    podDropFrames = 0;
+    hellpodAnim = null;
+    bossBanner = null;
+  }
+
   function triggerMarch(frames = 34) {
     marchFrames = frames;
     spawnParticles(HERO_X - 18, HERO_Y - 4, '#cbd5e1', 7, 2.8, 4.5);
   }
 
   function spawnShockwave(x, y, maxR, color, life = 22) {
-    shockwaves.push({ x, y, r: 8, maxR, color, life, maxLife: life });
+    if (shockwaves.length >= 16) shockwaves.shift();
+    shockwaves.push({ x, y, r: 8, maxR: Math.max(12, maxR || 40), color, life: Math.max(1, life || 22), maxLife: Math.max(1, life || 22) });
   }
 
   function triggerHellpodDrop(label = 'FOR SUPER EARTH!') {
@@ -205,7 +221,8 @@ window.HD_SPRITES = (() => {
   }
 
   function spawnParticles(x, y, color, count, speed = 5.2, sizeMax = 6.5) {
-    for (let i = 0; i < count; i++) {
+    const cap = Math.min(count, Math.max(0, 160 - particles.length));
+    for (let i = 0; i < cap; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 1.1 + Math.random() * speed;
       particles.push({
@@ -221,13 +238,15 @@ window.HD_SPRITES = (() => {
   }
 
   function spawnShells(x, y, count = 4, color = '#ffe81f') {
-    for (let i = 0; i < count; i++) {
+    const cap = Math.min(count, Math.max(0, 60 - shells.length));
+    for (let i = 0; i < cap; i++) {
       shells.push({ x, y, vx: -1.6 - Math.random() * 2.2, vy: -2.4 - Math.random() * 2.0, life: 24, color });
     }
   }
 
   function addFloatText(x, y, text, color = '#ffe81f', big = false) {
-    floatTexts.push({ x, y, text, color, big, life: 42, maxLife: 42 });
+    if (floatTexts.length >= 30) floatTexts.shift();
+    floatTexts.push({ x, y, text: String(text || ''), color, big, life: 42, maxLife: 42 });
   }
 
   function triggerPlayerFire(dmg, isCrit, target, weaponId) {
@@ -351,14 +370,18 @@ window.HD_SPRITES = (() => {
     if (list.length === 0) return;
     playerRecoil = 8;
     const col = ev.color || '#38bdf8';
+    if (ev.vfx === 'arc') {
+      const pts = [{ x: HERO_X + 46, y: HERO_Y - 54 }].concat(list.map(t => targetXY(t)));
+      effects.push({ type: 'arc', pts, frames: 16, maxFrames: 16 });
+    }
     list.forEach((t, idx) => {
       const pt = targetXY(t);
       if (ev.vfx === 'rail') {
         effects.push({ type: 'rail', tx: pt.x, ty: pt.y + 34, frames: 18, maxFrames: 18 });
       } else if (ev.vfx === 'arc') {
-        effects.push({ type: 'arc', tx: pt.x, ty: pt.y, frames: 16, maxFrames: 16 });
+        // Chained arc effect already pushed above
       } else if (ev.vfx === 'flame') {
-        effects.push({ type: 'napalm', tx: pt.x, ty: pt.y, frames: 16, maxFrames: 16 });
+        effects.push({ type: 'sentryFlame', sx: HERO_X + 46, sy: HERO_Y - 48, tx: pt.x, ty: pt.y, frames: 16, maxFrames: 16 });
       } else if (ev.vfx === 'autocannon') {
         effects.push({ type: 'autocannon', tx: pt.x, ty: pt.y, frames: 14, maxFrames: 14 });
       } else {
@@ -534,12 +557,13 @@ window.HD_SPRITES = (() => {
   }
 
   function render(state) {
-    if (!ctx) return;
+    if (!ctx || !state) return;
     tick++;
 
     const PRIO = getArtPriority();
     const planet = state.planet || { id: 'crimsica', bgKey: 'bg_crimsica' };
     ctx.save();
+    try {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
@@ -1088,9 +1112,11 @@ window.HD_SPRITES = (() => {
     // 4. Horizontal Carbot Combat VFX (Always above unit sprites!)
     const mx = HERO_X + 56;
     const my = HERO_Y - 50;
+    if (effects.length > 48) effects.splice(0, effects.length - 48);
     for (let i = effects.length - 1; i >= 0; i--) {
       const fx = effects[i];
-      const t = fx.frames / fx.maxFrames;
+      if (!fx) { effects.splice(i, 1); continue; }
+      const t = Math.max(0, Math.min(1, fx.frames / Math.max(1, fx.maxFrames || 1)));
 
       if (fx.type === 'dogLaser') {
         const a = t;
@@ -1260,13 +1286,17 @@ window.HD_SPRITES = (() => {
           ctx.fill();
         }
         ctx.restore();
-      } else if (fx.type === 'arc' && fx.pts.length >= 2) {
+      } else if (fx.type === 'arc') {
+        const pts = (Array.isArray(fx.pts) && fx.pts.length >= 2)
+          ? fx.pts
+          : [{ x: HERO_X + 46, y: HERO_Y - 54 }, { x: fx.tx || 380, y: fx.ty || 210 }];
         ctx.strokeStyle = '#07090e';
         ctx.lineWidth = 8 * t + 2;
         ctx.beginPath();
-        ctx.moveTo(fx.pts[0].x, fx.pts[0].y);
-        for (let k = 1; k < fx.pts.length; k++) {
-          const prev = fx.pts[k - 1], cur = fx.pts[k];
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) {
+          const prev = pts[k - 1], cur = pts[k];
+          if (!prev || !cur) continue;
           ctx.lineTo((prev.x + cur.x) / 2, (prev.y + cur.y) / 2 + (Math.random() - 0.5) * 34);
           ctx.lineTo(cur.x, cur.y);
         }
@@ -1327,7 +1357,7 @@ window.HD_SPRITES = (() => {
       p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life--;
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, Math.max(0.5, p.r || 2), 0, Math.PI * 2);
       ctx.fillStyle = p.color;
       ctx.fill();
       ctx.strokeStyle = '#07090e';
@@ -1355,7 +1385,7 @@ window.HD_SPRITES = (() => {
       ctx.strokeStyle = sw.color;
       ctx.lineWidth = Math.max(1.5, 5.5 * (1 - p));
       ctx.beginPath();
-      ctx.ellipse(sw.x, sw.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.ellipse(sw.x, sw.y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
       if (sw.life <= 0) shockwaves.splice(i, 1);
@@ -1548,12 +1578,13 @@ window.HD_SPRITES = (() => {
       if (ft.life <= 0) floatTexts.splice(i, 1);
     }
     ctx.globalAlpha = 1;
-
-    ctx.restore();
+    } finally {
+      ctx.restore();
+    }
   }
 
   return {
-    init, render, hitTestEnemy, triggerTargetLockPing, triggerMarch, triggerHellpodDrop, triggerSupplyDrop, triggerEventOutcome, triggerBossEntrance,
+    init, resetVfx, render, hitTestEnemy, triggerTargetLockPing, triggerMarch, triggerHellpodDrop, triggerSupplyDrop, triggerEventOutcome, triggerBossEntrance,
     triggerPlayerFire, triggerDieSkillVfx, triggerBurnTick,
     triggerStratagemVfx, triggerSupportFire, triggerEnemyAttack, triggerSentryFire, triggerSentryHit, triggerGuardDogFire, triggerSeafFire, triggerSeafHit
   };
