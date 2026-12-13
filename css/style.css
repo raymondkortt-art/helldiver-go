@@ -4833,3 +4833,80 @@ html, body {
   color: #cbd5e1;
   line-height: 1.4;
 }
+
+/* ==================== v0.9.34: BRANCHING ROUTE & PELICAN-1 EXTRACTION ==================== */
+.route-modal-box, .extract-modal-box { max-width: 410px; width: 94%; }
+.route-status-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px; padding: 6px 10px; margin-bottom: 10px;
+  font-size: 11px; font-weight: 800; color: #cbd5e1;
+}
+.route-status-bar .rs-hp { color: #34d399; }
+.route-status-bar .rs-hp.low { color: #f87171; }
+.route-modal-content, .extract-choices {
+  display: flex; flex-direction: column; gap: 9px;
+}
+.route-card {
+  width: 100%; text-align: left; cursor: pointer;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px; padding: 11px 12px;
+  color: #f8fafc; transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.route-card:active { transform: scale(0.985); }
+.route-card.danger {
+  border-color: rgba(239, 68, 68, 0.72);
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.34), rgba(15, 23, 42, 0.96));
+}
+.route-card.safe {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.32), rgba(15, 23, 42, 0.96));
+}
+.route-card.tactical {
+  border-color: rgba(34, 211, 238, 0.6);
+  background: linear-gradient(135deg, rgba(8, 51, 68, 0.36), rgba(15, 23, 42, 0.96));
+}
+.route-card.gold {
+  border-color: rgba(255, 232, 31, 0.65);
+  background: linear-gradient(135deg, rgba(113, 63, 18, 0.34), rgba(15, 23, 42, 0.96));
+}
+.route-card:disabled { opacity: 0.48; cursor: not-allowed; }
+.rc-badge {
+  display: inline-block; font-size: 9px; font-weight: 900; letter-spacing: 0.06em;
+  padding: 2px 6px; border-radius: 4px; margin-bottom: 4px;
+  background: rgba(255, 255, 255, 0.1); color: #e2e8f0;
+}
+.route-card.danger .rc-badge { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
+.route-card.safe .rc-badge { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+.route-card.tactical .rc-badge { background: rgba(34, 211, 238, 0.22); color: #67e8f9; }
+.route-card.gold .rc-badge { background: rgba(255, 232, 31, 0.22); color: #ffe81f; }
+.rc-title { font-size: 13px; font-weight: 900; letter-spacing: 0.03em; margin-bottom: 3px; color: #f8fafc; }
+.rc-desc { font-size: 11px; line-height: 1.4; color: #cbd5e1; }
+.rc-loot { margin-top: 6px; font-size: 11px; font-weight: 800; color: #ffe81f; }
+.rc-warn { display: inline-block; margin-top: 4px; color: #fca5a5; font-weight: 800; }
+.camp-skill-picker {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px;
+}
+.camp-skill-btn {
+  background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(34, 211, 238, 0.55);
+  border-radius: 7px; padding: 7px 8px; color: #f8fafc; text-align: left;
+  font-size: 10px; font-weight: 800; cursor: pointer;
+}
+.camp-skill-btn span { display: block; font-size: 9px; color: #67e8f9; font-weight: 700; margin-top: 2px; }
+.extract-stakes-box {
+  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 232, 31, 0.35);
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+  font-size: 11px; color: #e2e8f0; display: flex; flex-direction: column; gap: 4px;
+}
+.extract-stakes-row { display: flex; justify-content: space-between; font-weight: 800; }
+.result-holdout-banner {
+  border-radius: 8px; padding: 7px 10px; margin-bottom: 8px;
+  font-size: 11px; font-weight: 900; text-align: center; letter-spacing: 0.03em;
+}
+.result-holdout-banner.win {
+  background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.65); color: #6ee7b7;
+}
+.result-holdout-banner.fail {
+  background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.65); color: #fca5a5;
+}

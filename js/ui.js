@@ -194,7 +194,10 @@ window.HD_UI = (() => {
         if (!r) return;
         window.HD_AUDIO.playReady();
         switchScreen('battle');
-        if (r.pendingLevelUps > 0) checkLevelUpModal();
+        if (r.pendingExtraction) openExtractionModal();
+        else if (r.pendingRoute) openRouteModal();
+        else if (r.pendingCamp) openCampModal();
+        else if (r.pendingLevelUps > 0) checkLevelUpModal();
         else if (r.phase === 'combat') scheduleAutoCombatStep();
       });
     }
@@ -410,6 +413,12 @@ window.HD_UI = (() => {
     }
     if ($('btn-field-guide')) {
       $('btn-field-guide').addEventListener('click', () => openFieldGuideModal());
+    }
+    if ($('btn-extract-safe')) {
+      $('btn-extract-safe').addEventListener('click', () => handleExtractionChoice(false));
+    }
+    if ($('btn-extract-holdout')) {
+      $('btn-extract-holdout').addEventListener('click', () => handleExtractionChoice(true));
     }
     if ($('hub-planet-effect')) {
       $('hub-planet-effect').addEventListener('click', () => openPlanetEffectModal(null));
@@ -1556,7 +1565,7 @@ window.HD_UI = (() => {
 
   function handleNextDay() {
     const run = window.HD_ENGINE.getRun();
-    if (!run || run.ended || run.phase !== 'adventure' || run.activeEvent) return;
+    if (!run || run.ended || run.phase !== 'adventure' || run.activeEvent || run.pendingRoute || run.pendingCamp || run.pendingExtraction) return;
     if (checkLevelUpModal()) return;
 
     window.HD_AUDIO.playClick();
@@ -1574,7 +1583,12 @@ window.HD_UI = (() => {
         scheduleAutoCombatStep();
       }
     } else {
-      if (res && res.kind === 'roulette') {
+      if (res && res.kind === 'route') {
+        stopAutoMarch();
+        if (window.HD_AUDIO.playSupplyDrop) window.HD_AUDIO.playSupplyDrop();
+        openRouteModal();
+        return;
+      } else if (res && res.kind === 'roulette') {
         if (window.HD_AUDIO.playSupplyDrop) window.HD_AUDIO.playSupplyDrop();
         openRouletteModal();
         return;
@@ -1711,6 +1725,18 @@ window.HD_UI = (() => {
     const res = window.HD_ENGINE.completeCurrentWave();
     if (!res || res.skipped) return;
     renderBattle();
+    if (res.extractionPrompt) {
+      stopAutoMarch();
+      if (window.HD_AUDIO.playVictory) window.HD_AUDIO.playVictory();
+      openExtractionModal();
+      return;
+    }
+    if (res.holdoutNextWave) {
+      if (window.HD_AUDIO.playBossAlarm) window.HD_AUDIO.playBossAlarm();
+      if (window.HD_SPRITES.triggerBossEntrance) window.HD_SPRITES.triggerBossEntrance('PELICAN-1 ETA 30s · FINAL WAVE!', false);
+      combatTimer = setTimeout(() => scheduleAutoCombatStep(), 760);
+      return;
+    }
     if (res.finished) {
       window.HD_AUDIO.playVictory();
       showResultModal(true);
@@ -1746,7 +1772,9 @@ window.HD_UI = (() => {
         $('day-milestones').innerHTML = `<span class="day-pin combat" style="left:33%"></span><span class="day-pin combat" style="left:66%"></span><span class="day-pin boss" style="left:100%"></span>`;
       }
     } else {
-      $('wave-badge').textContent = (run.mode === 'daily' ? `DAILY · ` : `STAGE ${run.stage.level} · `) + `DAY ${run.day}/${run.maxDays}`;
+      $('wave-badge').textContent = run.holdoutActive
+        ? `🚁 PELICAN-1 HOLDOUT · WAVE ${run.holdoutWave}/${run.holdoutMaxWaves || 2}`
+        : ((run.mode === 'daily' ? `DAILY · ` : `STAGE ${run.stage.level} · `) + `DAY ${run.day}/${run.maxDays}`);
       const pctDay = Math.min(100, Math.round((run.day / Math.max(1, run.maxDays)) * 100));
       if ($('day-track-fill')) $('day-track-fill').style.width = pctDay + '%';
       const cDays = Object.keys(run.stage.combatDays || {}).map(Number).sort((a, b) => a - b);
@@ -2220,19 +2248,198 @@ window.HD_UI = (() => {
     $('modal-intel').classList.add('open');
   }
 
+  function openRouteModal() {
+    const run = window.HD_ENGINE.getRun();
+    if (!run || !run.pendingRoute) return;
+    const fork = run.pendingRoute;
+    const hpPct = Math.round((run.hp / Math.max(1, run.maxHp)) * 100);
+    $('route-modal-title').textContent = '🔀 TACTICAL ROUTE FORK';
+    $('route-modal-sub').textContent = `Day ${run.day}: High-risk raid for rare loot or safe SEAF camp?`;
+    $('route-status-bar').innerHTML = `
+      <span class="rs-hp${hpPct < 55 ? ' low' : ''}">HP ${run.hp}/${run.maxHp} (${hpPct}%)</span>
+      <span>SHD +${run.shield}</span>
+      <span>LVL ${run.level}</span>
+    `;
+    const smpTxt = `+${fork.rareBonus}🟠` + (fork.superBonus > 0 ? ` +${fork.superBonus}🟣` : '');
+    $('route-modal-content').innerHTML = `
+      <button type="button" id="btn-route-raid" class="route-card danger">
+        <div class="rc-badge">HIGH RISK · FORCED ELITE WAVE</div>
+        <div class="rc-title">${fork.raidTitle}</div>
+        <div class="rc-desc">${fork.raidDesc}</div>
+        <div class="rc-loot">GUARANTEED: ${smpTxt} · +1 SKILL DRAFT · +${fork.reqBonus} REQ</div>
+      </button>
+      <button type="button" id="btn-route-camp" class="route-card safe">
+        <div class="rc-badge">SAFE ROUTE · ZERO COMBAT</div>
+        <div class="rc-title">${fork.campTitle}</div>
+        <div class="rc-desc">${fork.campDesc}</div>
+        <div class="rc-loot" style="color:#6ee7b7;">CHOOSE 1: HEAL 40% · STAR-UP SKILL · OR +10% ATK BUFF</div>
+      </button>
+    `;
+    $('btn-route-raid').addEventListener('click', () => {
+      window.HD_AUDIO.playClick();
+      $('modal-route').classList.remove('open');
+      const res = window.HD_ENGINE.chooseRouteBranch('raid');
+      renderBattle();
+      if (res && res.kind === 'combat') {
+        if (window.HD_AUDIO.playBossAlarm) window.HD_AUDIO.playBossAlarm();
+        if (window.HD_SPRITES.triggerBossEntrance) window.HD_SPRITES.triggerBossEntrance(res.title || 'ELITE RAID', true);
+        combatTimer = setTimeout(() => scheduleAutoCombatStep(), 720);
+      }
+    });
+    $('btn-route-camp').addEventListener('click', () => {
+      window.HD_AUDIO.playReady();
+      window.HD_ENGINE.chooseRouteBranch('camp');
+      openCampModal();
+    });
+    $('modal-route').classList.add('open');
+  }
+
+  function openCampModal() {
+    const run = window.HD_ENGINE.getRun();
+    if (!run || !run.pendingCamp) return;
+    const s = window.HD_ENGINE.getSave();
+    const cost = run.pendingCamp.reqCost || 50;
+    const availReq = (run.earnedReq || 0) + (s.req || 0);
+    const hpPct = Math.round((run.hp / Math.max(1, run.maxHp)) * 100);
+    const healAmt = Math.round(run.maxHp * 0.40);
+    const ownedSkills = Object.keys(run.runSkills || {}).filter(k => (run.runSkills[k] || 0) > 0);
+
+    $('route-modal-title').textContent = '🛠️ SEAF FIELD CAMP';
+    $('route-modal-sub').textContent = 'Safe zone secured. Pick 1 tactical service before advancing:';
+    $('route-status-bar').innerHTML = `
+      <span class="rs-hp${hpPct < 55 ? ' low' : ''}">HP ${run.hp}/${run.maxHp} (${hpPct}%)</span>
+      <span>SHD +${run.shield}</span>
+      <span>REQ ${availReq}</span>
+    `;
+    const upgDesc = ownedSkills.length > 0
+      ? `Upgrade 1 of your ${ownedSkills.length} active run skills by +1 Level immediately.`
+      : 'No skills learned yet — claim 1 Free Skill Draft instead!';
+
+    $('route-modal-content').innerHTML = `
+      <button type="button" id="btn-camp-heal" class="route-card safe">
+        <div class="rc-badge">RECOVERY</div>
+        <div class="rc-title">🩹 FIELD MEDBAY</div>
+        <div class="rc-desc">Restore <strong>+${healAmt} HP (40%)</strong> and gain <strong>+25 Shield</strong>.</div>
+      </button>
+      <div class="route-card tactical" id="camp-upg-card">
+        <div class="rc-badge">STAR-UP</div>
+        <div class="rc-title">⬆️ UPGRADE EXISTING SKILL</div>
+        <div class="rc-desc">${upgDesc}</div>
+        <div id="camp-skill-picker" class="camp-skill-picker"></div>
+      </div>
+      <button type="button" id="btn-camp-buff" class="route-card gold" ${availReq < cost ? 'disabled' : ''}>
+        <div class="rc-badge">REQUISITION · ${cost} REQ</div>
+        <div class="rc-title">⚡ ORDNANCE OVERCLOCK</div>
+        <div class="rc-desc">Spend ${cost} REQ for <strong>+10% ATK &amp; +12% Stratagem Power</strong> for the rest of this run.</div>
+      </button>
+    `;
+
+    $('btn-camp-heal').addEventListener('click', () => {
+      window.HD_AUDIO.playHeal();
+      const res = window.HD_ENGINE.chooseCampOption('heal');
+      $('modal-route').classList.remove('open');
+      renderBattle();
+      if (window.HD_SPRITES.triggerEventOutcome && res) window.HD_SPRITES.triggerEventOutcome('heal', res.text);
+      scheduleAutoMarchIfReady();
+    });
+
+    const picker = $('camp-skill-picker');
+    if (ownedSkills.length === 0) {
+      picker.innerHTML = `<button type="button" class="camp-skill-btn" id="btn-camp-free-draft">🎁 CLAIM FREE DRAFT<span>Pick 1 new skill</span></button>`;
+      $('btn-camp-free-draft').addEventListener('click', () => {
+        window.HD_AUDIO.playReady();
+        window.HD_ENGINE.chooseCampOption('upgrade');
+        $('modal-route').classList.remove('open');
+        renderBattle();
+        checkLevelUpModal();
+      });
+    } else {
+      ownedSkills.slice(0, 6).forEach(skId => {
+        const def = (window.HD_DATA.LEVEL_UP_SKILLS || []).find(x => x.id === skId);
+        const lv = run.runSkills[skId] || 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'camp-skill-btn';
+        btn.innerHTML = `${def ? def.name : skId}<span>Lv.${lv} → Lv.${lv + 1}</span>`;
+        btn.addEventListener('click', () => {
+          window.HD_AUDIO.playReady();
+          const res = window.HD_ENGINE.chooseCampOption('upgrade', skId);
+          $('modal-route').classList.remove('open');
+          renderBattle();
+          if (window.HD_SPRITES.triggerEventOutcome && res) window.HD_SPRITES.triggerEventOutcome('atk', res.text);
+          scheduleAutoMarchIfReady();
+        });
+        picker.appendChild(btn);
+      });
+    }
+
+    $('btn-camp-buff').addEventListener('click', () => {
+      if (availReq < cost) return;
+      window.HD_AUDIO.playReady();
+      const res = window.HD_ENGINE.chooseCampOption('req_buff');
+      if (!res || !res.ok) return;
+      $('modal-route').classList.remove('open');
+      renderBattle();
+      if (window.HD_SPRITES.triggerEventOutcome) window.HD_SPRITES.triggerEventOutcome('atk', res.text);
+      scheduleAutoMarchIfReady();
+    });
+
+    $('modal-route').classList.add('open');
+  }
+
+  function openExtractionModal() {
+    const run = window.HD_ENGINE.getRun();
+    if (!run || !run.pendingExtraction) return;
+    const hpPct = Math.round((run.hp / Math.max(1, run.maxHp)) * 100);
+    const highTier = (run.stage.level >= 4) || run.mode === 'daily' || (run.difficulty && run.difficulty.id !== 'cadet');
+    const crateLabel = highTier ? '1🎁 SUPER CRATE' : '1📦 SUPPLY CRATE';
+    $('extract-stakes-box').innerHTML = `
+      <div class="extract-stakes-row"><span>CURRENT HEALTH:</span><span style="color:${hpPct < 50 ? '#f87171' : '#34d399'}">${run.hp}/${run.maxHp} (${hpPct}%) · SHD +${run.shield}</span></div>
+      <div class="extract-stakes-row"><span>SAMPLES ON BOARD:</span><span>${run.earnedSamples}🟢 ${(run.earnedRare || 0) > 0 ? `+ ${run.earnedRare}🟠 ` : ''}${(run.earnedSuper || 0) > 0 ? `+ ${run.earnedSuper}🟣` : ''}</span></div>
+      <div class="extract-stakes-row"><span>HOLDOUT JACKPOT:</span><span style="color:#ffe81f">2× ALL STAGE SAMPLES + ${crateLabel}</span></div>
+    `;
+    $('modal-extract').classList.add('open');
+  }
+
+  function handleExtractionChoice(holdout) {
+    $('modal-extract').classList.remove('open');
+    const res = window.HD_ENGINE.chooseExtraction(holdout);
+    renderBattle();
+    if (!res) return;
+    if (res.finished) {
+      window.HD_AUDIO.playVictory();
+      showResultModal(true);
+    } else if (res.kind === 'holdout') {
+      if (window.HD_AUDIO.playBossAlarm) window.HD_AUDIO.playBossAlarm();
+      if (window.HD_SPRITES.triggerBossEntrance) window.HD_SPRITES.triggerBossEntrance('PELICAN-1 INBOUND · HOLDOUT 1/2!', false);
+      combatTimer = setTimeout(() => scheduleAutoCombatStep(), 760);
+    }
+  }
+
   function showResultModal(victory) {
     stopCombatLoop();
     const run = window.HD_ENGINE.getRun();
     if (!victory) window.HD_AUDIO.playDefeat();
 
-    $('result-title').innerHTML = (victory ? ico('skull', '#ffe81f', 18) : ico('skull', '#ef4444', 18)) +
-      (victory ? ` STAGE ${run.stage.level} CLEARED!` : ' HELLDIVER KIA');
+    const titleTxt = victory
+      ? (run.holdoutSuccess ? ` PELICAN-1 EXTRACTED! (2×)` : ` STAGE ${run.stage.level} CLEARED!`)
+      : (run.holdoutFailed ? ' PELICAN-1 HOLDOUT FAILED' : ' HELLDIVER KIA');
+    $('result-title').innerHTML = (victory ? ico('skull', '#ffe81f', 18) : ico('skull', '#ef4444', 18)) + titleTxt;
     $('result-title').style.color = victory ? 'var(--se-gold)' : 'var(--se-red)';
     $('result-sub').textContent = victory
-      ? `${run.stage.name} liberated! Next stage unlocked & rewards secured.`
-      : `Reached Day ${run.day}/${run.maxDays} (LV.${run.level}). Upgrade Skins, Gear & Modules!`;
+      ? (run.holdoutSuccess
+          ? `Held the LZ through 2 reinforcement waves! ALL Samples DOUBLED + Bonus ${run.holdoutBonusCrate === 'super' ? '🎁 Super Crate' : '📦 Supply Crate'}!`
+          : `${run.stage.name} liberated! Next stage unlocked & rewards secured.`)
+      : (run.holdoutFailed
+          ? `Overwhelmed during Pelican-1 Holdout Wave ${run.holdoutWave}/2 — Emergency evac lost 50% of earned Samples.`
+          : `Reached Day ${run.day}/${run.maxDays} (LV.${run.level}). Upgrade Skins, Gear & Modules!`);
 
-    $('result-stats').innerHTML = `
+    const holdoutBanner = run.holdoutSuccess
+      ? `<div class="result-holdout-banner win">🚁 PELICAN-1 HOLDOUT VICTORY · 2× SAMPLES &amp; +1 BONUS ${run.holdoutBonusCrate === 'super' ? '🎁 SUPER CRATE' : '📦 CRATE'}!</div>`
+      : (run.holdoutFailed && run.holdoutSamplesLost
+          ? `<div class="result-holdout-banner fail">⚠ HOLDOUT WIPE · -50% SAMPLES LOST (-${run.holdoutSamplesLost.common}🟢${run.holdoutSamplesLost.rare ? ` -${run.holdoutSamplesLost.rare}🟠` : ''}${run.holdoutSamplesLost.super ? ` -${run.holdoutSamplesLost.super}🟣` : ''})</div>`
+          : '');
+    $('result-stats').innerHTML = holdoutBanner + `
       <div class="result-row"><span>OPERATION:</span><strong>${run.mode === 'endless' ? `ENDLESS WAVE ${run.endlessWave}` : (run.mode === 'daily' ? `DAILY OP (${run.mutator.name})` : `STAGE ${run.stage.level} (${run.stage.name})`)}</strong></div>
       <div class="result-row"><span>SKIN USED:</span><strong>${run.skin.name}</strong></div>
       <div class="result-row"><span>RUN LEVEL:</span><strong>LV.${run.level}</strong></div>

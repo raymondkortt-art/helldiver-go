@@ -287,6 +287,13 @@ window.HD_ENGINE = (() => {
         supportWeapon: run.supportWeapon || null,
         planetEffectId: run.planetEffect ? run.planetEffect.id : null,
         activeEventId: run.activeEvent ? run.activeEvent.id : '',
+        nextRouteDay: run.nextRouteDay || 6,
+        pendingRoute: run.pendingRoute || null,
+        pendingCamp: run.pendingCamp || null,
+        pendingExtraction: !!run.pendingExtraction,
+        holdoutActive: !!run.holdoutActive,
+        holdoutWave: run.holdoutWave || 0,
+        holdoutMaxWaves: run.holdoutMaxWaves || 2,
         stratCharges: run.stratagems.map(sl => ({ id: sl.def.id, charge: sl.charge })),
         earnedReq: run.earnedReq,
         earnedSamples: run.earnedSamples,
@@ -387,6 +394,13 @@ window.HD_ENGINE = (() => {
       run.activeEvent = snap.activeEventId
         ? (window.HD_DATA.ADVENTURE_EVENTS.find(e => e.id === snap.activeEventId) || null)
         : null;
+      run.nextRouteDay = snap.nextRouteDay || 6;
+      run.pendingRoute = snap.pendingRoute || null;
+      run.pendingCamp = snap.pendingCamp || null;
+      run.pendingExtraction = !!snap.pendingExtraction;
+      run.holdoutActive = !!snap.holdoutActive;
+      run.holdoutWave = snap.holdoutWave || 0;
+      run.holdoutMaxWaves = snap.holdoutMaxWaves || 2;
       if (Array.isArray(snap.stratCharges)) {
         run.stratagems = snap.stratCharges.map(sc => {
           const def = window.HD_DATA.STRATAGEMS.find(s => s.id === sc.id);
@@ -1578,6 +1592,16 @@ window.HD_ENGINE = (() => {
       enemies: [],
       lockedTargetUid: null,
       activeEvent: null,
+      nextRouteDay: 5 + Math.floor(runRng() * 4),
+      pendingRoute: null,
+      pendingCamp: null,
+      pendingExtraction: false,
+      holdoutActive: false,
+      holdoutWave: 0,
+      holdoutMaxWaves: 2,
+      holdoutSuccess: false,
+      holdoutFailed: false,
+      holdoutSamplesLost: null,
       stratagems,
       waveHeal: st.waveHeal || 0,
       earnedReq: 0,
@@ -1833,6 +1857,221 @@ window.HD_ENGINE = (() => {
     };
   }
 
+  function buildRouteFork() {
+    const fac = (run && run.stage && run.stage.faction) || 'TERMINIDS';
+    const lv = (run && run.stage && run.stage.level) || 1;
+    const diffId = (run && run.difficulty && run.difficulty.id) || 'cadet';
+    const raidThemes = {
+      TERMINIDS: { title: '☠️ BUG NEST ASSAULT', desc: 'Storm a Stalker/Charger hive for high-grade Samples & a bonus Skill Draft.' },
+      AUTOMATONS: { title: '☠️ FABRICATOR RAID', desc: 'Breach an Automaton heavy foundry for Rare/Super Samples & a bonus Skill Draft.' },
+      ILLUMINATE: { title: '☠️ MONOLITH BREACH', desc: 'Ambush an Illuminate obelisk squad for Rare/Super Samples & a bonus Skill Draft.' },
+    };
+    const theme = raidThemes[fac] || raidThemes.TERMINIDS;
+    const rareBonus = lv >= 6 || diffId === 'helldive' ? 4 : (lv >= 3 || diffId === 'hard' ? 3 : 2);
+    const superBonus = lv >= 6 || diffId === 'helldive' ? 2 : (lv >= 4 || diffId === 'hard' ? 1 : 0);
+    const reqBonus = lv >= 6 ? 95 : (lv >= 3 ? 75 : 55);
+    return {
+      day: run.day,
+      raidTitle: theme.title,
+      raidDesc: theme.desc,
+      rareBonus,
+      superBonus,
+      reqBonus,
+      campTitle: '🛠️ SEAF FIELD CAMP',
+      campDesc: 'Zero combat. Choose 1: Heal 40% HP + 25 Shield, Star-Up 1 existing Skill, or buy +10% ATK / +12% Strat Power (50 REQ).',
+    };
+  }
+
+  function chooseRouteBranch(branch) {
+    if (!run || !run.pendingRoute) return null;
+    const fork = run.pendingRoute;
+    run.pendingRoute = null;
+    if (branch === 'raid') {
+      const ew = buildEliteWave();
+      ew.name = fork.raidTitle.replace(/^☠️\s*/, '');
+      ew.isRouteRaid = true;
+      ew.raidRareBonus = fork.rareBonus;
+      ew.raidSuperBonus = fork.superBonus;
+      ew.rewardReq = (ew.rewardReq || 60) + fork.reqBonus;
+      run.phase = 'combat';
+      spawnWave(run.waveIdx, ew);
+      const smpPreview = `+${fork.rareBonus}🟠` + (fork.superBonus > 0 ? ` +${fork.superBonus}🟣` : '');
+      run.feed.push({
+        day: run.day,
+        type: 'combat',
+        title: `HIGH-RISK ROUTE: ${ew.name}`,
+        text: `Elite raid engaged! Defeat for guaranteed ${smpPreview} & Bonus Skill Draft!`
+      });
+      saveRunSnapshot();
+      return { kind: 'combat', isElite: true, title: ew.name };
+    }
+    // Safe route: open SEAF Field Camp 3-choice menu
+    run.pendingCamp = {
+      day: run.day,
+      reqCost: 50,
+    };
+    run.feed.push({
+      day: run.day,
+      type: 'supply',
+      title: 'SAFE ROUTE: SEAF FIELD CAMP',
+      text: 'Reached a fortified SEAF outpost. Select your field service.'
+    });
+    saveRunSnapshot();
+    return { kind: 'camp' };
+  }
+
+  function chooseCampOption(opt, skillId) {
+    if (!run || !run.pendingCamp) return null;
+    const cost = run.pendingCamp.reqCost || 50;
+    if (opt === 'heal') {
+      const hAmt = Math.round(run.maxHp * 0.40);
+      healPlayer(hAmt);
+      run.shield += 25;
+      run.pendingCamp = null;
+      run.feed.push({
+        day: run.day,
+        type: 'supply',
+        title: 'SEAF MEDBAY RESTORED',
+        text: `Restored +${hAmt} HP (40%) & +25 Shield. Squad ready to advance.`
+      });
+      saveRunSnapshot();
+      return { ok: true, kind: 'heal', text: `+${hAmt} HP · +25 SHD` };
+    }
+    if (opt === 'upgrade') {
+      const owned = Object.keys(run.runSkills || {}).filter(k => (run.runSkills[k] || 0) > 0);
+      if (owned.length === 0) {
+        run.pendingLevelUps += 1;
+        run.pendingCamp = null;
+        run.feed.push({
+          day: run.day,
+          type: 'victory',
+          title: 'SEAF TACTICAL BRIEFING',
+          text: 'No active skills yet — granted 1 Free Skill Draft!'
+        });
+        saveRunSnapshot();
+        return { ok: true, kind: 'draft', text: 'FREE SKILL DRAFT!' };
+      }
+      const targetId = (skillId && owned.includes(skillId)) ? skillId : owned[0];
+      const def = (window.HD_DATA.LEVEL_UP_SKILLS || []).find(s => s.id === targetId);
+      run.runSkills[targetId] = (run.runSkills[targetId] || 0) + 1;
+      // Apply immediate stat side-effects if the upgraded skill grants flat stats
+      if (def) {
+        if (def.id === 'hp_stim') { const b = Math.round(run.maxHp * 0.14); run.maxHp += b; healPlayer(b); }
+        else if (def.id === 'speed_stim') run.spd = Math.min(300, run.spd + 25);
+        else if (def.id === 'shield_pack') { run.startShield += 28; run.shield += 28; }
+        else if (def.id === 'crit_optics') run.critChance = Math.min(0.95, run.critChance + 0.14);
+        else if (def.id === 'hv_ammo') run.atkMult = +(run.atkMult + 0.15).toFixed(2);
+        else if (def.id === 'orbital_uplink') { run.stratPower = +(run.stratPower + 0.20).toFixed(2); run.chargeMult = +(run.chargeMult + 0.15).toFixed(2); }
+      }
+      run.pendingCamp = null;
+      const nm = def ? def.name : targetId;
+      run.feed.push({
+        day: run.day,
+        type: 'victory',
+        title: `SKILL STAR-UP: ${nm.toUpperCase()}`,
+        text: `${nm} upgraded to Lv.${run.runSkills[targetId]}!`
+      });
+      saveRunSnapshot();
+      return { ok: true, kind: 'upgrade', text: `${nm} → Lv.${run.runSkills[targetId]}!` };
+    }
+    if (opt === 'req_buff') {
+      const avail = (run.earnedReq || 0) + (save.req || 0);
+      if (avail < cost) return { ok: false, reason: `Need ${cost} REQ` };
+      if ((run.earnedReq || 0) >= cost) {
+        run.earnedReq -= cost;
+      } else {
+        const rem = cost - (run.earnedReq || 0);
+        run.earnedReq = 0;
+        save.req = Math.max(0, (save.req || 0) - rem);
+        persist();
+      }
+      run.atkMult = +(run.atkMult + 0.10).toFixed(2);
+      run.stratPower = +(run.stratPower + 0.12).toFixed(2);
+      run.pendingCamp = null;
+      run.feed.push({
+        day: run.day,
+        type: 'victory',
+        title: 'SEAF ORDNANCE OVERCLOCK',
+        text: `Spent ${cost} REQ → Permanent +10% ATK & +12% Stratagem Power for this run!`
+      });
+      saveRunSnapshot();
+      return { ok: true, kind: 'req_buff', text: '+10% ATK · +12% STRAT' };
+    }
+    return null;
+  }
+
+  function buildHoldoutWave(waveNum) {
+    const fac = (run && run.stage && run.stage.faction) || 'TERMINIDS';
+    const pool = (window.HD_DATA.ELITE_UNITS && window.HD_DATA.ELITE_UNITS[fac]) || window.HD_DATA.ELITE_UNITS.TERMINIDS;
+    const rfn = run.rng || Math.random;
+    const lvScale = 1 + (run.stage.level - 1) * 0.42;
+    const atkScale = 1 + (run.stage.level - 1) * 0.28;
+    const stWaves = run.stage.waves || [];
+    const baseUnits = (stWaves[Math.max(0, stWaves.length - 2)] || stWaves[0]).units;
+    const elite1 = pool[Math.floor(rfn() * pool.length)];
+    const elite2 = pool[(Math.floor(rfn() * pool.length) + 1) % pool.length];
+
+    if (waveNum === 1) {
+      const u1 = baseUnits[0];
+      const u2 = baseUnits[Math.min(1, baseUnits.length - 1)];
+      return {
+        name: 'PELICAN-1 HOLDOUT 1/2',
+        rewardReq: Math.round(70 + run.stage.level * 25),
+        rewardSmp: Math.max(3, 2 + run.stage.level),
+        isHoldoutWave: true,
+        holdoutWaveNum: 1,
+        isEliteWave: true,
+        units: [
+          { ...elite1, hp: Math.round(elite1.hp * lvScale * 0.92), atk: Math.round(elite1.atk * atkScale * 0.95), exp: Math.round(elite1.exp * 1.15), isElite: true },
+          { ...u1, hp: Math.round(u1.hp * 1.05), atk: Math.round(u1.atk * 1.0) },
+          { ...u2, hp: Math.round(u2.hp * 1.0), atk: Math.round(u2.atk * 0.95) }
+        ]
+      };
+    }
+    // Wave 2/2: Heavy Final Extraction Assault
+    const u1 = baseUnits[0];
+    return {
+      name: 'PELICAN-1 HOLDOUT 2/2 · FINAL',
+      rewardReq: Math.round(110 + run.stage.level * 35),
+      rewardSmp: Math.max(5, 3 + run.stage.level),
+      isHoldoutWave: true,
+      holdoutWaveNum: 2,
+      isEliteWave: true,
+      isBoss: true,
+      units: [
+        { ...elite1, name: `APEX ${elite1.name}`, hp: Math.round(elite1.hp * lvScale * 1.18), atk: Math.round(elite1.atk * atkScale * 1.08), exp: Math.round(elite1.exp * 1.4), isElite: true, isBoss: true },
+        { ...elite2, hp: Math.round(elite2.hp * lvScale * 0.85), atk: Math.round(elite2.atk * atkScale * 0.92), exp: Math.round(elite2.exp * 1.1), isElite: true },
+        { ...u1, hp: Math.round(u1.hp * 1.10), atk: Math.round(u1.atk * 1.0) }
+      ]
+    };
+  }
+
+  function chooseExtraction(holdout) {
+    if (!run || !run.pendingExtraction) return null;
+    run.pendingExtraction = false;
+    if (!holdout) {
+      finishRun(true);
+      return { kind: 'extracted', finished: true };
+    }
+    run.holdoutActive = true;
+    run.holdoutWave = 1;
+    run.holdoutMaxWaves = 2;
+    const healAmt = Math.round(run.maxHp * 0.15);
+    healPlayer(healAmt);
+    run.shield += 25;
+    run.phase = 'combat';
+    const hw = buildHoldoutWave(1);
+    spawnWave(run.waveIdx, hw);
+    run.feed.push({
+      day: run.day,
+      type: 'combat',
+      title: '🚁 PELICAN-1 INBOUND · HOLDOUT 1/2',
+      text: `LZ fortified (+${healAmt} HP, +25 Shield)! Survive 2 reinforcement waves for 2× SAMPLES & +1 BONUS CRATE!`
+    });
+    saveRunSnapshot();
+    return { kind: 'holdout', wave: 1, title: hw.name };
+  }
+
   function buildRoundQueue() {
     if (!run) return [];
     const q = [];
@@ -2081,7 +2320,7 @@ window.HD_ENGINE = (() => {
 
   // ==================== CAPYBARA GO! DAY PROGRESSION ====================
   function advanceDay() {
-    if (!run || run.ended || run.phase !== 'adventure' || run.activeEvent || run.pendingLevelUps > 0) return null;
+    if (!run || run.ended || run.phase !== 'adventure' || run.activeEvent || run.pendingRoute || run.pendingCamp || run.pendingExtraction || run.pendingLevelUps > 0) return null;
     if (run.sentry && run.sentry.hp > 0) {
       run.departingSentry = { hp: run.sentry.hp, maxHp: run.sentry.maxHp, spd: run.sentry.spd, offsetX: 0 };
       run.sentry = null;
@@ -2144,8 +2383,22 @@ window.HD_ENGINE = (() => {
       return { kind: 'combat', day: run.day, isElite: true };
     }
 
-    // 30~80 Day Pacing: 58% Rich 2-Choice Field Event | 42% Fast Patrol Discovery
+    // Branching Tactical Route Fork every 5-8 days (Campaign & Daily Op, safely before Boss)
     const rfn = run.rng || Math.random;
+    if (run.day >= (run.nextRouteDay || 6) && run.day < run.maxDays - 1) {
+      run.nextRouteDay = run.day + 5 + Math.floor(rfn() * 4);
+      run.pendingRoute = buildRouteFork();
+      run.feed.push({
+        day: run.day,
+        type: 'event',
+        title: '🔀 TACTICAL ROUTE FORK',
+        text: 'Choose your path: High-Risk Elite Raid (guaranteed Rare/Super Samples + Skill Draft) or Safe SEAF Camp.'
+      });
+      saveRunSnapshot();
+      return { kind: 'route', day: run.day, route: run.pendingRoute };
+    }
+
+    // 30~80 Day Pacing: 58% Rich 2-Choice Field Event | 42% Fast Patrol Discovery
     const patrols = window.HD_DATA.PATROL_LOGS || [];
     if (patrols.length > 0 && run.day > 1 && rfn() < 0.42) {
       const pt = patrols[Math.floor(rfn() * patrols.length)];
@@ -3042,13 +3295,54 @@ window.HD_ENGINE = (() => {
       return { finished: false, reqGain, smpGain };
     }
 
-    if (!run.waveDef.isBounty && (run.waveDef.isBoss || run.waveIdx >= run.stage.waves.length - 1)) {
+    // Pelican-1 Extraction Holdout Progression (Wave 1/2 -> Wave 2/2 -> Double Rewards!)
+    if (run.holdoutActive && run.waveDef.isHoldoutWave) {
+      if (run.holdoutWave < (run.holdoutMaxWaves || 2)) {
+        run.holdoutWave += 1;
+        const healAmt = Math.round(run.maxHp * 0.12);
+        healPlayer(healAmt);
+        const hw2 = buildHoldoutWave(run.holdoutWave);
+        run.phase = 'combat';
+        spawnWave(run.waveIdx, hw2);
+        run.feed.push({
+          day: run.day,
+          type: 'combat',
+          title: `🚁 PELICAN-1 ETA 30s · WAVE ${run.holdoutWave}/${run.holdoutMaxWaves}`,
+          text: `Wave 1 repelled (+${healAmt} HP)! Hold the final heavy assault to lock in 2× SAMPLES & +1 BONUS CRATE!`
+        });
+        saveRunSnapshot();
+        return { finished: false, holdoutNextWave: true, holdoutWave: run.holdoutWave, reqGain, smpGain };
+      }
+      run.holdoutSuccess = true;
       finishRun(true);
-      return { finished: true, reqGain, smpGain };
+      return { finished: true, holdoutSuccess: true, reqGain, smpGain };
     }
+
+    // Post-Boss Pelican-1 Extraction Dilemma (Campaign & Daily Op)
+    if (!run.waveDef.isBounty && !run.holdoutActive && (run.waveDef.isBoss || run.waveIdx >= run.stage.waves.length - 1)) {
+      run.pendingExtraction = true;
+      run.phase = 'extraction';
+      run.feed.push({
+        day: run.day,
+        type: 'victory',
+        title: 'STAGE BOSS ELIMINATED · PELICAN-1 READY',
+        text: 'Extract now with 100% rewards, or hold LZ for 2 waves to DOUBLE all Samples + 1 Bonus Crate!'
+      });
+      saveRunSnapshot();
+      return { finished: false, extractionPrompt: true, reqGain, smpGain };
+    }
+
     let eliteBonus = false;
     let waveBoxTxt = '';
-    if (run.waveDef.guaranteedSuperBox) {
+    if (run.waveDef.isRouteRaid) {
+      const rB = run.waveDef.raidRareBonus || 2;
+      const sB = run.waveDef.raidSuperBonus || 0;
+      run.earnedRare = (run.earnedRare || 0) + rB;
+      run.earnedSuper = (run.earnedSuper || 0) + sB;
+      run.pendingLevelUps += 1;
+      eliteBonus = true;
+      waveBoxTxt = ` +${rB}🟠` + (sB > 0 ? ` +${sB}🟣` : '') + ' RAID LOOT!';
+    } else if (run.waveDef.guaranteedSuperBox) {
       run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
       waveBoxTxt = ' +1🎁 SUPER CRATE!';
     } else if (run.waveDef.isEliteWave) {
@@ -3112,7 +3406,32 @@ window.HD_ENGINE = (() => {
         }
       }
     }
-    if (!victory) save.winStreak = 0;
+    if (victory && run.holdoutSuccess) {
+      run.earnedSamples = (run.earnedSamples || 0) * 2;
+      run.earnedRare = (run.earnedRare || 0) * 2;
+      run.earnedSuper = (run.earnedSuper || 0) * 2;
+      const highTier = (run.stage.level >= 4) || run.mode === 'daily' || (run.difficulty && run.difficulty.id !== 'cadet');
+      if (highTier) {
+        run.earnedBoxesSuper = (run.earnedBoxesSuper || 0) + 1;
+        run.holdoutBonusCrate = 'super';
+      } else {
+        run.earnedBoxesStd = (run.earnedBoxesStd || 0) + 1;
+        run.holdoutBonusCrate = 'std';
+      }
+    }
+    if (!victory) {
+      save.winStreak = 0;
+      if (run.holdoutActive) {
+        run.holdoutFailed = true;
+        const lostC = Math.ceil((run.earnedSamples || 0) * 0.5);
+        const lostR = Math.ceil((run.earnedRare || 0) * 0.5);
+        const lostS = Math.ceil((run.earnedSuper || 0) * 0.5);
+        run.holdoutSamplesLost = { common: lostC, rare: lostR, super: lostS };
+        run.earnedSamples = Math.max(0, (run.earnedSamples || 0) - lostC);
+        run.earnedRare = Math.max(0, (run.earnedRare || 0) - lostR);
+        run.earnedSuper = Math.max(0, (run.earnedSuper || 0) - lostS);
+      }
+    }
     save.req += run.earnedReq;
     save.samples += run.earnedSamples;
     save.samplesRare = (save.samplesRare || 0) + (run.earnedRare || 0);
@@ -3239,7 +3558,7 @@ window.HD_ENGINE = (() => {
     getGameMode, setGameMode, getGearLevel, getGearUpgradeCost, upgradeGear, getStageSampleDrops, getSkillSampleCost, getDailyInfo, getMissionsStatus, hasClaimableMissions, claimMission, buildShareSummary,
     getActiveSynergies, getSynergyMatchForSkill, getEffectiveRunAtk, getEffectiveRunSpd, rerollLevelUpDrafts,
     getHighestUnlockedStage, toggleAutoMarch, spinOrbitalRoulette,
-    startRun, advanceDay, chooseEventOption, stepAutoCombat, fireStratagem, triggerDiveBrace, getSupportWeaponDef, getRecommendedCP, getSynergyProgress, getEnemyTraitGuide, getPostRunCoach, getPlanetEffect,
+    startRun, advanceDay, chooseEventOption, chooseRouteBranch, chooseCampOption, chooseExtraction, stepAutoCombat, fireStratagem, triggerDiveBrace, getSupportWeaponDef, getRecommendedCP, getSynergyProgress, getEnemyTraitGuide, getPostRunCoach, getPlanetEffect,
     buildLevelUpDrafts, applyLevelUpSkill, completeCurrentWave, finishRun, persist
   };
 })();

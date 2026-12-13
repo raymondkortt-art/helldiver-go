@@ -154,7 +154,7 @@
       <div id="armory-inspector" class="inspector-console"></div>
     </main>
 
-    <!-- SCREEN 3: SUPER DESTROYER ORBITAL TALENT MATRIX (v0.9.18 100x REDESIGN) -->
+    <!-- SCREEN 3: SUPER DESTROYER ORBITAL TALENT MATRIX (v0.9.34 100x REDESIGN) -->
     <main id="screen-skills" class="screen">
       <div class="skills-header-bar">
         <div class="skills-title-group">
@@ -312,6 +312,44 @@
       </div>
     </div>
 
+
+    <!-- MODAL: BRANCHING TACTICAL ROUTE FORK & SEAF FIELD CAMP -->
+    <div id="modal-route" class="modal-backdrop">
+      <div class="modal-box route-modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div id="route-modal-title" class="modal-title">🔀 TACTICAL ROUTE FORK</div>
+          <div id="route-modal-sub" class="modal-sub">Choose your squad's tactical path:</div>
+          <div id="route-status-bar" class="route-status-bar"></div>
+          <div id="route-modal-content" class="route-modal-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PELICAN-1 EXTRACTION HOLDOUT DILEMMA -->
+    <div id="modal-extract" class="modal-backdrop">
+      <div class="modal-box extract-modal-box">
+        <div class="modal-hazard"></div>
+        <div class="modal-body">
+          <div class="modal-title" style="color:var(--se-gold);">🚁 PELICAN-1 EXTRACTION</div>
+          <div id="extract-modal-sub" class="modal-sub">Stage Boss eliminated! Lock in 100% rewards or gamble for DOUBLE Samples!</div>
+          <div id="extract-stakes-box" class="extract-stakes-box"></div>
+          <div id="extract-choices" class="extract-choices">
+            <button type="button" id="btn-extract-safe" class="route-card safe">
+              <div class="rc-badge">SAFE · 100% REWARDS</div>
+              <div class="rc-title">🚁 EXTRACT NOW</div>
+              <div class="rc-desc">Board Pelican-1 immediately. Keep 100% of REQ, Samples, and Crates with zero risk.</div>
+            </button>
+            <button type="button" id="btn-extract-holdout" class="route-card danger">
+              <div class="rc-badge">HIGH STAKES · 2 WAVES</div>
+              <div class="rc-title">🔥 HOLD FOR PELICAN-1</div>
+              <div class="rc-desc">Survive 2 reinforcement waves (+15% HP &amp; +25 Shield fortify) to <strong>DOUBLE (2×) ALL SAMPLES</strong> + <strong>1 BONUS CRATE</strong>.<br><span class="rc-warn">⚠ WIPE PENALTY: Lose 50% of this run's Samples!</span></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: STAGE RESULT SUMMARY -->
     <div id="modal-result" class="modal-backdrop">
       <div class="modal-box">
@@ -422,7 +460,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.33 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.34 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -451,7 +489,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.33';
+      window.HD_APP_VERSION = 'v0.9.34';
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -480,7 +518,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.33 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.33 · OFFLINE MODE ✓');
+            if (el) el.textContent = (navigator.onLine ? 'v0.9.34 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.34 · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }
