@@ -1,3 +1,43 @@
+## GitHub Pages Deployment & Token Policy
+- **Repository:** `raymondkortt-art/helldiver-go` (Public)
+- **Live URL:** `https://raymondkortt-art.github.io/helldiver-go/`
+- **PAT Expiration:** `2027-01-09 09:45:36 UTC` (scope: `repo`)
+- **Rule:** Never commit the raw GitHub Personal Access Token into this repository or public ZIPs (GitHub Secret Scanning will expose/auto-revoke it). If a push fails due to an expired/revoked token (or after `2027-01-09`), ask Raymond for a new GitHub Personal Access Token.
+
+## v0.9.41 — True Tactical RPG: Light/Med/Heavy Armor Pen, Weapon Accuracy & Active Skill Selection
+- **Helldivers 2 Armor Penetration (AP1 Light · AP2 Med · AP3 Heavy):** Enemies carry explicit armor tiers (`Unarmored`, `🛡 LIGHT`, `🛡 MED`, `🛡 HEAVY`) visible on the battlefield. Light AP bounces off Heavy Armor (`12%` DMG) and ricochets off Medium (`35%` DMG); Heavy AP penetrates for full damage and can **CRACK / SHATTER** enemy armor (`-1` tier).
+- **Weapon Accuracy & Miss Mechanics:** Every Primary & Support weapon has distinct accuracy (`74%–96%`). Heavy weapons like Railgun/Sniper hit harder but can miss—use **Target Lock (`+15% ACC`)** to stabilize shots, especially vs. Airborne enemies (`-12%` if unlocked).
+- **True RPG Weapon & Skill Selection:** On your turn, choose exclusively between **Primary `[L/M/H · ACC%]`**, **Support `[M/H · ammo]`**, **Active Tactical Skills / Ultimate** (with 2–4T cooldowns—no more passive proc spam in RPG mode!), free-action **Stim**, or **Resupply**.
+
+## v0.9.40 — Unlocked Ultra-Rare Mythic Skills & Special Event Mythic Rewards
+- **No Level Lock, Ultra-Low Base Rate:** Removed the LV.5 lock on `MYTHIC` skills so they can appear anytime—at a thrilling ultra-low base roll rate (`~1.2%` per card, weight `0.05` vs. `COMMON 1.60`).
+- **Special Event & Elite Raid Mythic Rewards:** Winning a Jackpot Drop Pod, Rare Skill Shrine, Orbital Roulette Level-Up, or High-Risk Elite Raid now grants a **Special Mythic Draft** (`mythicBonusDrafts`) guaranteeing 1 `MYTHIC` skill option.
+
+## v0.9.39 — Hardcore Tactical Balance: Rare Mythic Skills & AoE Rebalance
+- **Truly Rare Legendary (`MYTHIC`) Skills:** Locked `MYTHIC` skills behind Run Level 5+ (or Stage 5+), cut Mythic draft weight from `0.55 → 0.14` (true weighted sampling without replacement vs. `COMMON 1.50`), and required combined Lv.3+ across paired skills to awaken Build Synergies.
+- **Cut Excess AoE & Enforced Armor/Shields:** Routed ALL proc skills (`sk_orbital_rain`, `sk_cluster`, `sk_arc`, `sk_ac`, `sk_napalm`) and Skin Ultimates through `damageEnemy()` so Enemy Armor & Illuminate Shields actually mitigate them. Capped Cluster/Arc/Flamethrower/Arc-Thrower/Pyro/Arc Ult to max **2 targets**, set Cluster to every 2nd turn and Orbital Rain to every 4th turn.
+- **Tighter Attrition & Enemy Pressure:** Removed free daily `+6 HP` march regen, slowed Rage (`36→24/turn`) and Stratagem charge (`22→18/turn`), and raised baseline enemy scaling (`+35% HP / +28% ATK`).
+
+## v0.9.38 — Full Art Cohesion & Tactical RPG Readability Pass
+- **Cohesive Hero & Ally Art:** Overhauled B-01 Helldiver, Medic, Pyro, Arc skins, SEAF Trooper, and Automaton Raider Trooper to match the unified bold-inked Carbot 2D proportions (eliminating chibi head clashes).
+- **Stage Backgrounds Upgraded:** Added dedicated Stage 7 Illuminate night-city `bg_calypso.webp` and upgraded Stage 1 `bg_crimsica.webp` to match the rich comic-ink painterly depth of late-game stages; pruned duplicate `helldiver_camp.webp` and unused `bot_mech.webp`.
+- **Per-Enemy RPG Intent Badges:** Each enemy now displays live intent & trait indicators (`⚔ ATK`, `⚠ CHG`, `✈ AIR`, `☣ ACID`) directly above its sprite.
+- **Starter Support Weapon on Drop:** Helldivers now deploy with a starter **MG-43 Machine Gun (3/6 ammo; 4/8 with Hellpod/Ammo boosters)** so the `SUPPORT` RPG button is immediately active from Wave 1.
+
+## v0.9.37 — Complete Carbot 2D Enemy Art Overhaul, New Archetypes & Illuminate Faction
+- **Unified Carbot 2D Art Style (13 Sprites Replaced/Added):** Overhauled Charger (`bug_heavy.webp`), Scavenger, Hunter/Stalker, and Bile Titan in the bold dark-inked cel-shaded Carbot 2D style, eliminating googly-eye mismatches and boss recycling.
+- **New Terminid & Automaton Units:** Added **Bile Spewer** (`bug_spewer`), flying **Shrieker** (`bug_shrieker`), **Stalker** (`bug_stalker`), **Rocket Devastator** (`bot_devastator`), dedicated **Hulk Scorcher** boss (`bot_scorcher`), flying **Automaton Gunship** (`bot_gunship`), and unique Stage 8 Final Boss **Cyber-Titan Overlord** (`boss_overlord`).
+- **3rd Faction — ILLUMINATE (Stage 7 & Stage 8):** Added **Voteless** (`ill_voteless`), flying **Elevated Overseer** (`ill_overseer`), and **Harvester Tripod Boss** (`ill_harvester`) with heavy Energy Aegis Shields (34–42% Max HP) that reward Rapid/Multi-Hit & Support Weapons.
+- **Airborne RPG Mechanic:** Flying enemies (`bug_shrieker`, `bot_gunship`, `ill_overseer`) hover dynamically on the battlefield and evade 25% of unlocked single-target shots (bypassed by Target Lock, Rapid/Multi-Hit, Arc, AoE, or Stratagems).
+
+## v0.9.36 — Tactical Turn-Based RPG, Rebalanced Difficulty & Helldivers 2 Mission Boosters
+- **Shorter Mission Days:** Cut stage lengths roughly in half (`stage_1` 15d → `stage_8` 30d) with rescaled `combatDays`, `eliteDays`, and route forks.
+- **Turn-Based RPG Combat + AUTO Toggle:** Combat pauses on every Player Turn with explicit RPG controls (`PRIMARY`, `SUPPORT [ammo]`, `STIM [free action]`, `RESUPPLY [3T CD]`) while enemies/allies auto-resolve between player turns; toggle `RPG` / `AUTO` anytime in the top HUD.
+- **Nerfed Overpowered Buffs & Tougher Enemies:** Baseline enemy HP +25% / ATK +20%; rebalanced `sk_vamp`, `syn_immortal`, `sk_counter`, `sk_orbital_rain`, `sk_speed`, `sk_double`, `sk_exec`, `sk_thorns`, `sk_atk`, `sk_strat`.
+- **Limited-Use Heavy Stratagems:** Added per-mission `maxUses` (`2–4` uses) with live `X/Y` counters and depleted lockouts.
+- **Support Weapon Ammo & Battle Stims (`2/4` start):** Support weapons carry finite rounds (`4–6`), refillable via Supply/Camp events, Support Pod recall, or in-battle `RESUPPLY` (+3 Ammo, +1 Stim, 3T CD). Stims start at `2/4` (`3/4` with Hellpod Space Opt), heal 35% Max HP + purge Acid as a free action.
+- **Helldivers 2 Pre-Drop Hellpod Boosters:** Added 6 selectable squad passives (`MISSION_PASSIVES`) on the Hub pre-drop screen (`Hellpod Space Opt`, `Vitality Enhancement`, `Experimental Infusion`, `UAV Recon Booster`, `Stamina Enhancement`, `Loaded Magazines`).
+
 # Helldiver Go! — Handoff (v0.9.35)
 - **Live GitHub Pages**: `https://raymondkortt-art.github.io/helldiver-go/`
 - **Latest Update (v0.9.28)**:

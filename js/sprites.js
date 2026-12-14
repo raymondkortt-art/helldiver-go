@@ -73,14 +73,24 @@ window.HD_SPRITES = (() => {
 
   // Smooth HD Carbot 2D Side-View Sprite Scale & Priority Tier Hierarchy
   const ENEMY_SPRITE_CFG = {
-    bug_scavenger: { key: 'bug_scavenger', h: 72,  tier: 'enemy_normal', glow: null },
-    bug_hunter:    { key: 'bug_hunter',    h: 94,  tier: 'enemy_normal', glow: null },
-    bug_heavy:     { key: 'bug_heavy',     h: 118, tier: 'enemy_heavy',  glow: 'rgba(132,204,22,0.28)' },
-    boss_titan:    { key: 'bug_titan',     h: 164, tier: 'enemy_boss',   glow: 'rgba(132,204,22,0.42)' },
-    bot_trooper:   { key: 'bot_trooper',   h: 98,  tier: 'enemy_normal', glow: null },
-    bot_med:       { key: 'bot_mech',      h: 120, tier: 'enemy_heavy',  glow: 'rgba(239,68,68,0.24)' },
-    bot_heavy:     { key: 'bot_heavy',     h: 136, tier: 'enemy_heavy',  glow: 'rgba(239,68,68,0.34)' },
-    boss_strider:  { key: 'boss_strider',  h: 162, tier: 'enemy_boss',   glow: 'rgba(239,68,68,0.45)' }
+    bug_scavenger:  { key: 'bug_scavenger',  h: 74,  tier: 'enemy_normal', glow: null },
+    bug_hunter:     { key: 'bug_hunter',     h: 96,  tier: 'enemy_normal', glow: null },
+    bug_stalker:    { key: 'bug_stalker',    h: 108, tier: 'enemy_heavy',  glow: 'rgba(248,113,113,0.26)' },
+    bug_shrieker:   { key: 'bug_shrieker',   h: 102, tier: 'enemy_normal', glow: 'rgba(251,146,60,0.24)', flying: true },
+    bug_heavy:      { key: 'bug_heavy',      h: 118, tier: 'enemy_heavy',  glow: 'rgba(251,191,36,0.30)' },
+    bug_spewer:     { key: 'bug_spewer',     h: 122, tier: 'enemy_heavy',  glow: 'rgba(132,204,22,0.34)' },
+    boss_titan:     { key: 'bug_titan',      h: 168, tier: 'enemy_boss',   glow: 'rgba(132,204,22,0.44)' },
+    bot_trooper:    { key: 'bot_trooper',    h: 98,  tier: 'enemy_normal', glow: null },
+    bot_devastator: { key: 'bot_devastator', h: 126, tier: 'enemy_heavy',  glow: 'rgba(239,68,68,0.28)' },
+    bot_med:        { key: 'bot_mech',       h: 120, tier: 'enemy_heavy',  glow: 'rgba(239,68,68,0.24)' },
+    bot_heavy:      { key: 'bot_heavy',      h: 136, tier: 'enemy_heavy',  glow: 'rgba(239,68,68,0.34)' },
+    bot_scorcher:   { key: 'bot_scorcher',   h: 146, tier: 'enemy_boss',   glow: 'rgba(249,115,22,0.42)' },
+    bot_gunship:    { key: 'bot_gunship',    h: 104, tier: 'enemy_heavy',  glow: 'rgba(239,68,68,0.30)', flying: true },
+    boss_strider:   { key: 'boss_strider',   h: 162, tier: 'enemy_boss',   glow: 'rgba(239,68,68,0.45)' },
+    boss_overlord:  { key: 'boss_overlord',  h: 174, tier: 'enemy_boss',   glow: 'rgba(192,132,252,0.50)' },
+    ill_voteless:   { key: 'ill_voteless',   h: 98,  tier: 'enemy_normal', glow: 'rgba(56,189,248,0.24)' },
+    ill_overseer:   { key: 'ill_overseer',   h: 126, tier: 'enemy_heavy',  glow: 'rgba(56,189,248,0.36)', flying: true },
+    ill_harvester:  { key: 'ill_harvester',  h: 170, tier: 'enemy_boss',   glow: 'rgba(56,189,248,0.48)' }
   };
 
   function init(canvasEl) {
@@ -1017,7 +1027,7 @@ window.HD_SPRITES = (() => {
           draw: () => {
             const eImg = imgs[cfg.key];
             const phase = tick * 0.14 + e.uid * 1.7;
-            const eHop = Math.abs(Math.sin(phase)) * 6;
+            const eHop = cfg.flying ? (28 + Math.sin(phase) * 9) : (Math.abs(Math.sin(phase)) * 6);
             const eSx = 1 + Math.cos(phase * 2) * 0.03 + (e.hurtFrames > 0 ? 0.1 : 0);
             const eSy = 1 - Math.cos(phase * 2) * 0.035 - (e.hurtFrames > 0 ? 0.09 : 0);
             const lungeX = e.lungeFrames > 0 ? -Math.sin((e.lungeFrames / 14) * Math.PI) * 56 : 0;
@@ -1087,15 +1097,17 @@ window.HD_SPRITES = (() => {
             ctx.fillText(eTxt, eCx, eBottom + 32);
 
             const tags = [];
-            if (e.charging) tags.push({ txt: '⚠ CHARGING!', col: '#ef4444' });
-            else if (e.stunned) tags.push({ txt: 'STUNNED', col: '#ffe81f' });
+            const intentIcon = e.charging ? '⚠ CHG ' : (e.flying ? '✈ ' : (e.corrosive ? '☣ ' : '⚔ '));
+            const intentCol = e.charging ? '#ef4444' : (e.flying ? '#38bdf8' : (e.corrosive ? '#a3e635' : '#fca5a5'));
+            tags.push({ txt: `${intentIcon}${e.atk || 0}`, col: intentCol });
+            if (e.stunned) tags.push({ txt: 'STUNNED', col: '#ffe81f' });
             else if (e.cloaked) tags.push({ txt: 'CLOAKED', col: '#c084fc' });
             else if (e.enraged) tags.push({ txt: 'ENRAGED!', col: '#fb923c' });
-            else if (e.armor > 0 && !e.armorBroken) tags.push({ txt: 'ARMOR', col: '#cbd5e1' });
+            else if (!e.armorBroken && (e.armorTier || 0) > 0) tags.push({ txt: e.armorTier === 3 ? '🛡 HEAVY' : (e.armorTier === 2 ? '🛡 MED' : '🛡 LIGHT'), col: e.armorTier === 3 ? '#f87171' : (e.armorTier === 2 ? '#fbbf24' : '#94a3b8') });
             if (e.burn > 0) tags.push({ txt: 'BURN ' + e.burn, col: '#34d399' });
             tags.forEach((tg, ti) => {
               ctx.font = '900 10px "Arial Black", sans-serif';
-              const ty = eBottom - eH - 6 - ti * 13;
+              const ty = eBottom - eH - (cfg.flying ? eHop : 0) - 6 - ti * 13;
               ctx.strokeText(tg.txt, eCx, ty);
               ctx.fillStyle = tg.col;
               ctx.fillText(tg.txt, eCx, ty);

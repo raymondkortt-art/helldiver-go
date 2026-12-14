@@ -1,5 +1,5 @@
 // Helldiver Go! v0.9.33 — Auto-Updating Offline-First Service Worker
-const CACHE_NAME = 'helldiver-go-v0.9.35';
+const CACHE_NAME = 'helldiver-go-v0.9.41';
 
 const PRECACHE_URLS = [
   './',
@@ -25,17 +25,27 @@ const PRECACHE_URLS = [
   './assets/wp_railgun.webp',
   './assets/bug_heavy.webp',
   './assets/bot_heavy.webp',
+  './assets/boss_overlord.webp',
+  './assets/bot_devastator.webp',
+  './assets/bot_gunship.webp',
+  './assets/bot_scorcher.webp',
+  './assets/bug_shrieker.webp',
+  './assets/bug_spewer.webp',
+  './assets/bug_stalker.webp',
+  './assets/ill_harvester.webp',
+  './assets/ill_overseer.webp',
+  './assets/ill_voteless.webp',
   './assets/boss_strider.webp',
   './assets/prop_pod.webp',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/logo_title.webp',
   './assets/helldiver.webp',
-  './assets/helldiver_camp.webp',
   './assets/skin_medic.webp',
   './assets/skin_pyro.webp',
   './assets/skin_arc.webp',
   './assets/bg_armory.webp',
+  './assets/bg_calypso.webp',
   './assets/bg_crimsica.webp',
   './assets/bg_hellmire.webp',
   './assets/bg_malevelon.webp',
@@ -48,7 +58,6 @@ const PRECACHE_URLS = [
   './assets/bug_hunter.webp',
   './assets/bug_titan.webp',
   './assets/bot_trooper.webp',
-  './assets/bot_mech.webp'
 ];
 
 self.addEventListener('install', event => {

@@ -404,6 +404,33 @@ window.HD_UI = (() => {
       renderBattle();
     });
 
+    if ($('btn-rpg-mode')) {
+      $('btn-rpg-mode').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        const isRpg = window.HD_ENGINE.toggleRpgTurnMode();
+        renderBattle();
+        if (!isRpg) {
+          scheduleAutoCombatStep();
+        } else {
+          const nextA = window.HD_ENGINE.peekNextCombatActor();
+          if (nextA && nextA.kind === 'player') stopCombatLoop();
+          else scheduleAutoCombatStep();
+        }
+      });
+    }
+    if ($('btn-rpg-primary')) {
+      $('btn-rpg-primary').addEventListener('click', () => executePlayerRpgAction('primary'));
+    }
+    if ($('btn-rpg-support')) {
+      $('btn-rpg-support').addEventListener('click', () => executePlayerRpgAction('support'));
+    }
+    if ($('btn-rpg-stim')) {
+      $('btn-rpg-stim').addEventListener('click', () => handleBattleStim());
+    }
+    if ($('btn-rpg-resupply')) {
+      $('btn-rpg-resupply').addEventListener('click', () => executePlayerRpgAction('resupply'));
+    }
+
     $('btn-next-day').addEventListener('click', handleNextDay);
     if ($('run-skills-row')) {
       $('run-skills-row').addEventListener('click', () => openBuildModal());
@@ -858,6 +885,26 @@ window.HD_UI = (() => {
       }
     }
     if ($('hub-cp-pill')) $('hub-cp-pill').innerHTML = `CP <strong>${window.HD_ENGINE.getCombatPower(loadout)}</strong>`;
+    const pBar = $('hub-passive-bar');
+    const pDesc = $('hub-passive-desc');
+    if (pBar && window.HD_DATA.MISSION_PASSIVES) {
+      const curPid = s.missionPassive || 'mp_hellpod';
+      const curP = window.HD_DATA.MISSION_PASSIVES.find(x => x.id === curPid) || window.HD_DATA.MISSION_PASSIVES[0];
+      if (pDesc && curP) pDesc.textContent = `${curP.name}: ${curP.desc}`;
+      pBar.innerHTML = window.HD_DATA.MISSION_PASSIVES.map(mp => `
+        <button type="button" class="passive-chip${mp.id === curPid ? ' active' : ''}" data-mpid="${mp.id}" style="--mp-col:${mp.color}" title="${mp.name} — ${mp.desc}">
+          <span class="mp-ico">${mp.icon}</span><span class="mp-lbl">${mp.short}</span>
+        </button>
+      `).join('');
+      pBar.querySelectorAll('.passive-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          window.HD_AUDIO.playClick();
+          window.HD_ENGINE.setMissionPassive(btn.dataset.mpid);
+          renderHub();
+        });
+      });
+    }
+
     $('hub-ship-stats').innerHTML = `
       <div class="stat-pill"><span class="sp-k">ATK</span><strong class="sp-v">${loadout.atk}</strong></div>
       <div class="stat-pill"><span class="sp-k">HP</span><strong class="sp-v">${loadout.maxHp}</strong></div>
@@ -1705,8 +1752,19 @@ window.HD_UI = (() => {
     stopCombatLoop();
     const run = window.HD_ENGINE.getRun();
     if (!run || run.ended || run.phase !== 'combat') return;
-    const spd = window.HD_ENGINE.getSave().speed || 1;
-    const delay = spd === 3 ? 165 : (spd === 2 ? 300 : 560);
+    const save = window.HD_ENGINE.getSave();
+    const isRpg = save.rpgTurnMode !== false;
+
+    if (isRpg) {
+      const nextActor = window.HD_ENGINE.peekNextCombatActor ? window.HD_ENGINE.peekNextCombatActor() : null;
+      if (nextActor && nextActor.kind === 'player') {
+        renderBattle();
+        return;
+      }
+    }
+
+    const spd = save.speed || 1;
+    const delay = spd === 3 ? 165 : (spd === 2 ? 300 : 520);
 
     combatTimer = setTimeout(() => {
       const r = window.HD_ENGINE.getRun();
@@ -1730,6 +1788,48 @@ window.HD_UI = (() => {
       }
       scheduleAutoCombatStep();
     }, delay);
+  }
+
+  function executePlayerRpgAction(actionType) {
+    const r = window.HD_ENGINE.getRun();
+    if (!r || r.ended || r.phase !== 'combat' || r.pendingLevelUps > 0) return;
+    const nextActor = window.HD_ENGINE.peekNextCombatActor ? window.HD_ENGINE.peekNextCombatActor() : null;
+    if (!nextActor || nextActor.kind !== 'player') return;
+    if (actionType === 'support') {
+      if (!r.supportWeapon || (r.supportWeapon.ammo || 0) <= 0) return;
+    }
+    if (actionType === 'resupply') {
+      if ((r.resupplyCd || 0) > 0) return;
+    }
+    stopCombatLoop();
+    const step = window.HD_ENGINE.stepAutoCombat(actionType);
+    if (!step) return;
+    playCombatEvents(step.events);
+    renderBattle();
+
+    if (step.defeated) {
+      setTimeout(() => showResultModal(false), 520);
+      return;
+    }
+    if (step.waveCleared) {
+      setTimeout(() => handleWaveCleared(), 480);
+      return;
+    }
+    if (r.pendingLevelUps > 0) {
+      setTimeout(() => checkLevelUpModal(), 340);
+      return;
+    }
+    scheduleAutoCombatStep();
+  }
+
+  function handleBattleStim() {
+    const r = window.HD_ENGINE.getRun();
+    if (!r || r.ended || r.phase !== 'combat' || r.pendingLevelUps > 0) return;
+    const res = window.HD_ENGINE.useBattleStim();
+    if (!res || !res.ok) return;
+    window.HD_AUDIO.playHeal();
+    window.HD_SPRITES.triggerStratagemVfx('heal', `STIM +${res.healed} HP`, []);
+    renderBattle();
   }
 
   function handleStratagemTap(idx) {
@@ -1895,6 +1995,7 @@ window.HD_UI = (() => {
         if (alive.some(e => e.shield > 0)) pills.push('<span class="et-pill shield">SHIELD (2× RAPID)</span>');
         if (alive.some(e => e.armor > 0 && !e.armorBroken)) pills.push('<span class="et-pill armor">ARMOR (PIERCE/BOMB)</span>');
         if (alive.some(e => e.cloaked)) pills.push('<span class="et-pill cloak">CLOAK (AOE/ROVER)</span>');
+        if (alive.some(e => e.flying)) pills.push('<span class="et-pill cloak">✈ AIRBORNE (LOCK/RAPID)</span>');
         if (alive.some(e => e.regenPct > 0)) pills.push('<span class="et-pill regen">REPAIR (BURN STOPS)</span>');
         trBar.style.display = pills.length ? 'flex' : 'none';
         trBar.innerHTML = pills.slice(0, 3).join('') + (pills.length ? '<span class="et-pill intel-cue">? INTEL</span>' : '');
@@ -1940,6 +2041,11 @@ window.HD_UI = (() => {
     $('btn-speed').textContent = `${s.speed || 1}×`;
     $('btn-speed').classList.toggle('fast', (s.speed || 1) >= 2);
     $('btn-speed').classList.toggle('turbo', (s.speed || 1) === 3);
+    if ($('btn-rpg-mode')) {
+      const isRpg = s.rpgTurnMode !== false;
+      $('btn-rpg-mode').textContent = isRpg ? 'RPG' : 'AUTO';
+      $('btn-rpg-mode').classList.toggle('active', isRpg);
+    }
 
     // EXP & Rage Bar
     const expPct = Math.min(100, Math.round((run.exp / Math.max(1, run.expNext)) * 100));
@@ -1956,8 +2062,9 @@ window.HD_UI = (() => {
       ? window.HD_ENGINE.getSupportWeaponDef(run.supportWeapon.id)
       : null;
     if (swDef || skKeys.length > 0 || syns.length > 0) {
+      const swAmmoTxt = run.supportWeapon ? ` · ${run.supportWeapon.ammo ?? 0}/${run.supportWeapon.maxAmmo ?? (swDef ? swDef.maxAmmo || 5 : 5)}` : '';
       const swHtml = swDef
-        ? `<div class="run-sup-pill" style="border-color:${swDef.color};color:${swDef.color}" title="SUPPORT WEAPON: ${swDef.name} Lv.${run.supportWeapon.level} — ${swDef.desc}">${ico(swDef.icon, swDef.color, 13)}<span>SUP·${swDef.short} L${run.supportWeapon.level}</span></div>`
+        ? `<div class="run-sup-pill" style="border-color:${swDef.color};color:${swDef.color}" title="SUPPORT WEAPON: ${swDef.name} Lv.${run.supportWeapon.level} (${swAmmoTxt.trim()}) — ${swDef.desc}">${ico(swDef.icon, swDef.color, 13)}<span>SUP·${swDef.short} L${run.supportWeapon.level}${swAmmoTxt}</span></div>`
         : '';
       const synHtml = syns.map(sy =>
         `<div class="run-syn-pill" style="border-color:${sy.color};color:${sy.color}" title="${sy.name}: ${sy.desc}">${ico(sy.icon, sy.color, 13)}<span>${sy.name.split(' ')[0]}</span></div>`
@@ -2012,22 +2119,88 @@ window.HD_UI = (() => {
         diveBtn.textContent = run.bracing ? 'BRACED!' : (cd === 0 ? (urgent ? '⚠ DIVE!' : '🛡 DIVE') : `DIVE (${cd})`);
       }
 
+      const rpgBar = $('rpg-action-bar');
+      if (rpgBar) {
+        const isRpg = s.rpgTurnMode !== false;
+        const nextA = window.HD_ENGINE.peekNextCombatActor ? window.HD_ENGINE.peekNextCombatActor() : null;
+        const myTurn = !!(nextA && nextA.kind === 'player');
+        rpgBar.style.display = isRpg ? 'grid' : 'none';
+        rpgBar.classList.toggle('your-turn', myTurn);
+
+        const pBtn = $('btn-rpg-primary');
+        if (pBtn) {
+          const wp = run.weapon || {};
+          const apTag = wp.apLabel ? wp.apLabel[0] : 'L';
+          const accPct = Math.round(((wp.acc || 0.90) + (lockedTgt ? 0.15 : 0)) * 100);
+          pBtn.disabled = !myTurn;
+          pBtn.textContent = myTurn ? `⚔ PRI[${apTag}] ${Math.min(99, accPct)}%` : '⏳ WAIT...';
+          pBtn.title = `${wp.name || 'Primary'} · ${wp.apLabel || 'LIGHT'} AP · ${Math.min(99, accPct)}% Accuracy`;
+        }
+        const supBtn = $('btn-rpg-support');
+        if (supBtn) {
+          const sw = run.supportWeapon;
+          const swD = sw && window.HD_ENGINE.getSupportWeaponDef ? window.HD_ENGINE.getSupportWeaponDef(sw.id) : null;
+          const ammo = sw ? (sw.ammo || 0) : 0;
+          const maxAmmo = sw ? (sw.maxAmmo || (swD ? swD.maxAmmo || 5 : 5)) : 0;
+          const sAp = swD && swD.apLabel ? swD.apLabel[0] : 'M';
+          const sAcc = swD ? Math.min(99, Math.round(((swD.acc || 0.85) + (lockedTgt ? 0.15 : 0)) * 100)) : 85;
+          supBtn.disabled = !myTurn || !sw || ammo <= 0;
+          supBtn.textContent = sw ? `🔥 ${swD ? swD.short : 'SUP'}[${sAp}] ${ammo}/${maxAmmo}` : '🔥 NO SUP';
+          if (swD) supBtn.title = `${swD.name} · ${swD.apLabel || 'MED'} AP · ${sAcc}% Accuracy · ${ammo}/${maxAmmo} Ammo`;
+        }
+        const skTray = $('rpg-skill-tray');
+        if (skTray && window.HD_ENGINE.getAvailableRpgSkills) {
+          const rSkills = isRpg ? window.HD_ENGINE.getAvailableRpgSkills() : [];
+          if (rSkills.length > 0) {
+            skTray.style.display = 'flex';
+            skTray.innerHTML = rSkills.map(sk => `
+              <button type="button" class="rpg-sk-chip${sk.isUlt ? ' ult' : ''}" data-skact="skill:${sk.id}" style="--sk-col:${sk.color}" ${(!myTurn || !sk.ready) ? 'disabled' : ''} title="${sk.name} · ${sk.apLabel} AP · ${Math.round(sk.acc * 100)}% ACC">
+                ⚡ ${sk.short}[${sk.apLabel[0]}]${sk.cd > 0 ? ` (${sk.cd}T)` : ''}
+              </button>
+            `).join('');
+            skTray.querySelectorAll('.rpg-sk-chip').forEach(btn => {
+              btn.addEventListener('click', () => executePlayerRpgAction(btn.dataset.skact));
+            });
+          } else {
+            skTray.style.display = 'none';
+          }
+        }
+        const stimBtn = $('btn-rpg-stim');
+        if (stimBtn) {
+          const stims = run.stims ?? 0;
+          const maxStims = run.maxStims ?? 4;
+          const needHeal = run.hp < run.maxHp || (run.acidStacks || 0) > 0;
+          stimBtn.disabled = stims <= 0 || !needHeal;
+          stimBtn.textContent = `💉 STIM ${stims}/${maxStims}`;
+        }
+        const resBtn = $('btn-rpg-resupply');
+        if (resBtn) {
+          const rCd = run.resupplyCd || 0;
+          resBtn.disabled = !myTurn || rCd > 0;
+          resBtn.textContent = rCd > 0 ? `📦 CD ${rCd}T` : '📦 RESUPPLY';
+        }
+      }
+
       const sGrid = $('strat-grid');
       sGrid.innerHTML = '';
       run.stratagems.forEach((slot, idx) => {
-        const pct = Math.min(100, Math.round((slot.charge / slot.def.maxCharge) * 100));
-        const ready = slot.charge >= slot.def.maxCharge;
+        const usesLeft = typeof slot.usesLeft === 'number' ? slot.usesLeft : (slot.def.maxUses || 3);
+        const maxUses = typeof slot.maxUses === 'number' ? slot.maxUses : (slot.def.maxUses || 3);
+        const depleted = usesLeft <= 0;
+        const pct = depleted ? 0 : Math.min(100, Math.round((slot.charge / slot.def.maxCharge) * 100));
+        const ready = !depleted && slot.charge >= slot.def.maxCharge;
         const el = document.createElement('div');
-        el.className = 'strat-slot' + (ready ? ' ready' : '');
+        el.className = 'strat-slot' + (depleted ? ' depleted' : (ready ? ' ready' : ''));
         el.innerHTML = `
           <div class="strat-charge-bg" style="height:${pct}%"></div>
+          <span class="strat-uses-badge${depleted ? ' empty' : ''}">${usesLeft}/${maxUses}</span>
           <div class="strat-inner">
-            <div>${ico(slot.def.icon, slot.def.color, 18)}</div>
+            <div>${ico(slot.def.icon, depleted ? '#64748b' : slot.def.color, 18)}</div>
             <div class="strat-name">${slot.def.short}</div>
             <div class="strat-gauge"><div class="strat-gauge-fill" style="width:${pct}%"></div></div>
           </div>
         `;
-        el.addEventListener('click', () => handleStratagemTap(idx));
+        if (!depleted) el.addEventListener('click', () => handleStratagemTap(idx));
         sGrid.appendChild(el);
       });
       for (let eIdx = run.stratagems.length; eIdx < 4; eIdx++) {
@@ -2347,7 +2520,7 @@ window.HD_UI = (() => {
       <button type="button" id="btn-camp-heal" class="route-card safe">
         <div class="rc-badge">RECOVERY</div>
         <div class="rc-title">🩹 FIELD MEDBAY</div>
-        <div class="rc-desc">Restore <strong>+${healAmt} HP (40%)</strong> and gain <strong>+25 Shield</strong>.</div>
+        <div class="rc-desc">Restore <strong>+${healAmt} HP (40%)</strong>, <strong>+25 Shield</strong>, <strong>+3 Support Ammo &amp; +1 Stim</strong>.</div>
       </button>
       <div class="route-card tactical" id="camp-upg-card">
         <div class="rc-badge">STAR-UP</div>

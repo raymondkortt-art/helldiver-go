@@ -110,9 +110,9 @@ window.HD_DATA = {
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
       bgKey: 'bg_crimsica',
-      days: 30,
-      combatDays: { 5: 0, 11: 1, 17: 2, 23: 3, 30: 4 },
-      eliteDays: [14, 26],
+      days: 15,
+      combatDays: { 3: 0, 6: 1, 9: 2, 12: 3, 15: 4 },
+      eliteDays: [8, 13],
       reqReward: 120,
       sampleReward: 5,
       unlockReq: null,
@@ -130,8 +130,8 @@ window.HD_DATA = {
           { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 144, atk: 17, exp: 30 }
         ]},
         { name: 'Heavy Charger Wave', rewardReq: 36, rewardSmp: 2, units: [
-          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 55, hp: 264, atk: 22, exp: 48 },
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 141, atk: 17, exp: 28 }
+          { name: 'Charger', sprite: 'bug_heavy', spd: 60, hp: 270, atk: 23, exp: 50 },
+          { name: 'Bile Spewer', sprite: 'bug_spewer', spd: 55, hp: 195, atk: 20, exp: 38 }
         ]},
         { name: 'Bile Titan Alpha', rewardReq: 60, rewardSmp: 3, isBoss: true, units: [
           { name: 'Bile Titan', sprite: 'boss_titan', spd: 40, hp: 496, atk: 31, exp: 90, isBoss: true }
@@ -148,9 +148,9 @@ window.HD_DATA = {
       faction: 'AUTOMATONS',
       factionColor: '#f87171',
       bgKey: 'bg_malevelon',
-      days: 40,
-      combatDays: { 6: 0, 13: 1, 20: 2, 28: 3, 40: 4 },
-      eliteDays: [16, 25, 34],
+      days: 18,
+      combatDays: { 3: 0, 7: 1, 11: 2, 14: 3, 18: 4 },
+      eliteDays: [9, 16],
       reqReward: 185,
       sampleReward: 8,
       unlockReq: 'stage_1',
@@ -165,7 +165,7 @@ window.HD_DATA = {
           { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 150, atk: 17, exp: 28 }
         ]},
         { name: 'Devastator Recon', rewardReq: 42, rewardSmp: 2, units: [
-          { name: 'Scout Hulk', sprite: 'bot_med', spd: 35, hp: 312, atk: 23, exp: 52 },
+          { name: 'Rocket Devastator', sprite: 'bot_devastator', spd: 58, hp: 290, atk: 24, exp: 52 },
           { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 154, atk: 19, exp: 28 }
         ]},
         { name: 'Armored Assault', rewardReq: 52, rewardSmp: 2, units: [
@@ -173,7 +173,7 @@ window.HD_DATA = {
           { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 168, atk: 19, exp: 30 }
         ]},
         { name: 'Hulk Scorcher', rewardReq: 85, rewardSmp: 4, isBoss: true, units: [
-          { name: 'Hulk Scorcher', sprite: 'boss_strider', spd: 30, hp: 704, atk: 37, exp: 120, isBoss: true }
+          { name: 'Hulk Scorcher', sprite: 'bot_scorcher', spd: 42, hp: 720, atk: 38, exp: 125, isBoss: true }
         ]}
       ]
     },
@@ -187,24 +187,24 @@ window.HD_DATA = {
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
       bgKey: 'bg_hellmire',
-      days: 45,
-      combatDays: { 7: 0, 15: 1, 23: 2, 33: 3, 45: 4 },
-      eliteDays: [11, 28, 39],
+      days: 20,
+      combatDays: { 4: 0, 8: 1, 12: 2, 16: 3, 20: 4 },
+      eliteDays: [10, 18],
       reqReward: 260,
       sampleReward: 12,
       unlockReq: 'stage_2',
       waves: [
         { name: 'Ash Stalkers', rewardReq: 36, rewardSmp: 2, units: [
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 208, atk: 22, exp: 36 },
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 208, atk: 22, exp: 36 }
+          { name: 'Stalker', sprite: 'bug_stalker', spd: 132, hp: 220, atk: 24, exp: 40 },
+          { name: 'Shrieker', sprite: 'bug_shrieker', spd: 140, hp: 185, atk: 21, exp: 36 }
         ]},
         { name: 'Magma Swarm', rewardReq: 46, rewardSmp: 2, units: [
-          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 55, hp: 384, atk: 26, exp: 58 },
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 125, hp: 216, atk: 23, exp: 38 }
+          { name: 'Charger', sprite: 'bug_heavy', spd: 62, hp: 390, atk: 27, exp: 60 },
+          { name: 'Bile Spewer', sprite: 'bug_spewer', spd: 58, hp: 295, atk: 25, exp: 46 }
         ]},
         { name: 'Volcanic Brood', rewardReq: 56, rewardSmp: 3, units: [
-          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 55, hp: 416, atk: 28, exp: 62 },
-          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 55, hp: 416, atk: 28, exp: 62 }
+          { name: 'Bile Spewer', sprite: 'bug_spewer', spd: 58, hp: 395, atk: 29, exp: 62 },
+          { name: 'Charger', sprite: 'bug_heavy', spd: 62, hp: 425, atk: 28, exp: 62 }
         ]},
         { name: 'Titan Vanguard', rewardReq: 68, rewardSmp: 3, units: [
           { name: 'Young Titan', sprite: 'boss_titan', spd: 40, hp: 544, atk: 34, exp: 84 },
@@ -225,16 +225,16 @@ window.HD_DATA = {
       faction: 'AUTOMATONS',
       factionColor: '#ef4444',
       bgKey: 'bg_cyberstan',
-      days: 50,
-      combatDays: { 8: 0, 16: 1, 25: 2, 36: 3, 50: 4 },
-      eliteDays: [12, 30, 43],
+      days: 22,
+      combatDays: { 4: 0, 9: 1, 13: 2, 18: 3, 22: 4 },
+      eliteDays: [11, 15, 20],
       reqReward: 360,
       sampleReward: 16,
       unlockReq: 'stage_3',
       waves: [
         { name: 'Citadel Guard', rewardReq: 48, rewardSmp: 3, units: [
-          { name: 'Trooper', sprite: 'bot_trooper', spd: 90, hp: 248, atk: 25, exp: 44 },
-          { name: 'Scout Hulk', sprite: 'bot_med', spd: 35, hp: 432, atk: 29, exp: 66 }
+          { name: 'Gunship', sprite: 'bot_gunship', spd: 115, hp: 310, atk: 28, exp: 54 },
+          { name: 'Rocket Devastator', sprite: 'bot_devastator', spd: 62, hp: 420, atk: 30, exp: 66 }
         ]},
         { name: 'Iron Phalanx', rewardReq: 58, rewardSmp: 3, units: [
           { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 30, hp: 496, atk: 33, exp: 76 },
@@ -245,8 +245,8 @@ window.HD_DATA = {
           { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 30, hp: 544, atk: 36, exp: 82 }
         ]},
         { name: 'Siege Hulks', rewardReq: 85, rewardSmp: 4, units: [
-          { name: 'Siege Hulk', sprite: 'boss_strider', spd: 30, hp: 688, atk: 40, exp: 105 },
-          { name: 'Scout Hulk', sprite: 'bot_med', spd: 35, hp: 464, atk: 31, exp: 70 }
+          { name: 'Hulk Scorcher', sprite: 'bot_scorcher', spd: 46, hp: 680, atk: 40, exp: 105 },
+          { name: 'Gunship', sprite: 'bot_gunship', spd: 118, hp: 390, atk: 32, exp: 72 }
         ]},
         { name: 'Hulk Obliterator', rewardReq: 150, rewardSmp: 8, isBoss: true, units: [
           { name: 'Obliterator', sprite: 'boss_strider', spd: 30, hp: 1312, atk: 56, exp: 220, isBoss: true }
@@ -263,21 +263,21 @@ window.HD_DATA = {
       faction: 'TERMINIDS',
       factionColor: '#fb923c',
       bgKey: 'bg_meridia',
-      days: 55,
-      combatDays: { 8: 0, 18: 1, 28: 2, 40: 3, 55: 4 },
-      eliteDays: [14, 34, 48],
+      days: 24,
+      combatDays: { 4: 0, 9: 1, 14: 2, 19: 3, 24: 4 },
+      eliteDays: [11, 17, 22],
       reqReward: 480,
       sampleReward: 22,
       unlockReq: 'stage_4',
       waves: [
         { name: 'Spore Stalkers', rewardReq: 62, rewardSmp: 4, units: [
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 320, atk: 26, exp: 58 },
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 320, atk: 26, exp: 58 },
-          { name: 'Hunter', sprite: 'bug_hunter', spd: 130, hp: 320, atk: 26, exp: 58 }
+          { name: 'Stalker', sprite: 'bug_stalker', spd: 136, hp: 340, atk: 28, exp: 62 },
+          { name: 'Shrieker', sprite: 'bug_shrieker', spd: 145, hp: 295, atk: 26, exp: 56 },
+          { name: 'Shrieker', sprite: 'bug_shrieker', spd: 145, hp: 295, atk: 26, exp: 56 }
         ]},
         { name: 'Bile Phalanx', rewardReq: 74, rewardSmp: 4, units: [
-          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 60, hp: 690, atk: 40, exp: 86 },
-          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 60, hp: 690, atk: 40, exp: 86 }
+          { name: 'Charger', sprite: 'bug_heavy', spd: 65, hp: 700, atk: 41, exp: 86 },
+          { name: 'Bile Spewer', sprite: 'bug_spewer', spd: 60, hp: 640, atk: 42, exp: 86 }
         ]},
         { name: 'Supercolony Surge', rewardReq: 88, rewardSmp: 5, units: [
           { name: 'Young Titan', sprite: 'boss_titan', spd: 45, hp: 920, atk: 46, exp: 115 },
@@ -302,9 +302,9 @@ window.HD_DATA = {
       faction: 'AUTOMATONS',
       factionColor: '#f87171',
       bgKey: 'bg_vernen',
-      days: 60,
-      combatDays: { 9: 0, 20: 1, 32: 2, 46: 3, 60: 4 },
-      eliteDays: [15, 38, 53],
+      days: 26,
+      combatDays: { 5: 0, 10: 1, 15: 2, 21: 3, 26: 4 },
+      eliteDays: [12, 18, 24],
       reqReward: 620,
       sampleReward: 28,
       unlockReq: 'stage_5',
@@ -314,12 +314,12 @@ window.HD_DATA = {
           { name: 'Trooper', sprite: 'bot_trooper', spd: 95, hp: 440, atk: 38, exp: 68 }
         ]},
         { name: 'Steel Firing Squad', rewardReq: 92, rewardSmp: 5, units: [
-          { name: 'Scout Hulk', sprite: 'bot_med', spd: 45, hp: 780, atk: 44, exp: 95 },
-          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 35, hp: 880, atk: 48, exp: 105 }
+          { name: 'Rocket Devastator', sprite: 'bot_devastator', spd: 65, hp: 780, atk: 45, exp: 95 },
+          { name: 'Gunship', sprite: 'bot_gunship', spd: 125, hp: 690, atk: 46, exp: 100 }
         ]},
         { name: 'Furnace Bruisers', rewardReq: 110, rewardSmp: 6, units: [
-          { name: 'Siege Hulk', sprite: 'boss_strider', spd: 35, hp: 1220, atk: 54, exp: 145 },
-          { name: 'Trooper', sprite: 'bot_trooper', spd: 95, hp: 480, atk: 40, exp: 72 }
+          { name: 'Hulk Scorcher', sprite: 'bot_scorcher', spd: 50, hp: 1180, atk: 55, exp: 145 },
+          { name: 'Rocket Devastator', sprite: 'bot_devastator', spd: 68, hp: 760, atk: 46, exp: 92 }
         ]},
         { name: 'Strider Escort', rewardReq: 130, rewardSmp: 6, units: [
           { name: 'Siege Hulk', sprite: 'boss_strider', spd: 35, hp: 1340, atk: 58, exp: 155 },
@@ -336,35 +336,36 @@ window.HD_DATA = {
       level: 7,
       stageHpMult: 1.25,
       stageAtkMult: 1.15,
-      name: 'Oshaune Spore Abyss',
-      faction: 'TERMINIDS',
-      factionColor: '#fb923c',
-      bgKey: 'bg_oshaune',
-      days: 70,
-      combatDays: { 10: 0, 23: 1, 37: 2, 52: 3, 70: 4 },
-      eliteDays: [18, 44, 62],
+      name: 'Calypso Warp Breach',
+      faction: 'ILLUMINATE',
+      factionColor: '#38bdf8',
+      bgKey: 'bg_calypso',
+      days: 28,
+      combatDays: { 5: 0, 11: 1, 17: 2, 22: 3, 28: 4 },
+      eliteDays: [14, 20, 25],
       reqReward: 780,
       sampleReward: 34,
       unlockReq: 'stage_6',
       waves: [
-        { name: 'Abyssal Pack', rewardReq: 95, rewardSmp: 6, units: [
-          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 145, hp: 620, atk: 48, exp: 92 },
-          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 145, hp: 620, atk: 48, exp: 92 }
+        { name: 'Voteless Horde', rewardReq: 95, rewardSmp: 6, units: [
+          { name: 'Voteless', sprite: 'ill_voteless', spd: 120, hp: 640, atk: 46, exp: 90 },
+          { name: 'Voteless', sprite: 'ill_voteless', spd: 120, hp: 640, atk: 46, exp: 90 },
+          { name: 'Elevated Overseer', sprite: 'ill_overseer', spd: 110, hp: 920, atk: 54, exp: 125 }
         ]},
-        { name: 'Acid Leviathans', rewardReq: 115, rewardSmp: 6, units: [
-          { name: 'Bile Guard', sprite: 'bug_heavy', spd: 65, hp: 1180, atk: 56, exp: 135 },
-          { name: 'Bile Titan', sprite: 'boss_titan', spd: 50, hp: 1580, atk: 64, exp: 175 }
+        { name: 'Warp Vanguard', rewardReq: 115, rewardSmp: 6, units: [
+          { name: 'Elevated Overseer', sprite: 'ill_overseer', spd: 115, hp: 1180, atk: 58, exp: 140 },
+          { name: 'Elevated Overseer', sprite: 'ill_overseer', spd: 115, hp: 1180, atk: 58, exp: 140 }
         ]},
-        { name: 'Brood Nightmare', rewardReq: 135, rewardSmp: 7, units: [
-          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 150, hp: 680, atk: 52, exp: 98 },
-          { name: 'Bile Titan', sprite: 'boss_titan', spd: 50, hp: 1720, atk: 66, exp: 190 }
+        { name: 'Harvester Scout', rewardReq: 135, rewardSmp: 7, units: [
+          { name: 'Voteless', sprite: 'ill_voteless', spd: 125, hp: 720, atk: 50, exp: 98 },
+          { name: 'Harvester', sprite: 'ill_harvester', spd: 58, hp: 1760, atk: 68, exp: 195 }
         ]},
-        { name: 'Dual Apex Titans', rewardReq: 165, rewardSmp: 8, units: [
-          { name: 'Apex Titan', sprite: 'boss_titan', spd: 50, hp: 1950, atk: 70, exp: 215 },
-          { name: 'Apex Titan', sprite: 'boss_titan', spd: 50, hp: 1950, atk: 70, exp: 215 }
+        { name: 'Dual Overseer Escort', rewardReq: 165, rewardSmp: 8, units: [
+          { name: 'Harvester', sprite: 'ill_harvester', spd: 60, hp: 1950, atk: 70, exp: 215 },
+          { name: 'Elevated Overseer', sprite: 'ill_overseer', spd: 120, hp: 1350, atk: 62, exp: 165 }
         ]},
-        { name: 'Elder Bile Emperor', rewardReq: 310, rewardSmp: 15, isBoss: true, units: [
-          { name: 'Bile Emperor', sprite: 'boss_titan', spd: 60, hp: 4100, atk: 102, exp: 520, isBoss: true }
+        { name: 'Archon Harvester', rewardReq: 310, rewardSmp: 15, isBoss: true, units: [
+          { name: 'Archon Harvester', sprite: 'ill_harvester', spd: 66, hp: 4100, atk: 102, exp: 520, isBoss: true }
         ]}
       ]
     },
@@ -378,31 +379,31 @@ window.HD_DATA = {
       faction: 'INVASION',
       factionColor: '#ffe81f',
       bgKey: 'bg_superearth',
-      days: 80,
-      combatDays: { 12: 0, 26: 1, 42: 2, 60: 3, 80: 4 },
-      eliteDays: [20, 34, 52, 70],
+      days: 30,
+      combatDays: { 5: 0, 11: 1, 17: 2, 24: 3, 30: 4 },
+      eliteDays: [8, 14, 21, 27],
       reqReward: 1050,
       sampleReward: 48,
       unlockReq: 'stage_7',
       waves: [
         { name: 'Orbital Vanguard', rewardReq: 120, rewardSmp: 7, units: [
-          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 150, hp: 820, atk: 58, exp: 120 },
-          { name: 'Heavy Hulk', sprite: 'bot_heavy', spd: 40, hp: 1450, atk: 64, exp: 165 }
+          { name: 'Stalker', sprite: 'bug_stalker', spd: 150, hp: 920, atk: 60, exp: 125 },
+          { name: 'Elevated Overseer', sprite: 'ill_overseer', spd: 120, hp: 1450, atk: 64, exp: 165 }
         ]},
         { name: 'Combined Onslaught', rewardReq: 145, rewardSmp: 8, units: [
           { name: 'Bile Titan', sprite: 'boss_titan', spd: 55, hp: 2250, atk: 76, exp: 230 },
           { name: 'Siege Hulk', sprite: 'boss_strider', spd: 40, hp: 2100, atk: 74, exp: 220 }
         ]},
         { name: 'Citadel Breachers', rewardReq: 175, rewardSmp: 9, units: [
-          { name: 'Siege Hulk', sprite: 'boss_strider', spd: 45, hp: 2450, atk: 80, exp: 255 },
-          { name: 'Alpha Hunter', sprite: 'bug_hunter', spd: 155, hp: 920, atk: 62, exp: 130 }
+          { name: 'Harvester', sprite: 'ill_harvester', spd: 62, hp: 2450, atk: 80, exp: 255 },
+          { name: 'Gunship', sprite: 'bot_gunship', spd: 135, hp: 1150, atk: 64, exp: 145 }
         ]},
         { name: 'Twin Warlords', rewardReq: 210, rewardSmp: 10, units: [
           { name: 'Apex Titan', sprite: 'boss_titan', spd: 55, hp: 2700, atk: 84, exp: 280 },
           { name: 'Strider Prime', sprite: 'boss_strider', spd: 45, hp: 2700, atk: 84, exp: 280 }
         ]},
         { name: 'Cyber-Titan Overlord', rewardReq: 450, rewardSmp: 22, isBoss: true, units: [
-          { name: 'Cyber-Titan', sprite: 'boss_strider', spd: 65, hp: 5800, atk: 122, exp: 750, isBoss: true }
+          { name: 'Cyber-Titan Overlord', sprite: 'boss_overlord', spd: 68, hp: 5900, atk: 125, exp: 780, isBoss: true }
         ]}
       ]
     }
@@ -556,10 +557,10 @@ window.HD_DATA = {
 
   // Equipment Slot 1: Primary Weapons (Drives Helldiver's on-canvas Weapon Art & VFX!)
   WEAPONS: [
-    { id: 'liberator', name: 'AR-23 Liberator', short: 'LIBERATOR', icon: 'rifle',    spriteKey: 'wp_liberator', vfxType: 'liberator', muzzleColor: '#ffe81f', color: '#ffe81f', atk: 24, crit: 0.06, costReq: 0,   bonusText: 'Balanced assault rifle', epicPerk: '+10% Crit DMG', legPerk: '+12% ATK & +18% Crit DMG', mythicPerk: '+22% ATK, +25% Crit DMG & +15 SPD' },
-    { id: 'breaker',   name: 'SG-225 Breaker',  short: 'BREAKER',   icon: 'shotgun',  spriteKey: 'wp_breaker',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#ff8a1e', atk: 30, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range 3-pellet spread', epicPerk: '+12% Armor Shred', legPerk: '+15% ATK & +20% Armor Shred', mythicPerk: '+25% ATK & +35% Armor Shred' },
-    { id: 'scorcher',  name: 'PLAS-1 Scorcher', short: 'SCORCHER',  icon: 'plasma',   spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#22d3ee', color: '#22d3ee', atk: 34, crit: 0.11, costReq: 220, bonusText: 'Plasma bolts +30% Strat charge', epicPerk: '+15% Strat Power', legPerk: '+25% Strat Power & +15% Charge', mythicPerk: '+40% Strat Power & +25% Charge' },
-    { id: 'railgun',   name: 'R-63CS Sniper',   short: 'DILIGENCE', icon: 'laserGun', spriteKey: 'wp_railgun',   vfxType: 'railgun',   muzzleColor: '#f43f5e', color: '#f43f5e', atk: 39, crit: 0.16, costReq: 360, bonusText: 'Precision marksman rifle + high crit', epicPerk: '+15% Crit DMG & Shred', legPerk: '+28% Crit DMG & +12% ATK', mythicPerk: '+45% Crit DMG, +20% ATK & Piercing' },
+    { id: 'liberator', name: 'AR-23 Liberator', ap: 1, apLabel: 'LIGHT', acc: 0.92, short: 'LIBERATOR', icon: 'rifle',    spriteKey: 'wp_liberator', vfxType: 'liberator', muzzleColor: '#ffe81f', color: '#ffe81f', atk: 24, crit: 0.06, costReq: 0,   bonusText: 'Balanced assault rifle', epicPerk: '+10% Crit DMG', legPerk: '+12% ATK & +18% Crit DMG', mythicPerk: '+22% ATK, +25% Crit DMG & +15 SPD' },
+    { id: 'breaker',   name: 'SG-225 Breaker',  ap: 1, apLabel: 'LIGHT', acc: 0.84,  short: 'BREAKER',   icon: 'shotgun',  spriteKey: 'wp_breaker',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#ff8a1e', atk: 30, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range 3-pellet spread', epicPerk: '+12% Armor Shred', legPerk: '+15% ATK & +20% Armor Shred', mythicPerk: '+25% ATK & +35% Armor Shred' },
+    { id: 'scorcher',  name: 'PLAS-1 Scorcher', ap: 2, apLabel: 'MED',   acc: 0.88, short: 'SCORCHER',  icon: 'plasma',   spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#22d3ee', color: '#22d3ee', atk: 34, crit: 0.11, costReq: 220, bonusText: 'Plasma bolts +30% Strat charge', epicPerk: '+15% Strat Power', legPerk: '+25% Strat Power & +15% Charge', mythicPerk: '+40% Strat Power & +25% Charge' },
+    { id: 'railgun',   name: 'R-63CS Sniper',   ap: 3, apLabel: 'HEAVY', acc: 0.78,   short: 'DILIGENCE', icon: 'laserGun', spriteKey: 'wp_railgun',   vfxType: 'railgun',   muzzleColor: '#f43f5e', color: '#f43f5e', atk: 39, crit: 0.16, costReq: 360, bonusText: 'Precision marksman rifle + high crit', epicPerk: '+15% Crit DMG & Shred', legPerk: '+28% Crit DMG & +12% ATK', mythicPerk: '+45% Crit DMG, +20% ATK & Piercing' },
     { id: 'sickle',    name: 'LAS-16 Sickle',   short: 'SICKLE',    icon: 'laser',    spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#ffe81f', color: '#38bdf8', atk: 31, crit: 0.14, spdBonus: 18, costReq: 280, bonusText: 'Rapid laser pulse (+18 SPD & high Crit)', epicPerk: '+15 SPD', legPerk: '+25 SPD & +12% Crit', mythicPerk: '+40 SPD, +15% Crit & +18% ATK' },
     { id: 'dominator', name: 'JAR-5 Dominator', short: 'DOMINATOR', icon: 'rifle',    spriteKey: 'wp_railgun',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#f59e0b', atk: 42, crit: 0.10, costReq: 340, bonusText: 'Jet-propelled heavy shells (+25% Shred)', epicPerk: '+14% ATK', legPerk: '+22% ATK & +20% Shred', mythicPerk: '+34% ATK & +35% Armor Shred' }
   ],
@@ -585,6 +586,17 @@ window.HD_DATA = {
   ],
 
   // Equipment Slot 4: Super Destroyer Boosters (4th Mobile-RPG Gear Slot!)
+
+  // v0.9.36 — Helldivers 2 Pre-Drop Mission Passive Boosters (Select 1 before Drop-In)
+  MISSION_PASSIVES: [
+    { id: 'mp_hellpod',  short: 'HELLPOD OPT', name: 'Hellpod Space Opt.',    icon: 'orbital', color: '#ffe81f', desc: 'Start with +1 Battle Stim (3/4) & +2 Max Support Ammo.' },
+    { id: 'mp_vitality', short: 'VITALITY',    name: 'Vitality Enhancement',  icon: 'shield',  color: '#34d399', desc: '+15% Max HP & -12% incoming enemy damage.' },
+    { id: 'mp_infusion', short: 'INFUSION',    name: 'Experimental Infusion', icon: 'stim',    color: '#f43f5e', desc: 'Using a Stim grants +25% ATK & +18% DR for 2 turns.' },
+    { id: 'mp_recon',    short: 'UAV RECON',   name: 'UAV Recon Booster',     icon: 'crit',    color: '#c084fc', desc: '+10% Crit Chance & +20% REQ/Sample loot.' },
+    { id: 'mp_stamina',  short: 'STAMINA',     name: 'Stamina Enhancement',   icon: 'charge',  color: '#22d3ee', desc: '+18 SPD & +15% EXP gain for faster turns.' },
+    { id: 'mp_ammo',     short: 'LOGISTICS',   name: 'Ordnance Logistics',    icon: 'bomb',    color: '#ff8a1e', desc: '+1 Extra Use on all Stratagems & +15% Charge speed.' }
+  ],
+
   BOOSTERS: [
     { id: 'bst_pod',    name: 'Hellpod Space Opt.', short: 'HELLPOD',  icon: 'orbital', color: '#ffe81f', atkPct: 0.08, startShield: 16, costReq: 0,   bonusText: '+8% ATK & +16 Starting Shield', epicPerk: '+10% Start Charge', legPerk: '+25% Start Charge & +10% ATK', mythicPerk: '+45% Start Charge & +18% ATK' },
     { id: 'bst_vit',    name: 'Vitality Booster',   short: 'VITALITY', icon: 'shield',  color: '#34d399', hpPct: 0.14,  def: 3,          costReq: 150, bonusText: '+14% Max HP & +3 DEF', epicPerk: '+12% Max HP', legPerk: '+24% Max HP & +5 DEF', mythicPerk: '+38% Max HP & +10 DEF' },
@@ -604,7 +616,7 @@ window.HD_DATA = {
       spriteKey: 'wp_liberator',
       vfx: 'gatling',
       color: '#ffe81f',
-      atkScale: 0.34,
+      atkScale: 0.95, maxAmmo: 6, ap: 2, apLabel: 'MED', acc: 0.86,
       mode: 'mg',
       desc: 'Heavy 3-round suppression burst (+34% ATK) · 2× Energy Shield Shred'
     },
@@ -616,7 +628,7 @@ window.HD_DATA = {
       spriteKey: 'wp_breaker',
       vfx: 'autocannon',
       color: '#f59e0b',
-      atkScale: 0.50,
+      atkScale: 1.35, maxAmmo: 5, ap: 3, apLabel: 'HEAVY', acc: 0.82,
       mode: 'ac',
       desc: 'AP Explosive Shell (+50% ATK) · Breaks Heavy Armor + 22% AoE Splash'
     },
@@ -628,7 +640,7 @@ window.HD_DATA = {
       spriteKey: 'wp_breaker',
       vfx: 'flame',
       color: '#ff8a1e',
-      atkScale: 0.32,
+      atkScale: 0.95, maxAmmo: 5, ap: 2, apLabel: 'MED', acc: 0.96,
       mode: 'flame',
       desc: 'Incendiary Cone hitting up to 3 enemies (+32% ATK) + Heavy Stacking Burn'
     },
@@ -640,7 +652,7 @@ window.HD_DATA = {
       spriteKey: 'wp_scorcher',
       vfx: 'arc',
       color: '#22d3ee',
-      atkScale: 0.38,
+      atkScale: 0.38, maxAmmo: 6,
       mode: 'arc',
       desc: 'True-Strike Chain Lightning to 3 enemies (+38% ATK) · Reveals Optical Cloak'
     },
@@ -652,7 +664,7 @@ window.HD_DATA = {
       spriteKey: 'wp_railgun',
       vfx: 'rail',
       color: '#f43f5e',
-      atkScale: 0.70,
+      atkScale: 0.70, maxAmmo: 4,
       mode: 'rail',
       desc: 'Unsafe-Mode Rail Slug (+70% ATK, +20% Crit) · Pierces & Breaks Heavy Armor'
     }
@@ -660,22 +672,22 @@ window.HD_DATA = {
 
   // 4-Slot Stratagems (Includes Support Weapon Call-Ins & 4 Tactical Sentries!)
   STRATAGEMS: [
-    { id: 'precision',    name: 'Orbital Precision',  short: 'ORBITAL', icon: 'orbital', color: '#ffe81f', maxCharge: 100, power: 68,  type: 'aoe',      vfx: 'orbital',    costReq: 0,   desc: 'Orbital strike hitting ALL enemies & shattering Heavy Armor' },
-    { id: 'eagle500',     name: 'Eagle 500kg Bomb',   short: '500KG',   icon: 'bomb',    color: '#ef4444', maxCharge: 135, power: 115, type: 'aoe',      vfx: 'bomb500',    tierLabel: 'TACTICAL', costReq: 1050, costSmp: 16, costRare: 5,  costSuper: 0, desc: 'Massive AoE payload · Breaks Armor & Interrupts Super Attacks' },
-    { id: 'gatling',      name: 'Gatling Sentry',     short: 'GATLING', icon: 'sentry',  color: '#ff8a1e', maxCharge: 80,  power: 60,  type: 'sentry',   vfx: 'gatling',    tierLabel: 'BASIC',    costReq: 350,  costSmp: 8,  costRare: 0,  costSuper: 0, sentryType: 'gatling',    spriteKey: 'ally_sentry',  tag: 'GAT', sentrySpd: 125, sentryHpScale: 1.00, sentryAtkScale: 1.00, desc: 'Rapid rotary turret (SPD 125) · 2× Energy Shield Shred' },
-    { id: 'ac_sentry',    name: 'Autocannon Sentry',  short: 'AC SNT',  icon: 'rifle',   color: '#f59e0b', maxCharge: 95,  power: 84,  type: 'sentry',   vfx: 'autocannon', tierLabel: 'TACTICAL', costReq: 1250, costSmp: 18, costRare: 6,  costSuper: 0, sentryType: 'autocannon', spriteKey: 'sentry_ac',    tag: 'AC',  sentrySpd: 95,  sentryHpScale: 1.15, sentryAtkScale: 1.32, desc: 'Heavy twin-barrel AP turret · Permanently Breaks Heavy Armor' },
-    { id: 'tesla_sentry', name: 'Tesla Tower',        short: 'TESLA',   icon: 'charge',  color: '#22d3ee', maxCharge: 90,  power: 64,  type: 'sentry',   vfx: 'arc',        tierLabel: 'EXPERT',   costReq: 1850, costSmp: 0,  costRare: 12, costSuper: 3, sentryType: 'tesla',      spriteKey: 'sentry_tesla', tag: 'TSL', sentrySpd: 115, sentryHpScale: 1.30, sentryAtkScale: 0.85, desc: 'High-HP Arc Spire · Chains to 3 enemies & Reveals Optical Cloak' },
-    { id: 'flame_sentry', name: 'Flame Sentry',       short: 'FLAME',   icon: 'fire',    color: '#ef4444', maxCharge: 85,  power: 68,  type: 'sentry',   vfx: 'flame',      tierLabel: 'BASIC',    costReq: 480,  costSmp: 10, costRare: 0,  costSuper: 0, sentryType: 'flame',      spriteKey: 'sentry_flame', tag: 'FLM', sentrySpd: 105, sentryHpScale: 1.08, sentryAtkScale: 0.88, desc: 'Incendiary turret · AoE Flame Cone + Heavy Burn halts Auto-Repair' },
-    { id: 'shield',       name: 'Shield Generator',   short: 'SHIELD',  icon: 'shield',  color: '#22d3ee', maxCharge: 90,  power: 45,  type: 'shield',   vfx: 'shield',     tierLabel: 'BASIC',    costReq: 420,  costSmp: 10, costRare: 0,  costSuper: 0, desc: 'Grants Energy Shield & purges Acid Corrosion stacks' },
-    { id: 'laser',        name: 'Orbital Laser',      short: 'LASER',   icon: 'laser',   color: '#ff8a1e', maxCharge: 120, power: 92,  type: 'aoe',      vfx: 'laser',      tierLabel: 'TACTICAL', costReq: 950,  costSmp: 15, costRare: 4,  costSuper: 0, desc: 'Sweeping orbital beam scorching ALL enemies' },
-    { id: 'rail',         name: 'Orbital Railcannon', short: 'RAILCAN', icon: 'rail',    color: '#22d3ee', maxCharge: 115, power: 140, type: 'single',   vfx: 'rail',       tierLabel: 'EXPERT',   costReq: 2400, costSmp: 0,  costRare: 16, costSuper: 5, desc: 'True-Strike armor-piercing precision strike on frontline target' },
-    { id: 'stim',         name: 'Resupply Stims',     short: 'STIMS',   icon: 'stim',    color: '#34d399', maxCharge: 95,  power: 55,  type: 'heal',     vfx: 'heal',       tierLabel: 'BASIC',    costReq: 380,  costSmp: 8,  costRare: 0,  costSuper: 0, desc: 'Restores HP & purges Acid Corrosion stacks' },
-    { id: 'dog_rover',    name: 'Guard Dog Rover',    short: 'ROVER',   icon: 'charge',  color: '#22d3ee', maxCharge: 95,  power: 58,  type: 'guardDog', vfx: 'laser',      tierLabel: 'TACTICAL', costReq: 1400, costSmp: 20, costRare: 8,  costSuper: 0, spriteKey: 'ally_rover', desc: 'Hovering Laser Drone (SPD 140) · True-Strike reveals Cloak + Burn' },
-    { id: 'call_mg43',    name: 'MG-43 Support Pod',  short: 'MG-43',   icon: 'rifle',    color: '#ffe81f', maxCharge: 85,  power: 65,  type: 'supportWeapon', supportId: 'sw_mg43',    isSupport: true, vfx: 'supportDrop', costReq: 0,   spriteKey: 'wp_liberator', desc: '[SUPPORT WPN] Drops MG-43 Machine Gun (2× Shield Shred) · Recall to Overclock Lv.+1!' },
-    { id: 'call_ac8',     name: 'AC-8 Autocannon Pod',short: 'AC-8',    icon: 'cluster',  color: '#f59e0b', maxCharge: 95,  power: 85,  type: 'supportWeapon', supportId: 'sw_ac8',     isSupport: true, vfx: 'supportDrop', tierLabel: 'TACTICAL', costReq: 1100, costSmp: 15, costRare: 5,  costSuper: 0, spriteKey: 'wp_breaker',   desc: '[SUPPORT WPN] Drops AC-8 Autocannon (Breaks Armor + Splash) · Recall to Overclock!' },
-    { id: 'call_flam40',  name: 'FLAM-40 Pod',        short: 'FLAM-40', icon: 'fire',     color: '#ff8a1e', maxCharge: 90,  power: 75,  type: 'supportWeapon', supportId: 'sw_flam40',  isSupport: true, vfx: 'supportDrop', tierLabel: 'BASIC',    costReq: 520,  costSmp: 12, costRare: 0,  costSuper: 0, spriteKey: 'wp_breaker',   desc: '[SUPPORT WPN] Drops FLAM-40 Flamethrower (3-Target Burn Cone) · Recall to Overclock!' },
-    { id: 'call_arc3',    name: 'ARC-3 Thrower Pod',  short: 'ARC-3',   icon: 'charge',   color: '#22d3ee', maxCharge: 95,  power: 82,  type: 'supportWeapon', supportId: 'sw_arc3',    isSupport: true, vfx: 'supportDrop', tierLabel: 'EXPERT',   costReq: 2100, costSmp: 0,  costRare: 14, costSuper: 4, spriteKey: 'wp_scorcher',  desc: '[SUPPORT WPN] Drops ARC-3 Arc Thrower (3-Target True-Strike) · Recall to Overclock!' },
-    { id: 'call_railgun', name: 'RS-422 Railgun Pod', short: 'RAILGUN', icon: 'laserGun', color: '#f43f5e', maxCharge: 105, power: 115, type: 'supportWeapon', supportId: 'sw_railgun', isSupport: true, vfx: 'supportDrop', tierLabel: 'EXPERT',   costReq: 2800, costSmp: 0,  costRare: 20, costSuper: 6, spriteKey: 'wp_railgun',   desc: '[SUPPORT WPN] Drops RS-422 Railgun (AP Boss-Killer Slug) · Recall to Overclock!' }
+    { id: 'precision',    name: 'Orbital Precision',  short: 'ORBITAL', icon: 'orbital', color: '#ffe81f', maxCharge: 100, maxUses: 4, power: 68,  type: 'aoe',      vfx: 'orbital',    costReq: 0,   desc: 'Orbital strike hitting ALL enemies & shattering Heavy Armor' },
+    { id: 'eagle500',     name: 'Eagle 500kg Bomb',   short: '500KG',   icon: 'bomb',    color: '#ef4444', maxCharge: 135, maxUses: 2, power: 115, type: 'aoe',      vfx: 'bomb500',    tierLabel: 'TACTICAL', costReq: 1050, costSmp: 16, costRare: 5,  costSuper: 0, desc: 'Massive AoE payload · Breaks Armor & Interrupts Super Attacks' },
+    { id: 'gatling',      name: 'Gatling Sentry',     short: 'GATLING', icon: 'sentry',  color: '#ff8a1e', maxCharge: 80, maxUses: 3,  power: 60,  type: 'sentry',   vfx: 'gatling',    tierLabel: 'BASIC',    costReq: 350,  costSmp: 8,  costRare: 0,  costSuper: 0, sentryType: 'gatling',    spriteKey: 'ally_sentry',  tag: 'GAT', sentrySpd: 125, sentryHpScale: 1.00, sentryAtkScale: 1.00, desc: 'Rapid rotary turret (SPD 125) · 2× Energy Shield Shred' },
+    { id: 'ac_sentry',    name: 'Autocannon Sentry',  short: 'AC SNT',  icon: 'rifle',   color: '#f59e0b', maxCharge: 95, maxUses: 3,  power: 84,  type: 'sentry',   vfx: 'autocannon', tierLabel: 'TACTICAL', costReq: 1250, costSmp: 18, costRare: 6,  costSuper: 0, sentryType: 'autocannon', spriteKey: 'sentry_ac',    tag: 'AC',  sentrySpd: 95,  sentryHpScale: 1.15, sentryAtkScale: 1.32, desc: 'Heavy twin-barrel AP turret · Permanently Breaks Heavy Armor' },
+    { id: 'tesla_sentry', name: 'Tesla Tower',        short: 'TESLA',   icon: 'charge',  color: '#22d3ee', maxCharge: 90, maxUses: 3,  power: 64,  type: 'sentry',   vfx: 'arc',        tierLabel: 'EXPERT',   costReq: 1850, costSmp: 0,  costRare: 12, costSuper: 3, sentryType: 'tesla',      spriteKey: 'sentry_tesla', tag: 'TSL', sentrySpd: 115, sentryHpScale: 1.30, sentryAtkScale: 0.85, desc: 'High-HP Arc Spire · Chains to 3 enemies & Reveals Optical Cloak' },
+    { id: 'flame_sentry', name: 'Flame Sentry',       short: 'FLAME',   icon: 'fire',    color: '#ef4444', maxCharge: 85, maxUses: 3,  power: 68,  type: 'sentry',   vfx: 'flame',      tierLabel: 'BASIC',    costReq: 480,  costSmp: 10, costRare: 0,  costSuper: 0, sentryType: 'flame',      spriteKey: 'sentry_flame', tag: 'FLM', sentrySpd: 105, sentryHpScale: 1.08, sentryAtkScale: 0.88, desc: 'Incendiary turret · AoE Flame Cone + Heavy Burn halts Auto-Repair' },
+    { id: 'shield',       name: 'Shield Generator',   short: 'SHIELD',  icon: 'shield',  color: '#22d3ee', maxCharge: 90, maxUses: 4,  power: 45,  type: 'shield',   vfx: 'shield',     tierLabel: 'BASIC',    costReq: 420,  costSmp: 10, costRare: 0,  costSuper: 0, desc: 'Grants Energy Shield & purges Acid Corrosion stacks' },
+    { id: 'laser',        name: 'Orbital Laser',      short: 'LASER',   icon: 'laser',   color: '#ff8a1e', maxCharge: 120, maxUses: 2, power: 92,  type: 'aoe',      vfx: 'laser',      tierLabel: 'TACTICAL', costReq: 950,  costSmp: 15, costRare: 4,  costSuper: 0, desc: 'Sweeping orbital beam scorching ALL enemies' },
+    { id: 'rail',         name: 'Orbital Railcannon', short: 'RAILCAN', icon: 'rail',    color: '#22d3ee', maxCharge: 115, maxUses: 2, power: 140, type: 'single',   vfx: 'rail',       tierLabel: 'EXPERT',   costReq: 2400, costSmp: 0,  costRare: 16, costSuper: 5, desc: 'True-Strike armor-piercing precision strike on frontline target' },
+    { id: 'stim',         name: 'Resupply Stims',     short: 'STIMS',   icon: 'stim',    color: '#34d399', maxCharge: 95, maxUses: 2,  power: 55,  type: 'heal',     vfx: 'heal',       tierLabel: 'BASIC',    costReq: 380,  costSmp: 8,  costRare: 0,  costSuper: 0, desc: 'Restores HP & purges Acid Corrosion stacks' },
+    { id: 'dog_rover',    name: 'Guard Dog Rover',    short: 'ROVER',   icon: 'charge',  color: '#22d3ee', maxCharge: 95, maxUses: 2,  power: 58,  type: 'guardDog', vfx: 'laser',      tierLabel: 'TACTICAL', costReq: 1400, costSmp: 20, costRare: 8,  costSuper: 0, spriteKey: 'ally_rover', desc: 'Hovering Laser Drone (SPD 140) · True-Strike reveals Cloak + Burn' },
+    { id: 'call_mg43',    name: 'MG-43 Support Pod',  short: 'MG-43',   icon: 'rifle',    color: '#ffe81f', maxCharge: 85, maxUses: 3,  power: 65,  type: 'supportWeapon', supportId: 'sw_mg43',    isSupport: true, vfx: 'supportDrop', costReq: 0,   spriteKey: 'wp_liberator', desc: '[SUPPORT WPN] Drops MG-43 Machine Gun (2× Shield Shred) · Recall to Overclock Lv.+1!' },
+    { id: 'call_ac8',     name: 'AC-8 Autocannon Pod',short: 'AC-8',    icon: 'cluster',  color: '#f59e0b', maxCharge: 95, maxUses: 3,  power: 85,  type: 'supportWeapon', supportId: 'sw_ac8',     isSupport: true, vfx: 'supportDrop', tierLabel: 'TACTICAL', costReq: 1100, costSmp: 15, costRare: 5,  costSuper: 0, spriteKey: 'wp_breaker',   desc: '[SUPPORT WPN] Drops AC-8 Autocannon (Breaks Armor + Splash) · Recall to Overclock!' },
+    { id: 'call_flam40',  name: 'FLAM-40 Pod',        short: 'FLAM-40', icon: 'fire',     color: '#ff8a1e', maxCharge: 90, maxUses: 3,  power: 75,  type: 'supportWeapon', supportId: 'sw_flam40',  isSupport: true, vfx: 'supportDrop', tierLabel: 'BASIC',    costReq: 520,  costSmp: 12, costRare: 0,  costSuper: 0, spriteKey: 'wp_breaker',   desc: '[SUPPORT WPN] Drops FLAM-40 Flamethrower (3-Target Burn Cone) · Recall to Overclock!' },
+    { id: 'call_arc3',    name: 'ARC-3 Thrower Pod',  short: 'ARC-3',   icon: 'charge',   color: '#22d3ee', maxCharge: 95, maxUses: 3,  power: 82,  type: 'supportWeapon', supportId: 'sw_arc3',    isSupport: true, vfx: 'supportDrop', tierLabel: 'EXPERT',   costReq: 2100, costSmp: 0,  costRare: 14, costSuper: 4, spriteKey: 'wp_scorcher',  desc: '[SUPPORT WPN] Drops ARC-3 Arc Thrower (3-Target True-Strike) · Recall to Overclock!' },
+    { id: 'call_railgun', name: 'RS-422 Railgun Pod', short: 'RAILGUN', icon: 'laserGun', color: '#f43f5e', maxCharge: 105, maxUses: 3, power: 115, type: 'supportWeapon', supportId: 'sw_railgun', isSupport: true, vfx: 'supportDrop', tierLabel: 'EXPERT',   costReq: 2800, costSmp: 0,  costRare: 20, costSuper: 6, spriteKey: 'wp_railgun',   desc: '[SUPPORT WPN] Drops RS-422 Railgun (AP Boss-Killer Slug) · Recall to Overclock!' }
   ],
 
   // Named ELITE Ambush Templates (Spawned on Purple Elite Days!)
@@ -719,27 +731,27 @@ window.HD_DATA = {
     { id: 'syn_barrage',  name: 'BULLETSTORM',       req: ['sk_ac', 'sk_double'],      icon: 'rifle',   color: '#ffe81f',
       desc: 'Every attack fires a guaranteed bonus piercing Autocannon shell!' },
     { id: 'syn_immortal', name: 'OVER-SHIELD',       req: ['sk_vamp', 'sk_hp'],        icon: 'shield',  color: '#34d399',
-      desc: 'Overhealing converts 100% into Shield + +12 Shield per wave!' }
+      desc: 'Overhealing converts 40% into Shield (cap 35% HP) + +8 Shield/wave' }
   ],
 
   // EXP Level-Up Roguelite Skills (17 Skills: COMMON / RARE / SKILL / MYTHIC!)
   LEVEL_UP_SKILLS: [
-    { id: 'sk_orbital_rain', name: 'Orbital Barrage',    rarity: 'MYTHIC', icon: 'orbital', color: '#f43f5e', desc: 'Every 2nd turn calls a mini Orbital Shell hitting ALL enemies (80% ATK)' },
+    { id: 'sk_orbital_rain', name: 'Orbital Barrage',    rarity: 'MYTHIC', icon: 'orbital', color: '#f43f5e', desc: 'Every 3rd turn calls a mini Orbital Shell hitting ALL enemies (50% ATK)' },
     { id: 'sk_berserk',      name: 'Last Stand Fury',    rarity: 'MYTHIC', icon: 'fire',    color: '#f43f5e', desc: 'Gain +0.75% ATK & +0.4 SPD for every 1% HP missing in battle' },
     { id: 'sk_crit_storm',   name: 'Weakpoint Overload', rarity: 'MYTHIC', icon: 'crit',    color: '#f43f5e', desc: '+15% Crit Chance; Crits zap a random enemy with 55% ATK Arc Lightning' },
-    { id: 'sk_counter',      name: 'Reactive Counter',   rarity: 'RARE',   icon: 'sword',   color: '#ff8a1e', desc: '40% chance to immediately counter-fire (95% ATK) when hit!' },
-    { id: 'sk_exec',         name: 'Democracy Execute',  rarity: 'RARE',   icon: 'skull',   color: '#ef4444', desc: 'Deal +45% bonus damage to enemies below 45% HP' },
-    { id: 'sk_thorns',       name: 'Shrapnel Armor',     rarity: 'COMMON', icon: 'shield',  color: '#93c5fd', desc: 'Reflect 35% ATK to attackers & gain +12 Shield each wave' },
+    { id: 'sk_counter',      name: 'Reactive Counter',   rarity: 'RARE',   icon: 'sword',   color: '#ff8a1e', desc: '25% chance to counter-fire (60% ATK) when hit (max 1/turn)' },
+    { id: 'sk_exec',         name: 'Democracy Execute',  rarity: 'RARE',   icon: 'skull',   color: '#ef4444', desc: 'Deal +25% bonus damage to enemies below 35% HP' },
+    { id: 'sk_thorns',       name: 'Shrapnel Armor',     rarity: 'COMMON', icon: 'shield',  color: '#93c5fd', desc: 'Reflect 22% ATK to attackers & gain +8 Shield each wave' },
     { id: 'sk_ac',       name: 'Autocannon Pod',    rarity: 'SKILL', icon: 'rifle',   color: '#ff8a1e', desc: 'Fires an extra heavy shell every turn (+45% ATK)' },
     { id: 'sk_cluster',  name: 'Cluster Bomblets',  rarity: 'SKILL', icon: 'cluster', color: '#ef4444', desc: 'Attacks trigger splash explosives to ALL enemies' },
     { id: 'sk_napalm',   name: 'Napalm Rounds',     rarity: 'SKILL', icon: 'fire',    color: '#34d399', desc: 'Ignites enemies for stacking Burn damage each turn' },
     { id: 'sk_arc',      name: 'Arc Lightning',     rarity: 'SKILL', icon: 'charge',  color: '#22d3ee', desc: 'Zaps up to 3 enemies with Chain Lightning each turn' },
-    { id: 'sk_speed',    name: 'Combat Stim Speed', rarity: 'RARE',  icon: 'charge',  color: '#22d3ee', desc: '+25 Speed this stage (150 SPD = 2 moves, 220 SPD = 3 moves max)' },
-    { id: 'sk_double',   name: 'Double Tap',        rarity: 'RARE',  icon: 'sword',   color: '#ffe81f', desc: '+30% chance to fire your Primary Weapon twice' },
-    { id: 'sk_vamp',     name: 'Vampiric Stims',    rarity: 'RARE',  icon: 'stim',    color: '#34d399', desc: 'Heal +6 HP every time you attack in combat' },
+    { id: 'sk_speed',    name: 'Combat Stim Speed', rarity: 'RARE',  icon: 'charge',  color: '#22d3ee', desc: '+15 Speed this stage (150 SPD = 2 moves max)' },
+    { id: 'sk_double',   name: 'Double Tap',        rarity: 'RARE',  icon: 'sword',   color: '#ffe81f', desc: '+18% chance to fire your Primary Weapon twice' },
+    { id: 'sk_vamp',     name: 'Vampiric Stims',    rarity: 'RARE',  icon: 'stim',    color: '#34d399', desc: 'Heal +3 HP once per player turn when attacking' },
     { id: 'sk_rage',     name: 'Democracy Rage',    rarity: 'RARE',  icon: 'skull',   color: '#ff8a1e', desc: '+35% Rage gain for faster Skin Ultimate Skills' },
-    { id: 'sk_atk',      name: 'High-Velocity Ammo',rarity: 'COMMON',icon: 'rifle',   color: '#ffe81f', desc: '+15% Weapon ATK for this stage' },
-    { id: 'sk_strat',    name: 'Orbital Uplink',    rarity: 'COMMON',icon: 'orbital', color: '#22d3ee', desc: '+20% Stratagem Power & +15% Charge speed' },
+    { id: 'sk_atk',      name: 'High-Velocity Ammo',rarity: 'COMMON',icon: 'rifle',   color: '#ffe81f', desc: '+10% Weapon ATK for this stage' },
+    { id: 'sk_strat',    name: 'Orbital Uplink',    rarity: 'COMMON',icon: 'orbital', color: '#22d3ee', desc: '+14% Stratagem Power & +10% Charge speed' },
     { id: 'sk_hp',       name: 'Reinforced Stims',  rarity: 'COMMON',icon: 'shield',  color: '#34d399', desc: '+35 Max HP & immediately heal 45 HP' }
   ],
 

@@ -98,6 +98,13 @@
         </div>
 
         <div class="hub-footer">
+          <div id="hub-passive-wrap" class="hub-passive-wrap">
+            <div class="hub-passive-hdr">
+              <span class="hub-passive-title">HELLPOD BOOSTER</span>
+              <span id="hub-passive-desc" class="hub-passive-desc">Select 1 squad passive</span>
+            </div>
+            <div id="hub-passive-bar" class="hub-passive-bar"></div>
+          </div>
           <div id="hub-ship-stats" class="ship-stat-strip"></div>
           <button id="btn-resume-run" class="resume-run-cta" style="display:none;">RESUME ACTIVE RUN ▶</button>
           <button id="btn-deploy" class="arcade-cta deploy-cta">DROP IN</button>
@@ -235,6 +242,7 @@
           <div class="battle-top-right">
             <div class="battle-top-controls">
               <button id="btn-target-lock" class="target-lock-btn" title="Cycle Locked Enemy Target" style="display:none;">LOCK</button>
+              <button id="btn-rpg-mode" class="rpg-mode-btn active" title="Toggle Turn-Based RPG vs Auto-Battle">RPG</button>
               <button id="btn-speed" class="speed-btn" title="Toggle Auto-Battle Speed">1×</button>
               <div class="mode-toggle" title="Switch Stratagem firing mode">
                 <button id="mode-auto" class="mode-opt active">AUTO</button>
@@ -278,6 +286,13 @@
             <span id="combat-skill-name" class="rage-label">SKIN SKILL: LIBERATOR BARRAGE</span>
             <div class="rage-track"><div id="combat-rage-fill" class="rage-fill" style="width:0%"></div></div>
             <button id="btn-dive-brace" class="dive-btn ready" title="50% DR + Shield + Purge Acid + Counter-Shot!">DIVE</button>
+          </div>
+          <div id="rpg-skill-tray" class="rpg-skill-tray" style="display:none;"></div>
+          <div id="rpg-action-bar" class="rpg-action-bar" style="display:none;">
+            <button id="btn-rpg-primary" class="rpg-act-btn primary" type="button">⚔ PRIMARY</button>
+            <button id="btn-rpg-support" class="rpg-act-btn support" type="button">🔥 SUPPORT</button>
+            <button id="btn-rpg-stim" class="rpg-act-btn stim" type="button">💉 STIM 2/4</button>
+            <button id="btn-rpg-resupply" class="rpg-act-btn resupply" type="button">📦 SUPPLY</button>
           </div>
           <div id="strat-grid" class="strat-grid"></div>
         </div>

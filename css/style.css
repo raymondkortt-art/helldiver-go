@@ -4910,3 +4910,197 @@ html, body {
 .result-holdout-banner.fail {
   background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.65); color: #fca5a5;
 }
+
+/* ==================== v0.9.36 TACTICAL RPG + HELLPOD BOOSTER UI ==================== */
+.hub-passive-wrap {
+  width: 100%;
+  background: rgba(11, 18, 30, 0.86);
+  border: 1px solid rgba(255, 232, 31, 0.28);
+  border-radius: 10px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+}
+.hub-passive-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 10px;
+}
+.hub-passive-title {
+  font-weight: 800;
+  color: var(--se-gold, #ffe81f);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.hub-passive-desc {
+  color: #cbd5e1;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hub-passive-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.passive-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 36px;
+  padding: 3px 2px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.passive-chip .mp-ico {
+  font-size: 13px;
+  line-height: 1;
+}
+.passive-chip .mp-lbl {
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+}
+.passive-chip.active {
+  border-color: var(--mp-col, #ffe81f);
+  background: rgba(255, 232, 31, 0.14);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 232, 31, 0.25);
+}
+.passive-chip:active {
+  transform: scale(0.95);
+}
+
+.rpg-mode-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.88);
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.rpg-mode-btn.active {
+  border-color: #ffe81f;
+  background: rgba(255, 232, 31, 0.18);
+  color: #ffe81f;
+}
+
+.rpg-action-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.rpg-act-btn {
+  min-height: 40px;
+  padding: 4px 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #111c2e;
+  color: #f8fafc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+.rpg-action-bar.your-turn .rpg-act-btn.primary:not(:disabled) {
+  border-color: #ffe81f;
+  background: linear-gradient(180deg, #332e0f 0%, #1d1a08 100%);
+  color: #ffe81f;
+}
+.rpg-act-btn.support:not(:disabled) {
+  border-color: #fb923c;
+  color: #fdba74;
+}
+.rpg-act-btn.stim:not(:disabled) {
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+.rpg-act-btn.resupply:not(:disabled) {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+.rpg-act-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+.rpg-act-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.strat-slot {
+  position: relative;
+}
+.strat-uses-badge {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  z-index: 3;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(2, 6, 23, 0.82);
+  border: 1px solid rgba(255, 232, 31, 0.45);
+  color: #ffe81f;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.strat-uses-badge.empty {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #f87171;
+}
+.strat-slot.depleted {
+  opacity: 0.45;
+  filter: grayscale(0.85);
+  cursor: not-allowed;
+}
+
+/* v0.9.41 Active RPG Skill Tray */
+.rpg-skill-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.rpg-sk-chip {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--sk-col, #38bdf8);
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rpg-sk-chip.ult {
+  background: linear-gradient(180deg, #42370b 0%, #1f1a06 100%);
+  color: #ffe81f;
+  box-shadow: 0 0 8px rgba(255, 232, 31, 0.35);
+}
+.rpg-sk-chip:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
