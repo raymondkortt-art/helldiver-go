@@ -5,8 +5,8 @@ window.HD_SPRITES = (() => {
   const H = 310;
   const HERO_X = 104;
   const SENTRY_X = 188;
-  const SENTRY_Y = 262;
-  const HERO_Y = 264;
+  const SENTRY_Y = 246;
+  const HERO_Y = 248;
 
   const DEFAULT_ART_PRIORITY = {
     seaf: 10,
@@ -256,7 +256,9 @@ window.HD_SPRITES = (() => {
 
   function addFloatText(x, y, text, color = '#ffe81f', big = false) {
     if (floatTexts.length >= 30) floatTexts.shift();
-    floatTexts.push({ x, y, text: String(text || ''), color, big, life: 42, maxLife: 42 });
+    const pad = big ? 152 : 76;
+    const cx = Math.max(pad, Math.min(W - pad, x));
+    floatTexts.push({ x: cx, y: Math.max(26, y), text: String(text || ''), color, big, life: 42, maxLife: 42 });
   }
 
   function triggerPlayerFire(dmg, isCrit, target, weaponId) {

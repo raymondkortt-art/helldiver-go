@@ -5104,3 +5104,428 @@ html, body {
   opacity: 0.38;
   cursor: not-allowed;
 }
+
+/* ==================== v0.9.42 MOBILE LAYOUT & HUD POLISH ==================== */
+/* 1. Planetary Hazard Pill: wrap cleanly without left/right clipping */
+.planet-effect-pill {
+  white-space: normal !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  padding: 3px 10px !important;
+  font-size: 9px !important;
+  border-radius: 10px !important;
+  overflow: visible !important;
+}
+
+/* 2. Hellpod Booster Header & SVG Icon Chips: readable description, crisp icons */
+.hub-passive-hdr {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+}
+.hub-passive-desc {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  line-height: 1.25 !important;
+  font-size: 9.5px !important;
+  color: #e2e8f0 !important;
+}
+.passive-chip {
+  min-height: 44px !important;
+  gap: 3px !important;
+  padding: 4px 2px !important;
+}
+.passive-chip .mp-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 17px !important;
+}
+.passive-chip .mp-lbl {
+  font-size: 7.5px !important;
+  line-height: 1.1 !important;
+  text-align: center !important;
+}
+
+/* 3. Battle Top HUD: prevent right-edge clipping when LOCK + RPG + 1x + AUTO/1-TAP show */
+.battle-top-hud {
+  gap: 4px !important;
+  padding: 5px 6px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 4px !important;
+}
+.battle-top-left {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  max-width: 47% !important;
+  gap: 3px !important;
+}
+.battle-top-right {
+  flex-shrink: 0 !important;
+  max-width: 53% !important;
+  gap: 3px !important;
+}
+.battle-top-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+}
+.battle-top-controls .target-lock-btn,
+.battle-top-controls .rpg-mode-btn,
+.battle-top-controls .speed-btn {
+  height: 23px !important;
+  padding: 0 5px !important;
+  font-size: 9px !important;
+  min-width: 0 !important;
+}
+.battle-top-controls .mode-toggle {
+  display: inline-flex !important;
+  flex-shrink: 0 !important;
+}
+.battle-top-controls .mode-opt {
+  height: 21px !important;
+  padding: 0 5px !important;
+  font-size: 8.5px !important;
+}
+.squad-plate {
+  padding: 2px 5px !important;
+  gap: 4px !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+.squad-plate .squad-name {
+  font-size: 8.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 72px !important;
+}
+.squad-plate .hp-track.mini {
+  min-width: 28px !important;
+  flex: 1 !important;
+}
+.squad-plate .squad-num {
+  font-size: 8.5px !important;
+  white-space: nowrap !important;
+}
+.target-lock-badge {
+  font-size: 7.5px !important;
+  padding: 2px 6px !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 4. Combat Rage Bar Visibility */
+.rage-track {
+  min-width: 48px !important;
+  height: 9px !important;
+  background: rgba(15, 23, 42, 0.95) !important;
+  border: 1.5px solid #334155 !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* 5. Two-line Tactical RPG Action Buttons (44px+ touch targets, zero truncation) */
+.rpg-act-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  min-height: 44px !important;
+  padding: 4px 2px !important;
+  line-height: 1.15 !important;
+  overflow: hidden !important;
+}
+.rpg-act-main {
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  white-space: nowrap !important;
+}
+.rpg-act-sub {
+  font-size: 8px !important;
+  font-weight: 700 !important;
+  opacity: 0.85 !important;
+  letter-spacing: 0.03em !important;
+  white-space: nowrap !important;
+}
+
+/* 6. Auto-March Button Vertical Centering */
+.auto-march-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+}
+
+/* 7. Talents Screen: zero horizontal overflow + non-overlapping right-aligned tier labels */
+#screen-skills {
+  overflow-x: hidden !important;
+}
+.tier-band {
+  text-align: right !important;
+  padding-right: 6px !important;
+  color: rgba(148, 163, 184, 0.42) !important;
+}
+
+
+/* ==================== v0.9.43 MAIN MENU REDESIGN (CLEAN HERO + COLLAPSIBLE DRAWERS) ==================== */
+.brand-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.1;
+  margin-top: 1px;
+  flex-wrap: nowrap;
+}
+.brand-sub-dot {
+  color: rgba(148, 163, 184, 0.6);
+  font-size: 9px;
+}
+.brand-cp-inline {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+.brand-cp-inline strong {
+  color: var(--se-gold);
+  font-weight: 800;
+}
+.streak-pill.mini-inline {
+  padding: 1px 5px;
+  font-size: 8px;
+  border-width: 1px;
+}
+.guide-icon-btn {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 13px;
+  color: var(--se-gold) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Clean Airy Hub Container */
+#screen-hub .hub-inner {
+  padding: 8px 10px 10px !important;
+  gap: 7px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* Compact Mission Card + Collapsible Details Drawer */
+#screen-hub .mission-plate {
+  padding: 8px 10px !important;
+  gap: 4px !important;
+}
+.hub-drawer-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 3px auto 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  min-height: 26px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.hub-drawer-pill:hover,
+.hub-drawer-pill[aria-expanded="true"] {
+  border-color: var(--se-gold);
+  color: var(--se-gold);
+  background: rgba(255, 232, 31, 0.08);
+}
+.drawer-caret {
+  font-size: 10px;
+  color: var(--se-gold);
+  line-height: 1;
+}
+
+.hub-collapse-body {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+.hub-collapse-body.open {
+  display: flex;
+}
+#hub-mission-drawer .diff-bar {
+  margin: 0 !important;
+  width: 100% !important;
+}
+#hub-mission-drawer .planet-effect-pill {
+  width: 100%;
+  justify-content: center;
+}
+#hub-mission-drawer .mission-rewards {
+  justify-content: center;
+  margin-top: 0;
+}
+
+/* Airy Hero Showcase & Collapsible Loadout Drawer */
+#screen-hub .hub-stage {
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 4px 0 !important;
+}
+#screen-hub .hub-hero-sprite {
+  max-height: clamp(108px, 23dvh, 168px) !important;
+  transition: max-height 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#screen-hub.has-open-drawer .hub-hero-sprite {
+  max-height: clamp(68px, 14dvh, 114px) !important;
+}
+
+.hub-loadout-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(11, 17, 27, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  max-width: 96%;
+  min-height: 32px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.hub-loadout-summary-pill:hover {
+  border-color: var(--se-gold);
+  color: var(--se-gold);
+}
+
+.hub-loadout-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(11, 17, 27, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+}
+.hub-loadout-drawer.open {
+  display: flex;
+}
+.hub-loadout-drawer-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+.hub-loadout-drawer-hdr .skin-ability-pill {
+  margin: 0 !important;
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hub-drawer-hide-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  padding: 3px 6px;
+  flex-shrink: 0;
+}
+.hub-drawer-hide-btn:hover {
+  color: var(--se-gold);
+}
+.hub-loadout-drawer .hub-loadout-dock {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.hub-loadout-drawer .ship-stat-strip {
+  margin-top: 2px;
+}
+
+/* Compact Collapsible Hellpod Booster Card */
+#screen-hub .hub-passive-wrap {
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 232, 31, 0.35) !important;
+  background: rgba(11, 17, 27, 0.9) !important;
+}
+.hub-booster-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+  min-height: 46px;
+}
+.hub-booster-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+#screen-hub .hub-passive-desc {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 10.5px !important;
+  color: #f8fafc !important;
+  flex-wrap: wrap !important;
+}
+.mp-inline-ico {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.mp-inline-sub {
+  color: #94a3b8;
+  font-weight: 500;
+  font-size: 9.5px;
+}
+#hub-passive-drawer {
+  margin-top: 0;
+  padding: 0 8px 8px;
+  border-top: 1px solid rgba(255, 232, 31, 0.18);
+}
+#hub-passive-drawer.open {
+  padding-top: 7px;
+}

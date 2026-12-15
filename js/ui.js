@@ -2,6 +2,7 @@
 
 window.HD_UI = (() => {
   let currentTab = 'hub';
+  const hubDrawers = { mission: false, loadout: false, booster: false };
   let armoryTab = 'gear';
   let gearSlotFilter = 'all';
   let selectedArmoryItem = null;
@@ -441,6 +442,53 @@ window.HD_UI = (() => {
     if ($('btn-field-guide')) {
       $('btn-field-guide').addEventListener('click', () => openFieldGuideModal());
     }
+    const syncHubDrawers = () => {
+      const mOpen = hubDrawers.mission;
+      const lOpen = hubDrawers.loadout;
+      const bOpen = hubDrawers.booster;
+      if ($('hub-mission-drawer')) $('hub-mission-drawer').classList.toggle('open', mOpen);
+      if ($('btn-mission-details')) $('btn-mission-details').setAttribute('aria-expanded', String(mOpen));
+      if ($('mission-details-caret')) $('mission-details-caret').textContent = mOpen ? '▴' : '▾';
+      if ($('hub-loadout-drawer')) $('hub-loadout-drawer').classList.toggle('open', lOpen);
+      if ($('btn-loadout-toggle')) {
+        $('btn-loadout-toggle').style.display = lOpen ? 'none' : 'inline-flex';
+        $('btn-loadout-toggle').setAttribute('aria-expanded', String(lOpen));
+      }
+      if ($('hub-passive-drawer')) $('hub-passive-drawer').classList.toggle('open', bOpen);
+      if ($('hub-passive-wrap')) $('hub-passive-wrap').classList.toggle('open', bOpen);
+      if ($('btn-booster-toggle')) $('btn-booster-toggle').setAttribute('aria-expanded', String(bOpen));
+      if ($('hub-booster-caret')) $('hub-booster-caret').textContent = bOpen ? '▴' : '▾';
+      if ($('screen-hub')) $('screen-hub').classList.toggle('has-open-drawer', mOpen || lOpen || bOpen);
+    };
+    window._syncHubDrawers = syncHubDrawers;
+    if ($('btn-mission-details')) {
+      $('btn-mission-details').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        hubDrawers.mission = !hubDrawers.mission;
+        syncHubDrawers();
+      });
+    }
+    if ($('btn-loadout-toggle')) {
+      $('btn-loadout-toggle').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        hubDrawers.loadout = true;
+        syncHubDrawers();
+      });
+    }
+    if ($('btn-loadout-hide')) {
+      $('btn-loadout-hide').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        hubDrawers.loadout = false;
+        syncHubDrawers();
+      });
+    }
+    if ($('btn-booster-toggle')) {
+      $('btn-booster-toggle').addEventListener('click', () => {
+        window.HD_AUDIO.playClick();
+        hubDrawers.booster = !hubDrawers.booster;
+        syncHubDrawers();
+      });
+    }
     if ($('btn-extract-safe')) {
       $('btn-extract-safe').addEventListener('click', () => handleExtractionChoice(false));
     }
@@ -576,7 +624,7 @@ window.HD_UI = (() => {
     $('hdr-smp').textContent = s.samples || 0;
     if ($('hdr-smp-rare')) $('hdr-smp-rare').textContent = s.samplesRare || 0;
     if ($('hdr-smp-super')) $('hdr-smp-super').textContent = s.samplesSuper || 0;
-    if ($('hdr-slot-pill')) $('hdr-slot-pill').textContent = `SLOT ${window.HD_ENGINE.getActiveSlot()} · ${window.HD_APP_VERSION || 'v0.9.24'}`;
+    if ($('hdr-slot-pill')) $('hdr-slot-pill').textContent = `SLOT ${window.HD_ENGINE.getActiveSlot()}`;
     if ($('btn-missions')) $('btn-missions').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
     if ($('missions-dot')) $('missions-dot').style.display = window.HD_ENGINE.hasClaimableMissions() ? 'block' : 'none';
     if ($('btn-saves')) $('btn-saves').style.display = currentTab === 'battle' ? 'none' : 'inline-flex';
@@ -890,10 +938,13 @@ window.HD_UI = (() => {
     if (pBar && window.HD_DATA.MISSION_PASSIVES) {
       const curPid = s.missionPassive || 'mp_hellpod';
       const curP = window.HD_DATA.MISSION_PASSIVES.find(x => x.id === curPid) || window.HD_DATA.MISSION_PASSIVES[0];
-      if (pDesc && curP) pDesc.textContent = `${curP.name}: ${curP.desc}`;
+      if (pDesc && curP) {
+        const icoHtml = window.HD_ICONS ? window.HD_ICONS.get(curP.icon, curP.color, 14) : '';
+        pDesc.innerHTML = `<span class="mp-inline-ico">${icoHtml}</span><strong>${curP.name}</strong> <span class="mp-inline-sub">(${curP.desc})</span>`;
+      }
       pBar.innerHTML = window.HD_DATA.MISSION_PASSIVES.map(mp => `
         <button type="button" class="passive-chip${mp.id === curPid ? ' active' : ''}" data-mpid="${mp.id}" style="--mp-col:${mp.color}" title="${mp.name} — ${mp.desc}">
-          <span class="mp-ico">${mp.icon}</span><span class="mp-lbl">${mp.short}</span>
+          <span class="mp-ico">${window.HD_ICONS ? window.HD_ICONS.get(mp.icon, mp.color, 16) : mp.icon}</span><span class="mp-lbl">${mp.short}</span>
         </button>
       `).join('');
       pBar.querySelectorAll('.passive-chip').forEach(btn => {
@@ -911,6 +962,19 @@ window.HD_UI = (() => {
       <div class="stat-pill"><span class="sp-k">DEF</span><strong class="sp-v">${loadout.def}</strong></div>
       <div class="stat-pill"><span class="sp-k">SPD</span><strong class="sp-v sp-spd">${loadout.spd}</strong></div>
     `;
+    if ($('hub-loadout-summary-txt')) {
+      $('hub-loadout-summary-txt').textContent = `${loadout.skin.name.toUpperCase()} • ATK ${loadout.atk} • HP ${loadout.maxHp} • Loadout`;
+    }
+    if ($('mission-details-label')) {
+      if (isCamp) {
+        const dObj = window.HD_ENGINE.getDifficulty();
+        const multTxt = dObj.id === 'helldive' ? '2.2×' : (dObj.id === 'hard' ? '1.5×' : '1×');
+        $('mission-details-label').textContent = `${dObj.name.toUpperCase()} ${multTxt} • Details`;
+      } else {
+        $('mission-details-label').textContent = gMode === 'endless' ? 'Endless Scaling • Details' : 'Daily Mutator & Rewards • Details';
+      }
+    }
+    if (window._syncHubDrawers) window._syncHubDrawers();
     const depBtn = $('btn-deploy');
     if (gMode === 'campaign' && !unlocked) {
       const best = window.HD_ENGINE.getHighestUnlockedStage();
@@ -1448,9 +1512,9 @@ window.HD_UI = (() => {
 
     nodesWrap.innerHTML = '';
     [
-      { x: 18.5, y: 29, text: '2選1', wing: 'ballistics' },
-      { x: 50,   y: 29, text: '2選1', wing: 'orbital' },
-      { x: 81.5, y: 29, text: '2選1', wing: 'logistics' }
+      { x: 18.5, y: 29, text: 'PICK 1', wing: 'ballistics' },
+      { x: 50,   y: 29, text: 'PICK 1', wing: 'orbital' },
+      { x: 81.5, y: 29, text: 'PICK 1', wing: 'logistics' }
     ].forEach(fk => {
       const tag = document.createElement('div');
       tag.className = 'rpg-fork-tag' + (activeSkillWing !== 'all' && activeSkillWing !== fk.wing ? ' node-dim' : '');
@@ -1515,7 +1579,7 @@ window.HD_UI = (() => {
         ? 'KEYSTONE'
         : (node.kind === 'hybrid'
           ? 'HYBRID BRIDGE'
-          : (node.choiceGroup ? (rank > 0 ? (active ? '2選1 · ACTIVE' : '2選1 · STANDBY') : '2選1 FORK') : (node.kind === 'core' ? 'CORE' : node.branch.toUpperCase()))));
+          : (node.choiceGroup ? (rank > 0 ? (active ? 'PICK 1 · ACTIVE' : 'PICK 1 · STANDBY') : 'PICK 1 FORK') : (node.kind === 'core' ? 'CORE' : node.branch.toUpperCase()))));
 
     let pipsHtml = '';
     for (let i = 0; i < node.maxRank; i++) {
@@ -2133,7 +2197,7 @@ window.HD_UI = (() => {
           const apTag = wp.apLabel ? wp.apLabel[0] : 'L';
           const accPct = Math.round(((wp.acc || 0.90) + (lockedTgt ? 0.15 : 0)) * 100);
           pBtn.disabled = !myTurn;
-          pBtn.textContent = myTurn ? `⚔ PRI[${apTag}] ${Math.min(99, accPct)}%` : '⏳ WAIT...';
+          pBtn.innerHTML = myTurn ? `<span class="rpg-act-main">⚔ PRIMARY</span><span class="rpg-act-sub">${apTag}·AP · ${Math.min(99, accPct)}%</span>` : `<span class="rpg-act-main">⏳ WAIT</span><span class="rpg-act-sub">ENEMY TURN</span>`;
           pBtn.title = `${wp.name || 'Primary'} · ${wp.apLabel || 'LIGHT'} AP · ${Math.min(99, accPct)}% Accuracy`;
         }
         const supBtn = $('btn-rpg-support');
@@ -2145,7 +2209,7 @@ window.HD_UI = (() => {
           const sAp = swD && swD.apLabel ? swD.apLabel[0] : 'M';
           const sAcc = swD ? Math.min(99, Math.round(((swD.acc || 0.85) + (lockedTgt ? 0.15 : 0)) * 100)) : 85;
           supBtn.disabled = !myTurn || !sw || ammo <= 0;
-          supBtn.textContent = sw ? `🔥 ${swD ? swD.short : 'SUP'}[${sAp}] ${ammo}/${maxAmmo}` : '🔥 NO SUP';
+          supBtn.innerHTML = sw ? `<span class="rpg-act-main">🔥 ${swD ? swD.short : 'SUP'}</span><span class="rpg-act-sub">${sAp}·AP · ${ammo}/${maxAmmo}</span>` : `<span class="rpg-act-main">🔥 SUPPORT</span><span class="rpg-act-sub">NONE</span>`;
           if (swD) supBtn.title = `${swD.name} · ${swD.apLabel || 'MED'} AP · ${sAcc}% Accuracy · ${ammo}/${maxAmmo} Ammo`;
         }
         const skTray = $('rpg-skill-tray');
@@ -2171,13 +2235,13 @@ window.HD_UI = (() => {
           const maxStims = run.maxStims ?? 4;
           const needHeal = run.hp < run.maxHp || (run.acidStacks || 0) > 0;
           stimBtn.disabled = stims <= 0 || !needHeal;
-          stimBtn.textContent = `💉 STIM ${stims}/${maxStims}`;
+          stimBtn.innerHTML = `<span class="rpg-act-main">💉 STIM</span><span class="rpg-act-sub">${stims}/${maxStims} FREE</span>`;
         }
         const resBtn = $('btn-rpg-resupply');
         if (resBtn) {
           const rCd = run.resupplyCd || 0;
           resBtn.disabled = !myTurn || rCd > 0;
-          resBtn.textContent = rCd > 0 ? `📦 CD ${rCd}T` : '📦 RESUPPLY';
+          resBtn.innerHTML = rCd > 0 ? `<span class="rpg-act-main">📦 SUPPLY</span><span class="rpg-act-sub">CD ${rCd}T</span>` : `<span class="rpg-act-main">📦 SUPPLY</span><span class="rpg-act-sub">REFILL</span>`;
         }
       }
 

@@ -1,5 +1,5 @@
-// Helldiver Go! v0.9.33 — Auto-Updating Offline-First Service Worker
-const CACHE_NAME = 'helldiver-go-v0.9.41';
+// Helldiver Go! v0.9.44 — Auto-Updating Offline-First Service Worker
+const CACHE_NAME = 'helldiver-go-v0.9.44';
 
 const PRECACHE_URLS = [
   './',
@@ -63,7 +63,13 @@ const PRECACHE_URLS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_URLS))
+      .then(cache => Promise.all(
+        PRECACHE_URLS.map(u =>
+          fetch(new Request(u, { cache: 'reload' }))
+            .then(res => (res && res.ok ? cache.put(u, res) : null))
+            .catch(() => null)
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });

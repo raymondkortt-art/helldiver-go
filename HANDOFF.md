@@ -4,6 +4,11 @@
 - **PAT Expiration:** `2027-01-09 09:45:36 UTC` (scope: `repo`)
 - **Rule:** Never commit the raw GitHub Personal Access Token into this repository or public ZIPs (GitHub Secret Scanning will expose/auto-revoke it). If a push fails due to an expired/revoked token (or after `2027-01-09`), ask Raymond for a new GitHub Personal Access Token.
 
+## v0.9.44 — GitHub Pages Live Sync, Cache-Busting Service Worker & Dynamic Version Pill
+- **Synced `v0.9.43` Main Menu Redesign + `v0.9.41` Playful Cartoon Sprites to GitHub Pages (`raymondkortt-art/helldiver-go`).**
+- **Dynamic Version Pill:** `#offline-status-pill` now reads `window.HD_APP_VERSION` (`v0.9.44`) dynamically so UI version badges never drift behind the deployed build.
+- **Anti-Stale Service Worker (`helldiver-go-v0.9.44`):** `sw.js` now fetches all precached files with `{ cache: 'reload' }` and per-file resilience (so Safari/iOS Home Screen PWAs never re-cache stale sprites or abort SW updates), plus an automatic boot-time cache sweep on version change.
+
 ## v0.9.41 — True Tactical RPG: Light/Med/Heavy Armor Pen, Weapon Accuracy & Active Skill Selection
 - **Helldivers 2 Armor Penetration (AP1 Light · AP2 Med · AP3 Heavy):** Enemies carry explicit armor tiers (`Unarmored`, `🛡 LIGHT`, `🛡 MED`, `🛡 HEAVY`) visible on the battlefield. Light AP bounces off Heavy Armor (`12%` DMG) and ricochets off Medium (`35%` DMG); Heavy AP penetrates for full damage and can **CRACK / SHATTER** enemy armor (`-1` tier).
 - **Weapon Accuracy & Miss Mechanics:** Every Primary & Support weapon has distinct accuracy (`74%–96%`). Heavy weapons like Railgun/Sniper hit harder but can miss—use **Target Lock (`+15% ACC`)** to stabilize shots, especially vs. Airborne enemies (`-12%` if unlocked).
@@ -56,3 +61,11 @@
 - Moved `result-dmg-chart` and `result-coach` properly into `showResultModal(victory)` and fixed `armorySubTab` -> `armoryTab`.
 - Fixed `renderHub()` undefined variable bugs (`gmode` -> `gMode`, `stage` -> `st`) for Planetary Effect pill and CP Readiness badge.
 - Shrunk `js/assets.js` from 1.1 MB inline base64 to a 1.5 KB Cache-First WebP manifest (`assets/*.webp`), added `<link rel="preload" as="image" href="assets/helldiver.webp" fetchpriority="high">`, and set immediate `src` attributes on `#hub-hero-img` and `#hub-logo-img` for instant image paint.
+
+- **v0.9.42 (2026-12-15):** Full mobile layout & HUD audit across all screens:
+  - Fixed War Map Hub Planetary Hazard pill clipping (now wraps cleanly) and Hellpod Booster raw icon keys (now renders real SVG icons via `HD_ICONS.get` with full readable passive descriptions).
+  - Fixed Battle Combat top-right HUD overflow (`LOCK` + `RPG` + `1×` + `AUTO|1-TAP` + Enemy Intent now fit cleanly inside 390px viewports with zero clipping).
+  - Lifted battlefield ground plane (`HERO_Y = 248`, `SENTRY_Y = 246`) and clamped floating callout X so Hero/Enemy HP bars and `HELLPOD DEPLOYED!` never clip off canvas edges.
+  - Upgraded RPG Action Bar to 2-line 44px+ buttons (zero truncation on Support Weapon ammo/AP/ACC), restored visible Rage bar track, centered `AUTO` march button, fixed Talents `2px` overflow + replaced `2選1` with English `PICK 1`, and synced `HD_APP_VERSION` / `sw.js` to `v0.9.42`.
+
+- **v0.9.43 (2026-12-15):** Main Menu Redesign — unified single title bar (moved CP + `?` Field Guide into header, removed duplicate logo row), airy hero showcase with smooth scale response, and tap-to-expand Mission Details (`CADET 1× • Details`), Loadout & Stats (`Loadout ▾`), and Hellpod Booster drawers.

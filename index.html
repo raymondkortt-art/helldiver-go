@@ -18,13 +18,18 @@
   <div id="app-shell">
     <div class="hazard-bar"></div>
 
-    <!-- Top Tactical Command Bar -->
+    <!-- Top Tactical Command Bar (Single Unified Title Bar) -->
     <header id="top-bar">
       <div class="brand-wrap">
         <span id="hdr-skull" class="brand-crest"></span>
         <div class="brand-text">
           <div class="brand-title">HELLDIVER GO!</div>
-          <span id="hdr-slot-pill" class="brand-sub">SLOT 1</span>
+          <div class="brand-sub-row">
+            <span id="hdr-slot-pill" class="brand-sub">SLOT 1</span>
+            <span class="brand-sub-dot">·</span>
+            <span id="hub-cp-pill" class="brand-cp-inline">CP <strong>0</strong></span>
+            <span id="hub-streak-pill" class="streak-pill mini-inline" style="display:none;">🔥×1</span>
+          </div>
         </div>
       </div>
       <div class="currency-bar">
@@ -35,27 +40,19 @@
           <span class="smp-dot s" title="Super Samples (Stage 6+ / HELLDIVE)"></span><span id="hdr-smp-super">0</span>
         </div>
         <button id="btn-missions" class="hw-icon-btn missions-btn" title="Career Missions & Bounties"><span id="ico-missions"></span><span id="missions-dot" class="notif-dot" style="display:none;"></span></button>
+        <button id="btn-field-guide" class="hw-icon-btn guide-icon-btn" title="Field Guide & Controls">?</button>
         <button id="btn-saves" class="hw-icon-btn" title="Save Slots & Backup"></button>
         <button id="btn-mute" class="hw-icon-btn" title="Toggle Audio"></button>
         <button id="btn-abort" class="hw-icon-btn danger" title="Return to Super Destroyer" style="display:none;"></button>
       </div>
     </header>
 
-    <!-- SCREEN 1: GALACTIC WAR HUB (CAPYBARA GO! CAMPAIGN LAYOUT) -->
+    <!-- SCREEN 1: GALACTIC WAR HUB (CLEAN HERO-FIRST + TAP-TO-EXPAND DRAWERS) -->
     <main id="screen-hub" class="screen active">
       <div id="hub-bg" class="hub-bg"></div>
       <div class="hub-vignette"></div>
 
       <div class="hub-inner">
-        <div class="hub-top-cluster">
-          <div class="hub-brand-mini">
-            <img id="hub-logo-img" class="pixel-sprite hub-logo" src="assets/logo_title.webp" decoding="async" fetchpriority="high" alt="Helldiver Go!" />
-            <div id="hub-cp-pill" class="cp-badge">CP <strong>0</strong></div>
-            <div id="hub-streak-pill" class="streak-pill" style="display:none;">🔥×1</div>
-            <button id="btn-field-guide" class="guide-pill-btn" title="Field Guide & Controls">? GUIDE</button>
-          </div>
-        </div>
-
         <!-- 3 Game Modes: 8-Stage Campaign | Endless Defense | Worldwide Daily Op -->
         <div id="mode-bar" class="mode-bar">
           <button class="mode-pill active" data-gmode="campaign">CAMPAIGN</button>
@@ -63,49 +60,70 @@
           <button class="mode-pill" data-gmode="daily">DAILY OP</button>
         </div>
 
-        <!-- Stage Level Selector (8 Stages / Endless / Daily) -->
+        <!-- Compact Stage Selector + Tap-to-Expand Mission Details Drawer -->
         <div class="planet-selector">
           <button id="btn-planet-prev" class="arrow-btn" title="Previous Stage">◀</button>
           <div id="chapter-card" class="mission-plate">
             <div class="mission-plate-top">
-              <span id="chapter-faction" class="mission-faction">STAGE 1</span>
+              <span id="chapter-faction" class="mission-faction">STAGE 1/8 · TERMINIDS</span>
               <span id="hub-cp-readiness" class="cp-readiness-pill safe">SAFE</span>
               <span id="chapter-stars" class="mission-stars">LV.1</span>
             </div>
             <div id="chapter-name" class="mission-name">CRIMSICA OUTSKIRTS</div>
-            <div id="chapter-lib" class="lib-text">10 DAYS • BOSS: BILE TITAN</div>
-            <button id="hub-planet-effect" class="planet-effect-pill" type="button" title="Tap for Planetary Hazard Briefing">⚡ ION STORM · Strat -15% · Crit +20%</button>
-            <div id="chapter-reward" class="mission-rewards"></div>
+            <div id="chapter-lib" class="lib-text">15 DAYS • BILE TITAN</div>
+            <button id="btn-mission-details" class="hub-drawer-pill" type="button" aria-expanded="false">
+              <span id="mission-details-label">CADET 1× • Details</span>
+              <span id="mission-details-caret" class="drawer-caret">▾</span>
+            </button>
+            <div id="hub-mission-drawer" class="hub-collapse-body">
+              <div id="diff-bar" class="diff-bar">
+                <button class="diff-btn active" data-diff="cadet">CADET <span>1×</span></button>
+                <button class="diff-btn" data-diff="hard">HARD <span>1.5×</span></button>
+                <button class="diff-btn" data-diff="helldive">HELLDIVE <span>2.2×</span></button>
+              </div>
+              <button id="hub-planet-effect" class="planet-effect-pill" type="button" title="Tap for Planetary Hazard Briefing">⚡ ION STORM · Strat -15% · Crit +20%</button>
+              <div id="chapter-reward" class="mission-rewards"></div>
+            </div>
           </div>
           <button id="btn-planet-next" class="arrow-btn" title="Next Stage">▶</button>
         </div>
 
-        <!-- 3-Tier Difficulty Selector (Massive Replayability) -->
-        <div id="diff-bar" class="diff-bar">
-          <button class="diff-btn active" data-diff="cadet">CADET <span>1×</span></button>
-          <button class="diff-btn" data-diff="hard">HARD <span>1.5×</span></button>
-          <button class="diff-btn" data-diff="helldive">HELLDIVE <span>2.2×</span></button>
-        </div>
-
-        <!-- Equipped Helldiver Skin Diorama -->
+        <!-- Clean Airy Hero Focus + Tap-to-Expand Loadout & Stats Drawer -->
         <div class="hub-stage">
           <div class="hero-pedestal-glow"></div>
           <div id="hero-quip-bubble" class="hero-quip-bubble" style="display:none;">FOR SUPER EARTH!</div>
           <img id="hub-hero-img" class="pixel-sprite hub-hero-sprite" src="assets/helldiver.webp" decoding="async" fetchpriority="high" alt="Helldiver" />
           <div class="hero-ground-shadow"></div>
-          <div id="hub-skin-badge" class="skin-ability-pill">B-01 TACTICAL • LIBERATOR BARRAGE</div>
-          <div id="hub-loadout-chips" class="hub-loadout-dock"></div>
+
+          <button id="btn-loadout-toggle" class="hub-loadout-summary-pill" type="button" aria-expanded="false">
+            <span id="hub-loadout-summary-txt">B-01 TACTICAL • ATK 24 • HP 120 • Loadout</span>
+            <span class="drawer-caret">▾</span>
+          </button>
+
+          <div id="hub-loadout-drawer" class="hub-loadout-drawer">
+            <div class="hub-loadout-drawer-hdr">
+              <div id="hub-skin-badge" class="skin-ability-pill">B-01 TACTICAL | LIBERATOR BARRAGE</div>
+              <button id="btn-loadout-hide" class="hub-drawer-hide-btn" type="button">Hide ▴</button>
+            </div>
+            <div id="hub-loadout-chips" class="hub-loadout-dock"></div>
+            <div id="hub-ship-stats" class="ship-stat-strip"></div>
+          </div>
         </div>
 
+        <!-- Pinned Bottom: Compact Hellpod Booster Selector + DROP IN CTA -->
         <div class="hub-footer">
           <div id="hub-passive-wrap" class="hub-passive-wrap">
-            <div class="hub-passive-hdr">
-              <span class="hub-passive-title">HELLPOD BOOSTER</span>
-              <span id="hub-passive-desc" class="hub-passive-desc">Select 1 squad passive</span>
+            <button id="btn-booster-toggle" class="hub-booster-toggle" type="button" aria-expanded="false">
+              <div class="hub-booster-toggle-copy">
+                <span class="hub-passive-title">HELLPOD BOOSTER</span>
+                <span id="hub-passive-desc" class="hub-passive-desc">Select 1 squad passive</span>
+              </div>
+              <span id="hub-booster-caret" class="drawer-caret">▾</span>
+            </button>
+            <div id="hub-passive-drawer" class="hub-collapse-body">
+              <div id="hub-passive-bar" class="hub-passive-bar"></div>
             </div>
-            <div id="hub-passive-bar" class="hub-passive-bar"></div>
           </div>
-          <div id="hub-ship-stats" class="ship-stat-strip"></div>
           <button id="btn-resume-run" class="resume-run-cta" style="display:none;">RESUME ACTIVE RUN ▶</button>
           <button id="btn-deploy" class="arcade-cta deploy-cta">DROP IN</button>
         </div>
@@ -161,7 +179,7 @@
       <div id="armory-inspector" class="inspector-console"></div>
     </main>
 
-    <!-- SCREEN 3: SUPER DESTROYER ORBITAL TALENT MATRIX (v0.9.35 100x REDESIGN) -->
+    <!-- SCREEN 3: SUPER DESTROYER ORBITAL TALENT MATRIX (v0.9.42 100x REDESIGN) -->
     <main id="screen-skills" class="screen">
       <div class="skills-header-bar">
         <div class="skills-title-group">
@@ -189,7 +207,7 @@
           <div class="rpg-tier-bands">
             <span class="tier-band" style="top:7%">T0 CORE</span>
             <span class="tier-band" style="top:20%">T1 WINGS</span>
-            <span class="tier-band" style="top:36%">T2 2選1</span>
+            <span class="tier-band" style="top:36%">T2 PICK 1</span>
             <span class="tier-band" style="top:52%">T3 HYBRIDS</span>
             <span class="tier-band" style="top:67%">T3.5 TACTICAL</span>
             <span class="tier-band" style="top:81%">T4 KEYSTONE</span>
@@ -475,7 +493,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.35 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.44 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -504,7 +522,18 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.35';
+      window.HD_APP_VERSION = 'v0.9.44';
+      try {
+        var prevVer = localStorage.getItem('hd_go_app_version');
+        if (prevVer && prevVer !== window.HD_APP_VERSION && 'caches' in window) {
+          caches.keys().then(function(ks) {
+            ks.forEach(function(k) {
+              if (k !== 'helldiver-go-' + window.HD_APP_VERSION) caches.delete(k);
+            });
+          });
+        }
+        localStorage.setItem('hd_go_app_version', window.HD_APP_VERSION);
+      } catch (e) {}
       var reloading = false;
       function triggerReloadOnce() {
         if (reloading) return;
@@ -533,7 +562,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (navigator.onLine ? 'v0.9.35 · AUTO-UPDATE & OFFLINE ✓' : 'v0.9.35 · OFFLINE MODE ✓');
+            if (el) el.textContent = (window.HD_APP_VERSION || 'v0.9.44') + (navigator.onLine ? ' · AUTO-UPDATE & OFFLINE ✓' : ' · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }
