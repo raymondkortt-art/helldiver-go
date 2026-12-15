@@ -224,11 +224,19 @@
 
     <!-- SCREEN 4: CAPYBARA GO! EXPEDITION & AUTO-BATTLE -->
     <main id="screen-battle" class="screen">
-      <!-- TOP: Capybara Go! Stage Day Progress Track + Milestone Pins -->
+      <!-- TOP: Compact Battle Header + Stage Day Progress Track -->
       <div id="day-progress-bar" class="day-progress-bar">
         <div class="day-prog-meta">
-          <span id="wave-badge" class="wave-plaque">STAGE 1 · DAY 0/10</span>
-          <span id="day-next-hint" class="day-next-hint">NEXT AMBUSH: DAY 2</span>
+          <div class="day-prog-left">
+            <span id="wave-badge" class="wave-plaque">STAGE 1 · DAY 0/10</span>
+            <span id="day-next-hint" class="day-next-hint">NEXT AMBUSH: DAY 2</span>
+          </div>
+          <div class="battle-mini-actions">
+            <button id="btn-battle-build" class="battle-mini-btn build" type="button" title="View Chosen Skills, Build & DPS">📊 BUILD</button>
+            <button id="btn-battle-guide" class="battle-mini-btn" type="button" title="Field Guide & Controls">?</button>
+            <button id="btn-battle-mute" class="battle-mini-btn" type="button" title="Toggle Audio">🔊</button>
+            <button id="btn-battle-abort" class="battle-mini-btn danger" type="button" title="Return to Super Destroyer">🏠</button>
+          </div>
         </div>
         <div class="day-track-shell">
           <div class="day-track-bg">
@@ -493,7 +501,7 @@
           </div>
           <div class="modal-sub">100% Local Offline Storage · Switch 3 slots or copy backup code.</div>
           <div class="offline-bar-row">
-            <div id="offline-status-pill" class="offline-status-pill">v0.9.44 · OFFLINE READY</div>
+            <div id="offline-status-pill" class="offline-status-pill">v0.9.45 · OFFLINE READY</div>
             <button id="btn-check-update" class="hw-btn sm secondary update-check-btn">UPDATE</button>
           </div>
           <div id="save-slots-list" class="save-slots-list"></div>
@@ -522,7 +530,7 @@
   <script src="js/ui.js"></script>
   <script>
     (function() {
-      window.HD_APP_VERSION = 'v0.9.44';
+      window.HD_APP_VERSION = 'v0.9.45';
       try {
         var prevVer = localStorage.getItem('hd_go_app_version');
         if (prevVer && prevVer !== window.HD_APP_VERSION && 'caches' in window) {
@@ -562,7 +570,7 @@
               });
             });
             var el = document.getElementById('offline-status-pill');
-            if (el) el.textContent = (window.HD_APP_VERSION || 'v0.9.44') + (navigator.onLine ? ' · AUTO-UPDATE & OFFLINE ✓' : ' · OFFLINE MODE ✓');
+            if (el) el.textContent = (window.HD_APP_VERSION || 'v0.9.45') + (navigator.onLine ? ' · AUTO-UPDATE & OFFLINE ✓' : ' · OFFLINE MODE ✓');
           }).catch(function() {});
         });
       }

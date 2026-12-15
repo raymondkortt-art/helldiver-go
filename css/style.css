@@ -5529,3 +5529,142 @@ html, body {
 #hub-passive-drawer.open {
   padding-top: 7px;
 }
+
+
+/* ===== v0.9.45 COMPACT BATTLE LAYOUT & CAPYBARA-STYLE HIDDEN SKILLS ===== */
+#app-shell.in-battle #top-bar {
+  display: none !important;
+}
+#app-shell.in-battle #screen-battle {
+  padding-top: 6px;
+  gap: 5px;
+}
+#app-shell.in-battle #day-progress-bar {
+  padding: 6px 10px 7px;
+  margin-bottom: 0;
+}
+#app-shell.in-battle .day-prog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.day-prog-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.day-prog-left .wave-plaque {
+  white-space: nowrap;
+  font-size: 11px;
+}
+.day-prog-left .day-next-hint {
+  white-space: nowrap;
+  font-size: 9.5px;
+  padding: 2px 6px;
+}
+.battle-mini-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.battle-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1;
+}
+.battle-mini-btn.build {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: rgba(250, 204, 21, 0.14);
+  color: #fde047;
+  padding: 0 8px;
+}
+.battle-mini-btn.danger {
+  border-color: rgba(239, 68, 68, 0.65);
+  background: rgba(220, 38, 38, 0.28);
+  color: #fecaca;
+}
+.battle-mini-btn:active {
+  transform: scale(0.94);
+}
+
+/* Capybara Go! style: hide chosen skills strip from main battle screen (moved into BUILD modal) */
+#run-skills-row {
+  display: none !important;
+}
+
+/* Slightly tighten battle telemetry & feed so 4 Stratagems fit comfortably on iPhone */
+#app-shell.in-battle #turn-order-bar {
+  padding: 4px 8px;
+  min-height: 26px;
+}
+#app-shell.in-battle .hero-telemetry-card {
+  padding: 6px 9px;
+}
+#app-shell.in-battle .adv-feed {
+  max-height: 92px;
+  min-height: 54px;
+}
+
+/* Visual chosen-skill cards inside BUILD modal */
+.build-skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.build-skill-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.build-skill-card.rar-mythic { border-color: rgba(244, 63, 94, 0.7); background: rgba(244, 63, 94, 0.10); }
+.build-skill-card.rar-skill  { border-color: rgba(168, 85, 247, 0.65); background: rgba(168, 85, 247, 0.10); }
+.build-skill-card.rar-rare   { border-color: rgba(250, 204, 21, 0.6); background: rgba(250, 204, 21, 0.08); }
+.build-skill-ico {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: rgba(2, 6, 23, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.build-skill-lv {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  background: #facc15;
+  color: #090d16;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 0 3px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+.build-skill-copy { min-width: 0; }
+.build-skill-name { font-size: 11px; font-weight: 800; line-height: 1.2; margin-bottom: 2px; }
+.build-skill-desc { font-size: 10px; color: #cbd5e1; line-height: 1.25; }

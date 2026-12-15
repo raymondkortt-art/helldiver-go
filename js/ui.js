@@ -442,6 +442,24 @@ window.HD_UI = (() => {
     if ($('btn-field-guide')) {
       $('btn-field-guide').addEventListener('click', () => openFieldGuideModal());
     }
+    if ($('btn-battle-build')) {
+      $('btn-battle-build').addEventListener('click', () => openBuildModal());
+    }
+    if ($('btn-battle-guide')) {
+      $('btn-battle-guide').addEventListener('click', () => openFieldGuideModal());
+    }
+    if ($('btn-battle-mute')) {
+      $('btn-battle-mute').addEventListener('click', () => {
+        if ($('btn-mute')) $('btn-mute').click();
+        const muted = window.HD_AUDIO && window.HD_AUDIO.isMuted ? window.HD_AUDIO.isMuted() : false;
+        $('btn-battle-mute').textContent = muted ? '🔇' : '🔊';
+      });
+    }
+    if ($('btn-battle-abort')) {
+      $('btn-battle-abort').addEventListener('click', () => {
+        if ($('btn-abort')) $('btn-abort').click();
+      });
+    }
     const syncHubDrawers = () => {
       const mOpen = hubDrawers.mission;
       const lOpen = hubDrawers.loadout;
@@ -647,6 +665,7 @@ window.HD_UI = (() => {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     $('screen-' + name).classList.add('active');
     $('bottom-nav').classList.toggle('hidden', name === 'battle');
+    if ($('app-shell')) $('app-shell').classList.toggle('in-battle', name === 'battle');
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
 
     updateHeader();
@@ -2100,15 +2119,17 @@ window.HD_UI = (() => {
       $('bar-enemy-hp').style.width = Math.max(0, (totalHp / Math.max(1, totalMaxHp)) * 100) + '%';
     }
 
-    $('mode-auto').classList.toggle('active', s.stratMode === 'auto');
-    $('mode-tap').classList.toggle('active', s.stratMode === 'tap');
+    const isRpgModeNow = s.rpgTurnMode !== false;
+    $('mode-auto').classList.toggle('active', !isRpgModeNow && s.stratMode === 'auto');
+    $('mode-tap').classList.toggle('active', isRpgModeNow || s.stratMode === 'tap');
+    const modeToggleEl = $('mode-auto') ? $('mode-auto').parentElement : null;
+    if (modeToggleEl) modeToggleEl.style.display = isRpgModeNow ? 'none' : 'inline-flex';
     $('btn-speed').textContent = `${s.speed || 1}×`;
     $('btn-speed').classList.toggle('fast', (s.speed || 1) >= 2);
     $('btn-speed').classList.toggle('turbo', (s.speed || 1) === 3);
     if ($('btn-rpg-mode')) {
-      const isRpg = s.rpgTurnMode !== false;
-      $('btn-rpg-mode').textContent = isRpg ? 'RPG' : 'AUTO';
-      $('btn-rpg-mode').classList.toggle('active', isRpg);
+      $('btn-rpg-mode').textContent = isRpgModeNow ? 'RPG' : 'AUTO';
+      $('btn-rpg-mode').classList.toggle('active', isRpgModeNow);
     }
 
     // EXP & Rage Bar
@@ -2118,10 +2139,17 @@ window.HD_UI = (() => {
     $('run-exp-fill').style.width = expPct + '%';
     $('run-skin-rage').textContent = `RAGE ${Math.round((run.rage / run.rageMax) * 100)}%`;
 
-    // Capybara Go! Square Icon In-Run Skill Dock + Awakened Synergy Crests
+    // Capybara Go! Style: Update compact top BUILD button count (chosen skills live inside BUILD modal)
     const skRow = $('run-skills-row');
     const syns = window.HD_ENGINE.getActiveSynergies();
     const skKeys = Object.keys(run.runSkills);
+    if ($('btn-battle-build')) {
+      const totalLv = skKeys.reduce((acc, k) => acc + (run.runSkills[k] || 0), 0);
+      $('btn-battle-build').textContent = totalLv > 0 ? `📊 SKILLS (${totalLv})` : '📊 BUILD';
+    }
+    if ($('btn-battle-mute') && window.HD_AUDIO && window.HD_AUDIO.isMuted) {
+      $('btn-battle-mute').textContent = window.HD_AUDIO.isMuted() ? '🔇' : '🔊';
+    }
     const swDef = run.supportWeapon && window.HD_ENGINE.getSupportWeaponDef
       ? window.HD_ENGINE.getSupportWeaponDef(run.supportWeapon.id)
       : null;
@@ -2240,8 +2268,16 @@ window.HD_UI = (() => {
         const resBtn = $('btn-rpg-resupply');
         if (resBtn) {
           const rCd = run.resupplyCd || 0;
-          resBtn.disabled = !myTurn || rCd > 0;
-          resBtn.innerHTML = rCd > 0 ? `<span class="rpg-act-main">📦 SUPPLY</span><span class="rpg-act-sub">CD ${rCd}T</span>` : `<span class="rpg-act-main">📦 SUPPLY</span><span class="rpg-act-sub">REFILL</span>`;
+          const swCur = run.supportWeapon;
+          const ammoFull = !swCur || (swCur.ammo ?? 0) >= (swCur.maxAmmo ?? 6);
+          const stimFull = (run.stims ?? 0) >= (run.maxStims ?? 4);
+          const allFull = ammoFull && stimFull;
+          resBtn.disabled = !myTurn || rCd > 0 || allFull;
+          resBtn.innerHTML = rCd > 0
+            ? `<span class="rpg-act-main">📦 SUPPLY</span><span class="rpg-act-sub">CD ${rCd}T</span>`
+            : (allFull
+              ? `<span class="rpg-act-main">📦 SUPPLY</span><span class="rpg-act-sub">FULL</span>`
+              : `<span class="rpg-act-main">📦 SUPPLY</span><span class="rpg-act-sub">+2A/+1S</span>`);
         }
       }
 
@@ -2405,17 +2441,25 @@ window.HD_UI = (() => {
       : `<div class="build-empty-note">No Support Weapon deployed yet. Call a blue SUP Stratagem Pod or find one in Field Events!</div>`;
 
     const skHtml = skKeys.length
-      ? skKeys.map(k => {
+      ? `<div class="build-skill-grid">` + skKeys.map(k => {
           const def = window.HD_DATA.LEVEL_UP_SKILLS.find(x => x.id === k);
           if (!def) return '';
-          return `<div class="build-item-row">
-            <div class="build-item-head"><strong style="color:${def.color}">${def.name}</strong><span class="build-lv-tag">LV.${run.runSkills[k]}</span></div>
-            <div class="build-item-desc">${def.desc}</div>
+          const rar = def.rarity === 'MYTHIC' ? 'mythic' : (def.rarity === 'SKILL' ? 'skill' : (def.rarity === 'RARE' ? 'rare' : 'common'));
+          return `<div class="build-skill-card rar-${rar}">
+            <div class="build-skill-ico">${ico(def.icon, def.color, 18)}<span class="build-skill-lv">L${run.runSkills[k]}</span></div>
+            <div class="build-skill-copy">
+              <div class="build-skill-name" style="color:${def.color}">${def.name}</div>
+              <div class="build-skill-desc">${def.desc}</div>
+            </div>
           </div>`;
-        }).join('')
-      : `<div class="build-empty-note">No Level-Up skills drafted yet.</div>`;
+        }).join('') + `</div>`
+      : `<div class="build-empty-note">No Level-Up skills drafted yet. Gain EXP to draft tactical skills!</div>`;
 
     box.innerHTML = `
+      <div class="build-sec">
+        <div class="build-sec-title">CHOSEN SKILLS (${skKeys.reduce((a, k) => a + (run.runSkills[k] || 0), 0)})</div>
+        ${skHtml}
+      </div>
       <div class="build-sec">${buildDamageChartHtml(run.dmgStats)}</div>
       <div class="build-sec">
         <div class="build-sec-title">EVENT BUFF CAPS (THIS RUN)</div>
@@ -2433,10 +2477,7 @@ window.HD_UI = (() => {
         <div class="build-sec-title">SUPPORT WEAPON</div>
         ${swHtml}
       </div>
-      <div class="build-sec">
-        <div class="build-sec-title">ACTIVE RUN SKILLS (${skKeys.length})</div>
-        <div class="build-skills-list">${skHtml}</div>
-      </div>
+
     `;
     $('modal-build').classList.add('open');
   }

@@ -1,3 +1,9 @@
+## v0.9.45 — Clean Battle Layout, Hidden Chosen Skills, 8T Resupply CD & Manual Stratagems
+- **Clean Top Battle Bar:** Hid the War Map meta header (`#top-bar`: logo, slot, CP, stamina, samples) during active runs and consolidated compact `📊 SKILLS (N)`, `?`, `🔊`, and `🏠` buttons directly into the Stage/Day bar, reclaiming ~155px of vertical mobile screen space so the 4-Stratagem dock fits cleanly without clipping.
+- **Capybara Go!-Style Hidden Skills:** Removed the multi-row `#run-skills-row` icon strip from the main battle screen; all Chosen Skills now appear at the top of the `📊 SKILLS / BUILD` modal in a clean 2-column rarity-coded icon grid.
+- **Harder Supply Economy:** Increased Orbital Resupply cooldown from `3` turns to `8` turns (`+2` Support Ammo & `+1` Battle Stim, disabled when already full).
+- **Manual-Only Stratagems in RPG Mode:** Stratagems never auto-fire while in `RPG` mode (`save.rpgTurnMode !== false`), and the redundant `AUTO | 1-TAP` toggle hides in RPG mode; Stratagems auto-fire only when the player explicitly switches to `AUTO` battle mode.
+
 ## GitHub Pages Deployment & Token Policy
 - **Repository:** `raymondkortt-art/helldiver-go` (Public)
 - **Live URL:** `https://raymondkortt-art.github.io/helldiver-go/`

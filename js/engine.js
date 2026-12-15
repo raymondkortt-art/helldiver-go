@@ -2911,6 +2911,7 @@ window.HD_ENGINE = (() => {
 
   function toggleRpgTurnMode() {
     save.rpgTurnMode = !(save.rpgTurnMode !== false);
+    save.stratMode = save.rpgTurnMode ? 'tap' : 'auto';
     persist();
     return save.rpgTurnMode;
   }
@@ -3172,10 +3173,10 @@ window.HD_ENGINE = (() => {
     if ((run.stimBuffTurns || 0) > 0) run.stimBuffTurns -= 1;
     if (run.skin.regenPerTurn > 0) healPlayer(run.skin.regenPerTurn);
 
-    // Optional RPG Action: RESUPPLY RECALL (uses turn, 3T CD -> +3 Support Ammo & +1 Stim)
+    // Optional RPG Action: RESUPPLY RECALL (uses turn, 8T CD -> +2 Support Ammo & +1 Stim)
     if (actionOpt === 'resupply') {
-      run.resupplyCd = 3;
-      const sup = refillSupplies(3, 1);
+      run.resupplyCd = 8;
+      const sup = refillSupplies(2, 1);
       const txt = `RESUPPLY +${sup.ammoGained} AMMO · +${sup.stimsGained} STIM`;
       events.push({ type: 'skinSkill', vfx: 'heal', text: txt, targets: [] });
       run.feed.push({ day: run.day, type: 'upgrade', title: 'ORBITAL RESUPPLY POD', text: `Refilled +${sup.ammoGained} Support Ammo & +${sup.stimsGained} Battle Stim!` });
@@ -3375,8 +3376,8 @@ window.HD_ENGINE = (() => {
       }
     }
 
-    // 5. Auto-Fire Ready Stratagems if AUTO mode
-    if (save.stratMode === 'auto' && livingEnemies().length > 0) {
+    // 5. Auto-Fire Ready Stratagems ONLY in AUTO-BATTLE mode (manual RPG mode requires player tap!)
+    if (save.rpgTurnMode === false && save.stratMode === 'auto' && livingEnemies().length > 0) {
       run.stratagems.forEach((sl, idx) => {
         if (sl.charge >= sl.def.maxCharge && (typeof sl.usesLeft !== 'number' || sl.usesLeft > 0) && livingEnemies().length > 0) {
           const res = fireStratagem(idx, deadSet);
