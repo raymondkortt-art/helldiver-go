@@ -1829,6 +1829,7 @@ window.HD_UI = (() => {
     else if (res.vfx === 'sentryDeploy' || res.vfx === 'supportDrop') window.HD_AUDIO.playReady();
     else window.HD_AUDIO.playShoot(true);
     window.HD_SPRITES.triggerStratagemVfx(res.vfx, res.text, res.targets);
+    if (res.tacticalEvents && res.tacticalEvents.length > 0) playCombatEvents(res.tacticalEvents);
   }
 
   function scheduleAutoCombatStep() {
@@ -1884,6 +1885,12 @@ window.HD_UI = (() => {
     if (actionType === 'resupply') {
       if ((r.resupplyCd || 0) > 0) return;
     }
+    if (typeof actionType === 'string' && actionType.startsWith('skill:')) {
+      const skId = actionType.slice(6);
+      const avail = window.HD_ENGINE.getAvailableRpgSkills ? window.HD_ENGINE.getAvailableRpgSkills() : [];
+      const found = avail.find(s => s.id === skId && s.ready);
+      if (!found) return;
+    }
     stopCombatLoop();
     const step = window.HD_ENGINE.stepAutoCombat(actionType);
     if (!step) return;
@@ -1927,6 +1934,7 @@ window.HD_UI = (() => {
       stopCombatLoop();
       setTimeout(() => handleWaveCleared(), 440);
     } else if (run.pendingLevelUps > 0) {
+      pauseCombatForModal();
       checkLevelUpModal();
     }
   }
@@ -2261,7 +2269,7 @@ window.HD_UI = (() => {
         if (stimBtn) {
           const stims = run.stims ?? 0;
           const maxStims = run.maxStims ?? 4;
-          const needHeal = run.hp < run.maxHp || (run.acidStacks || 0) > 0;
+          const needHeal = run.hp < run.maxHp || (run.acidStacks || 0) > 0 || !!run.stimInfusion;
           stimBtn.disabled = stims <= 0 || !needHeal;
           stimBtn.innerHTML = `<span class="rpg-act-main">💉 STIM</span><span class="rpg-act-sub">${stims}/${maxStims} FREE</span>`;
         }

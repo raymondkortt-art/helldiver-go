@@ -561,8 +561,8 @@ window.HD_DATA = {
     { id: 'breaker',   name: 'SG-225 Breaker',  ap: 1, apLabel: 'LIGHT', acc: 0.84,  short: 'BREAKER',   icon: 'shotgun',  spriteKey: 'wp_breaker',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#ff8a1e', atk: 30, crit: 0.08, costReq: 110, bonusText: 'Heavy close-range 3-pellet spread', epicPerk: '+12% Armor Shred', legPerk: '+15% ATK & +20% Armor Shred', mythicPerk: '+25% ATK & +35% Armor Shred' },
     { id: 'scorcher',  name: 'PLAS-1 Scorcher', ap: 2, apLabel: 'MED',   acc: 0.88, short: 'SCORCHER',  icon: 'plasma',   spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#22d3ee', color: '#22d3ee', atk: 34, crit: 0.11, costReq: 220, bonusText: 'Plasma bolts +30% Strat charge', epicPerk: '+15% Strat Power', legPerk: '+25% Strat Power & +15% Charge', mythicPerk: '+40% Strat Power & +25% Charge' },
     { id: 'railgun',   name: 'R-63CS Sniper',   ap: 3, apLabel: 'HEAVY', acc: 0.78,   short: 'DILIGENCE', icon: 'laserGun', spriteKey: 'wp_railgun',   vfxType: 'railgun',   muzzleColor: '#f43f5e', color: '#f43f5e', atk: 39, crit: 0.16, costReq: 360, bonusText: 'Precision marksman rifle + high crit', epicPerk: '+15% Crit DMG & Shred', legPerk: '+28% Crit DMG & +12% ATK', mythicPerk: '+45% Crit DMG, +20% ATK & Piercing' },
-    { id: 'sickle',    name: 'LAS-16 Sickle',   short: 'SICKLE',    icon: 'laser',    spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#ffe81f', color: '#38bdf8', atk: 31, crit: 0.14, spdBonus: 18, costReq: 280, bonusText: 'Rapid laser pulse (+18 SPD & high Crit)', epicPerk: '+15 SPD', legPerk: '+25 SPD & +12% Crit', mythicPerk: '+40 SPD, +15% Crit & +18% ATK' },
-    { id: 'dominator', name: 'JAR-5 Dominator', short: 'DOMINATOR', icon: 'rifle',    spriteKey: 'wp_railgun',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#f59e0b', atk: 42, crit: 0.10, costReq: 340, bonusText: 'Jet-propelled heavy shells (+25% Shred)', epicPerk: '+14% ATK', legPerk: '+22% ATK & +20% Shred', mythicPerk: '+34% ATK & +35% Armor Shred' }
+    { id: 'sickle',    name: 'LAS-16 Sickle',   ap: 1, apLabel: 'LIGHT', acc: 0.96, short: 'SICKLE',    icon: 'laser',    spriteKey: 'wp_scorcher',  vfxType: 'scorcher',  muzzleColor: '#ffe81f', color: '#38bdf8', atk: 31, crit: 0.14, spdBonus: 18, costReq: 280, bonusText: 'Rapid laser pulse (+18 SPD & high Crit)', epicPerk: '+15 SPD', legPerk: '+25 SPD & +12% Crit', mythicPerk: '+40 SPD, +15% Crit & +18% ATK' },
+    { id: 'dominator', name: 'JAR-5 Dominator', ap: 2, apLabel: 'MED', acc: 0.85, short: 'DOMINATOR', icon: 'rifle',    spriteKey: 'wp_railgun',   vfxType: 'breaker',   muzzleColor: '#ff8a1e', color: '#f59e0b', atk: 42, crit: 0.10, costReq: 340, bonusText: 'Jet-propelled heavy shells (+25% Shred)', epicPerk: '+14% ATK', legPerk: '+22% ATK & +20% Shred', mythicPerk: '+34% ATK & +35% Armor Shred' }
   ],
 
   // Equipment Slot 2: Tactical Armor
@@ -652,7 +652,7 @@ window.HD_DATA = {
       spriteKey: 'wp_scorcher',
       vfx: 'arc',
       color: '#22d3ee',
-      atkScale: 0.38, maxAmmo: 6,
+      atkScale: 1.05, maxAmmo: 6, ap: 3, apLabel: 'HEAVY', acc: 0.96,
       mode: 'arc',
       desc: 'True-Strike Chain Lightning to 3 enemies (+38% ATK) · Reveals Optical Cloak'
     },
@@ -664,7 +664,7 @@ window.HD_DATA = {
       spriteKey: 'wp_railgun',
       vfx: 'rail',
       color: '#f43f5e',
-      atkScale: 0.70, maxAmmo: 4,
+      atkScale: 1.65, maxAmmo: 4, ap: 3, apLabel: 'HEAVY', acc: 0.76,
       mode: 'rail',
       desc: 'Unsafe-Mode Rail Slug (+70% ATK, +20% Crit) · Pierces & Breaks Heavy Armor'
     }

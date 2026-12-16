@@ -1,3 +1,10 @@
+## v0.9.46 — Deep Gameplay & Combat Integrity Fix
+- **Fixed `damageEnemy()` Pipeline:** Weapon Accuracy roll now executes *before* Energy Shield absorption and Armor Crack so missed shots can't shatter shields or armor, and removed the legacy instant armor-break bypass.
+- **Active RPG Skills & Ultimates Honor AP/ACC:** `AC-8 Burst` (AP3/85%), `Napalm Shot` (AP2/94%), `Arc Lightning` (AP3/92%), `Cluster Bomb` (AP1/90%), `Orbital Salvo` (AP3/95%), and all Signature Ultimates (AP3 True-Strike) now apply their advertised Armor Penetration and Accuracy instead of defaulting to AP1 Light.
+- **Completed Missing Weapon Stats (`data.js`):** Added AP/ACC to `LAS-16 Sickle` (AP1/96%) and `JAR-5 Dominator` (AP2/85%); upgraded `ARC-3 Arc Thrower` (`1.05×`, AP3/96%) and `RS-422 Railgun` (`1.65×`, AP3/76%) to match single-action RPG scaling.
+- **Tactical UX & State Integrity:** Enabled Experimental Infusion Stims at full HP, ticked active skill cooldowns on Resupply turns, emitted Stratagem tactical popups (`ARMOR SHATTERED!`, `INTERRUPTED!`), routed all remaining ally/proc hits through `damageEnemy()`, paused combat on Stratagem level-ups, and saved/restored `skillCds`, `dmgStats`, `acidStacks`, and `diveCd`.
+- **RPG Enemy Scaling Recalibration:** Tuned `spawnWave()` (`1.08× HP / 1.06× ATK`) and Stage 1 Elite HP (`0.78×`) for single-action turn-based RPG pacing.
+
 ## v0.9.45 — Clean Battle Layout, Hidden Chosen Skills, 8T Resupply CD & Manual Stratagems
 - **Clean Top Battle Bar:** Hid the War Map meta header (`#top-bar`: logo, slot, CP, stamina, samples) during active runs and consolidated compact `📊 SKILLS (N)`, `?`, `🔊`, and `🏠` buttons directly into the Stage/Day bar, reclaiming ~155px of vertical mobile screen space so the 4-Stratagem dock fits cleanly without clipping.
 - **Capybara Go!-Style Hidden Skills:** Removed the multi-row `#run-skills-row` icon strip from the main battle screen; all Chosen Skills now appear at the top of the `📊 SKILLS / BUILD` modal in a clean 2-column rarity-coded icon grid.
